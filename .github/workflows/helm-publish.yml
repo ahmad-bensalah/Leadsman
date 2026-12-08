@@ -1,0 +1,214 @@
+name: Publish Helm chart
+
+# Lints the chart on every PR that touches it, and publishes it to GHCR as an
+# OCI artifact when a v* tag is pushed:
+#
+#   helm install kubeintellect oci://ghcr.io/mskazemi/charts/kubeintellect
+#
+# The chart version and appVersion are taken from the git tag at package time,
+# so Chart.yaml never has to be bumped in lockstep by hand — see the note in
+# Chart.yaml. GHCR needs no manually-managed secret: GITHUB_TOKEN plus the
+# packages:write permission below is enough.
+#
+# Note for contributors: workflows only run when they live in the repository
+# ROOT .github/workflows/.
+
+on:
+  push:
+    tags:
+      - "v*"
+  pull_request:
+    paths:
+      - "v4/deploy/helm/kubeintellect/**"
+      - ".github/workflows/helm-publish.yml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Dry run (package only, do not push)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: helm-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CHART_DIR: v4/deploy/helm/kubeintellect
+  OCI_REPO: oci://ghcr.io/mskazemi/charts
+
+# Publishing runs ONLY from the canonical public repo. The private superset tracks this
+# same .github/ tree and is pushed to MSKazemi/kubeintellect-private,
+# kubeintellect/kubeintellect-private and GitLab — so without the per-job repository
+# guard below, a tag push there would publish a SECOND, divergent set of artifacts.
+# Today only the Actions billing failure prevents that, which is luck, not design.
+jobs:
+  lint:
+    if: github.repository == 'MSKazemi/kubeintellect'
+    name: Lint and render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # helm ships on the GitHub-hosted runner image; install only if that changes.
+      - name: Ensure helm
+        run: |
+          if ! command -v helm >/dev/null; then
+            curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          fi
+          helm version --short
+
+      - name: Lint
+        run: helm lint "${CHART_DIR}"
+
+      # Rendering is the part that actually catches breakage: a template can be
+      # lint-clean and still fail to produce valid manifests under real values.
+      - name: Render with default values
+        run: helm template kubeintellect "${CHART_DIR}" > /tmp/default.yaml
+
+      - name: Render with ingress, external DB and cluster-ops RBAC enabled
+        run: |
+          helm template kubeintellect "${CHART_DIR}" \
+            --set ingress.enabled=true \
+            --set rbac.createClusterOps=true \
+            --set rbac.allowExec=true \
+            --set postgres.external.enabled=true \
+            --set postgres.external.url="postgresql://u:p@db:5432/ki" \
+            > /tmp/full.yaml
+
+      # The default image tag regressed to a tag that never existed in the
+      # registry (`dev-latest`), which broke every default install. Assert that
+      # the rendered tag is the chart's appVersion.
+      - name: Assert default image tag tracks appVersion
+        run: |
+          app_version="$(helm show chart "${CHART_DIR}" | awk '/^appVersion:/ {gsub(/"/,"",$2); print $2}')"
+          expected="ghcr.io/mskazemi/kubeintellect:${app_version}"
+          if ! grep -q "image: \"${expected}\"" /tmp/default.yaml; then
+            echo "::error::Rendered image is not ${expected}"
+            grep -n 'image:' /tmp/default.yaml || true
+            exit 1
+          fi
+          echo "Default image renders as ${expected}"
+
+  publish:
+    name: Publish to GHCR
+    needs: lint
+    if: >-
+      github.repository == 'MSKazemi/kubeintellect' &&
+      (github.event_name == 'push' ||
+       (github.event_name == 'workflow_dispatch' && inputs.dry_run == false))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write      # keyless sigstore signing via GitHub OIDC
+      attestations: write  # write the build-provenance attestation for the chart
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Ensure helm
+        run: |
+          if ! command -v helm >/dev/null; then
+            curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
+          fi
+          helm version --short
+
+      # A tag gives the version; a manual run falls back to whatever Chart.yaml
+      # says, so a dispatch can never silently publish an unversioned chart.
+      - name: Resolve chart version
+        id: version
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$(helm show chart "${CHART_DIR}" | awk '/^version:/ {print $2}')"
+          fi
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "Publishing chart version ${version}"
+
+      - name: Log in to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" \
+            | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Package
+        run: |
+          helm package "${CHART_DIR}" \
+            --version "${{ steps.version.outputs.version }}" \
+            --app-version "${{ steps.version.outputs.version }}" \
+            --destination /tmp/chart
+
+      # `helm push` prints the pushed digest to stderr; it is captured because the
+      # attestation must bind the DIGEST, not the version tag, which is mutable.
+      - name: Push
+        id: push
+        run: |
+          helm push "/tmp/chart/kubeintellect-${{ steps.version.outputs.version }}.tgz" \
+            "${OCI_REPO}" 2>&1 | tee /tmp/helm-push.log
+          digest="$(awk '/^Digest: /{print $2}' /tmp/helm-push.log)"
+          if [ -z "${digest}" ]; then
+            echo "::error::helm push printed no Digest line — refusing to attest an unknown digest."
+            exit 1
+          fi
+          echo "digest=${digest}" >> "$GITHUB_OUTPUT"
+
+      # `helm registry login` above writes helm's OWN registry config, which the
+      # attestation step cannot read: `actions/attest-build-provenance` with
+      # `push-to-registry: true` resolves credentials through the Docker config.
+      # Without this step it fails with "No credentials found for registry
+      # ghcr.io" — which is exactly what happened on the v2.4.0 tag, AFTER the
+      # chart itself had already published. The chart was fine and unsigned, and
+      # the only signal was a red job at the end of a successful release.
+      - name: Log in to GHCR for the attestation
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Supply chain (A13). The chart is the enterprise install path, so leaving it the one
+      # unsigned artifact would have signed everything except what most operators run.
+      - name: Attest the chart
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/mskazemi/charts/kubeintellect
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
+
+      # Prove the published artifact is actually installable, rather than
+      # trusting that the push returned zero.
+      - name: Verify the published chart pulls back
+        run: |
+          helm show chart "${OCI_REPO}/kubeintellect" --version "${{ steps.version.outputs.version }}"
+
+      # Earns the "Verified Publisher" label on Artifact Hub by proving that
+      # whoever controls this registry namespace also registered the repository
+      # there. It is a sibling OCI artifact tagged `artifacthub.io`, not part of
+      # the chart, so it is pushed separately with oras.
+      - name: Publish the Artifact Hub repository metadata
+        env:
+          ORAS_VERSION: 1.3.3
+        run: |
+          curl -fsSL "https://github.com/oras-project/oras/releases/download/v${ORAS_VERSION}/oras_${ORAS_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz -C /tmp oras
+          /tmp/oras version
+          echo "${{ secrets.GITHUB_TOKEN }}" \
+            | /tmp/oras login ghcr.io -u "${{ github.actor }}" --password-stdin
+          # Push from inside the chart directory so the layer is titled
+          # `artifacthub-repo.yml` rather than its full repo-relative path.
+          cd "${CHART_DIR}"
+          /tmp/oras push "ghcr.io/mskazemi/charts/kubeintellect:artifacthub.io" \
+            --config /dev/null:application/vnd.cncf.artifacthub.config.v1+yaml \
+            "artifacthub-repo.yml:application/vnd.cncf.artifacthub.repository-metadata.layer.v1.yaml"
+
+      - name: Summary
+        run: |
+          {
+            echo "### Published Helm chart"
+            echo
+            echo '```bash'
+            echo "helm install kubeintellect ${OCI_REPO}/kubeintellect --version ${{ steps.version.outputs.version }}"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

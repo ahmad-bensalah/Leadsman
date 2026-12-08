@@ -1,0 +1,80 @@
+$ pip install kubeintellect
+Successfully installed kubeintellect-2.4.1 kube-q-1.6.0 ki-protocol-1.1.0 (+ dependencies)
+
+$ kubeintellect --version
+kubeintellect 2.4.1
+
+$ kq --version
+kube-q 1.6.0
+
+$ kubeintellect init
+
+  KubeIntellect — first-time setup
+
+  Found API keys in your environment — press Enter to use them.
+
+  kubectl not found — installing automatically...
+  'kubectl' not found — installing...
+  ✓  'kubectl' installed.
+
+  LLM Provider
+    1  OpenAI        (api.openai.com)
+    2  Azure OpenAI  (your own Azure deployment)
+
+  Choose [1/2] [1]:
+  OPENAI_API_KEY: [sk-d***0000]
+    →  platform.openai.com → API keys
+  >
+  No Kubernetes cluster found (~/.kube/config missing).
+  Create a local Kind cluster with sample workloads? [Y/n]:
+  ✓  kubeintellect  /root/.kubeintellect/.env
+  ✓  kube-q         /root/.kube-q/.env
+  ✓  Access level:  admin  (full access)
+  ✓  API key:       ki-admin-1e72263387fdbfbd846c
+
+  Issues detected in the saved configuration:
+
+   [warn]  KUBECONFIG_PATH: Kubeconfig not found at /root/.kube/config
+           If you don't have a cluster yet:
+                    kubeintellect kind-setup       # creates a local Kind cluster
+                    kubectl config view --minify   # verify your current context
+
+  Edit /root/.kubeintellect/.env or re-run 'kubeintellect init' to fix them.
+
+  ── Setup complete ───────────────────────────────────────────────────────
+  API key:     ki-admin-1e72263387fdbfbd846c
+  Config file: /root/.kubeintellect/.env
+  ─────────────────────────────────────────────────────────────────────────
+
+  Start server and open kq now? [Y/n]:
+
+$ kubeintellect status
+
+  KubeIntellect status
+
+  Config:    ✓  /root/.kubeintellect/.env
+  LLM:       ✓  openai / gpt-4o  configured — not verified, no request is made
+  DB:        -  sqlite  /root/.kubeintellect/kubeintellect.db  (will be created on first start)
+  kubectl:   ✓  found
+  Kube:      ✗  /root/.kube/config  file not found — set KUBECONFIG_PATH in /root/.kubeintellect/.env
+  Auth:      ✓  enabled
+    admin     ki-admin-1e72263387fdbfbd846c
+    operator  ki-op-...
+    readonly  ki-ro-...
+    → set KUBE_Q_API_KEY=<key> or pass --api-key <key> to kq
+  Prometheus:-  not configured
+  Loki:      -  not configured
+  Grafana:   -  not configured
+  Langfuse:  -  disabled
+  kube-q:    ✓  found
+
+  Configuration issues:
+
+   [warn]  KUBECONFIG_PATH: Kubeconfig not found at /root/.kube/config
+           If you don't have a cluster yet:
+                    kubeintellect kind-setup       # creates a local Kind cluster
+                    kubectl config view --minify   # verify your current context
+
+  ✗  Not working: kubeconfig
+  status exits 1 when any row is ✗, so it can gate a script or a healthcheck.
+

@@ -1,0 +1,33 @@
+name: JobBackoffLimitExceeded
+# A Job that fails because its own program exits non-zero cannot be repaired from the cluster. Measured 2026-11-14:
+# unattended sessions asked to "apply the fix" re-sent the Job 73 times, or created a stub Job that printed SUCCESS and
+# reported it fixed. Investigated and reported, never auto-fixed (watchtower._should_auto_fix).
+auto_fixable: false
+detect:
+  watch_predicates:
+    - kind: Event
+      reason_regex: "^BackoffLimitExceeded$"
+      involved_kind: Job
+  promql:
+    - 'kube_job_failed{condition="true"} == 1'
+  debounce_seconds: 0
+triggers:
+  - event_reason_regex: "BackoffLimitExceeded"
+  - event_message_regex: "backoff limit.*exceeded|job.*failed.*backoff|reached.*backoff limit"
+investigation_steps:
+  - "kubectl get jobs -n <ns> to see FAILED count and completions."
+  - "kubectl describe job <job> -n <ns> — check backoffLimit, activeDeadlineSeconds, and Conditions."
+  - "kubectl get pods -n <ns> -l job-name=<job> --show-all to list all job pod attempts."
+  - "kubectl logs -n <ns> -l job-name=<job> --previous --tail=50 to see why pods failed."
+  - "Check job spec for correct command, env vars, and resource requests."
+expected_evidence:
+  - "Job condition: Failed with reason BackoffLimitExceeded"
+  - "Number of failed pod attempts vs configured backoffLimit"
+  - "Root cause from pod logs (non-zero exit, OOM, command error, missing dependency)"
+recommended_fix_template: |
+  Job <JOB_NAME> in <NAMESPACE> exceeded its backoff limit (<BACKOFF_LIMIT> retries).
+  Root cause from pod logs: <ROOT_CAUSE>.
+  If the program itself exits non-zero, this is an application defect: report it to the owner of the Job.
+  Do not change the Job's command, image or args, and do not create a substitute Job to make a check pass.
+  If the cause is in the cluster (a missing ConfigMap/Secret reference, quota, scheduling): <FIX_DESCRIPTION>.
+  A Job's pod template cannot be changed in place; re-running it means deleting it, which is a human's decision.

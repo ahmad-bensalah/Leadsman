@@ -1,0 +1,529 @@
+name: CI
+
+# Scope: the v4 platform, which is the current implementation. v1–v3 are frozen
+# legacy generations (ADR-001/002) and are intentionally not built here.
+#
+# Note for contributors: workflows only run when they live in the repository
+# ROOT .github/workflows/. The per-version files under v1/…/v4/.github/ are
+# packaged with those directories and are never executed by GitHub.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.12.1"
+
+jobs:
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/setup-uv
+        with:
+          python-version: "3.12"
+          uv-version: ${{ env.UV_VERSION }}
+
+      - name: Sync dependencies
+        run: uv sync
+
+      # Every tracked Python root, not just the two application packages. Until 2026-08-24 this
+      # step named only `app/` and `ki-protocol/`, so all 167 files under `tests/`, the whole
+      # `kube-q` CLI and every build script were unlinted — a contributor's new test file was
+      # never seen by the gate that tells them their PR is clean. Widening it cost 31 fixes.
+      - name: ruff check
+        run: >-
+          uv run ruff check
+          packages/kubeintellect-server/app/ packages/ki-protocol/ packages/kube-q/
+          tests/ scripts/
+
+      # Rides in the lint job on purpose. Branch protection matches required checks BY NAME, so
+      # a new job name would be missing from the required list and every open PR would sit
+      # unmergeable until the settings caught up — the same argument as the roster check in the
+      # syntax job (#167). This job already runs `uv sync`, which the checker needs: it collects
+      # both suites and imports the app.
+      #
+      # Until 2026-08-28 this ran NOWHERE in CI. Every documented count — the two test totals,
+      # playbooks, detectors, providers, v5 flags, CLI exit codes — was enforced only if someone
+      # remembered to run it locally, and adding a single playbook moves six of those numbers at
+      # once. A wrong count is worse than no count, which is why the checker exists at all.
+      - name: Doc claims match the code
+        run: uv run python scripts/check_doc_claims.py
+
+  file-modes:
+    name: File modes
+    runs-on: ubuntu-latest
+    # Enforces: a tracked file is executable if and only if it starts with a
+    # shebang (the ruff EXE002/EXE001 pair).
+    #
+    # This deliberately does NOT live in the ruff job above. ruff is pinned
+    # `<0.16` (see v4/pyproject.toml) and EXE002 only became a default rule in
+    # 0.16, so the lint gate is structurally blind to this class — which is how
+    # 94 library modules accumulated a stray `+x` bit before #70 cleared them.
+    # Keeping the guard dependency-free (git + coreutils, no uv sync) means it
+    # stays correct whichever way the ruff upgrade lands, and it finishes in
+    # seconds.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Check file modes
+        run: ./scripts/check-file-modes.sh
+
+  syntax:
+    name: Syntax warnings
+    runs-on: ubuntu-latest
+    # Compiles every tracked Python file outside v1-v3 with SyntaxWarning
+    # promoted to an error, on the NEWEST supported interpreter.
+    #
+    # Nothing else in this pipeline can fail on that class. #63 (an invalid
+    # escape sequence that was also corrupting the coordinator prompt) slipped
+    # through because the pinned ruff does not report it, mypy does not compile
+    # source, and pytest only triggers the warning on a cold .pyc cache — so a
+    # green suite was not evidence. Like the file-modes job, this is stdlib-only
+    # and needs no `uv sync`.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Check for syntax warnings
+        run: ./scripts/check-syntax-warnings.py
+
+      - name: Check text-mode calls name an encoding
+        run: ./scripts/check-text-encoding.py
+
+      # Rides in this job on purpose. Branch protection matches required checks
+      # BY NAME, so a new job name would be missing from the required list and
+      # every open PR would sit unmergeable until the settings caught up. See #167.
+      - name: Check the contributor rosters agree
+        run: ./scripts/check-contributor-roster.py
+
+  types:
+    name: Types (mypy)
+    runs-on: ubuntu-latest
+    # mypy reached zero errors across the workspace; this job keeps it there. The
+    # configuration (python_version, the asyncpg override) lives in v4/pyproject.toml.
+    defaults:
+      run:
+        working-directory: v4
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/setup-uv
+        with:
+          python-version: "3.12"
+          uv-version: ${{ env.UV_VERSION }}
+
+      - name: Sync dependencies
+        run: uv sync
+
+      - name: mypy
+        run: uv run mypy packages/kubeintellect-server/app packages/ki-protocol packages/kube-q/kube_q
+
+  test:
+    name: Tests (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: server
+            workdir: v4
+            syncdir: v4
+            path: tests/
+            cov: app
+          - suite: kube-q CLI
+            workdir: v4/packages/kube-q
+            syncdir: v4
+            path: tests/
+            cov: kube_q
+          # The frozen arms (ADR-001/002). They are not developed any more,
+          # but shared fixes still land in them — the UTF-8 loader fix did —
+          # and until now nothing ran their regression tests. Each resolves
+          # from its own lockfile, not the v4 workspace. See #155.
+          #
+          # No `cov` here on purpose: these are frozen generations (ADR-001/002),
+          # and a coverage number on code nobody is adding tests to would just be
+          # a stat that never moves — see the v2/v3-frozen entry in
+          # required-checks.yml for why these suites already sit outside the gate.
+          - suite: v2 · frozen
+            workdir: v2
+            syncdir: v2
+            path: tests/
+            cov: ""
+          - suite: v3 · frozen
+            workdir: v3
+            syncdir: v3
+            path: tests/
+            cov: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/setup-uv
+        with:
+          python-version: "3.12"
+          uv-version: ${{ env.UV_VERSION }}
+          cache-dependency-path: ${{ matrix.syncdir }}/uv.lock
+
+      # The two v4 suites resolve from the v4 workspace root; their `tests`
+      # packages collide under a single pytest invocation, so every suite
+      # runs as its own job with its own resolution root.
+      - name: Sync dependencies
+        working-directory: ${{ matrix.syncdir }}
+        run: uv sync
+
+      # tests/test_demo_gif_renderer.py asserts that every glyph the client paints resolves
+      # to a real one rather than the .notdef box, and the renderer composes its chain from
+      # SYSTEM fonts. The runner carries almost none of them, so without this U+1F7E1 -- the
+      # risk marker on the approval banner, the one frame the demo corpus exists to show --
+      # has no font anywhere in the chain. Relaxing the assertion instead would restore
+      # exactly the blind spot that let a row of tofu into the README hero image.
+      - name: Install the fonts the demo renderer composes its chain from
+        if: matrix.suite == 'server'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            fonts-dejavu fonts-freefont-otf fonts-noto-core
+
+      - name: Run pytest
+        working-directory: ${{ matrix.workdir }}
+        run: >-
+          uv run python -m pytest ${{ matrix.path }} -q
+          ${{ matrix.cov != '' && format('--cov={0} --cov-branch --cov-report=xml', matrix.cov) || '' }}
+
+      # Coverage is informational, not a gate: Codecov reports on the PR but nothing here
+      # is in required-checks.yml, and upload failures (rate limits, Codecov being down)
+      # must never fail a build over a metric. Only the two suites with a `cov` value in
+      # the matrix above produce a report to upload.
+      - name: Upload coverage to Codecov
+        if: matrix.cov != ''
+        uses: codecov/codecov-action@fb8b3582c8e4def4969c97caa2f19720cb33a72f # v7.0.0
+        with:
+          files: ${{ matrix.workdir }}/coverage.xml
+          flags: ${{ matrix.suite }}
+          fail_ci_if_error: false
+
+  test-next:
+    name: Tests (${{ matrix.suite }} · py3.13)
+    runs-on: ubuntu-latest
+    # Runs both suites on the interpreter this project actually SHIPS on.
+    # v4/Dockerfile's runtime stage is `python:3.13-slim` (#59) and all three
+    # distributions declare `requires-python = ">=3.12"`, so every container and
+    # every `pip install` on a modern machine gets 3.13 — while the job above
+    # only ever proved 3.12. Closes #62.
+    #
+    # This is a separate job rather than a `python-version` axis on the matrix
+    # above ON PURPOSE: adding the axis would rename `Tests (server)` to
+    # `Tests (server · py3.12)`, and branch protection matches required checks
+    # by name, so every open PR would block on a check that no longer reports.
+    # Fold the two jobs together only together with that settings change.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: server
+            workdir: v4
+            path: tests/
+          - suite: kube-q CLI
+            workdir: v4/packages/kube-q
+            path: tests/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/setup-uv
+        with:
+          python-version: "3.13"
+          uv-version: ${{ env.UV_VERSION }}
+
+      # `--python 3.13` overrides the workspace's resolved interpreter; without
+      # it uv would happily build the 3.12 environment it finds in uv.lock and
+      # this job would silently duplicate the one above.
+      - name: Sync dependencies
+        working-directory: v4
+        run: uv sync --python 3.13
+
+      # tests/test_demo_gif_renderer.py asserts that every glyph the client paints resolves
+      # to a real one rather than the .notdef box, and the renderer composes its chain from
+      # SYSTEM fonts. The runner carries almost none of them, so without this U+1F7E1 -- the
+      # risk marker on the approval banner, the one frame the demo corpus exists to show --
+      # has no font anywhere in the chain. Relaxing the assertion instead would restore
+      # exactly the blind spot that let a row of tofu into the README hero image.
+      - name: Install the fonts the demo renderer composes its chain from
+        if: matrix.suite == 'server'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            fonts-dejavu fonts-freefont-otf fonts-noto-core
+
+      - name: Run pytest
+        working-directory: ${{ matrix.workdir }}
+        run: uv run --python 3.13 python -m pytest ${{ matrix.path }} -q
+
+  test-candidate:
+    name: Tests (${{ matrix.suite }} · py3.14)
+    runs-on: ubuntu-latest
+    # The interpreter the project does NOT ship on yet — this job exists so the
+    # decision on #71 (bump the runtime base image to python:3.14-slim) rests on
+    # evidence from CI rather than on one laptop.
+    #
+    # Deliberately NOT a required check: 3.14 is ahead of what any container or
+    # `pip install` currently resolves to, so a red run here is information, not
+    # a reason to block an unrelated PR. Promote it to required in the same
+    # change that bumps the Dockerfile, never before — the point of the py3.13
+    # job (#62) was that CI must cover whatever actually ships.
+    #
+    # `continue-on-error` keeps that true even if a transient wheel gap appears:
+    # the result is visible on every PR, and it cannot gate anyone.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: server
+            workdir: v4
+            path: tests/
+          - suite: kube-q CLI
+            workdir: v4/packages/kube-q
+            path: tests/
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/setup-uv
+        with:
+          python-version: "3.14"
+          uv-version: ${{ env.UV_VERSION }}
+
+      # Same reason as the py3.13 job: without `--python 3.14` uv rebuilds the
+      # interpreter recorded in uv.lock and this job silently duplicates it.
+      - name: Sync dependencies
+        working-directory: v4
+        run: uv sync --python 3.14
+
+      # tests/test_demo_gif_renderer.py asserts that every glyph the client paints resolves
+      # to a real one rather than the .notdef box, and the renderer composes its chain from
+      # SYSTEM fonts. The runner carries almost none of them, so without this U+1F7E1 -- the
+      # risk marker on the approval banner, the one frame the demo corpus exists to show --
+      # has no font anywhere in the chain. Relaxing the assertion instead would restore
+      # exactly the blind spot that let a row of tofu into the README hero image.
+      - name: Install the fonts the demo renderer composes its chain from
+        if: matrix.suite == 'server'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            fonts-dejavu fonts-freefont-otf fonts-noto-core
+
+      - name: Run pytest
+        working-directory: ${{ matrix.workdir }}
+        run: uv run --python 3.14 python -m pytest ${{ matrix.path }} -q
+
+  install-smoke:
+    name: Install smoke test
+    runs-on: ubuntu-latest
+    # Proves the README's install path actually works from a clean environment:
+    # build the three workspace distributions, install them into an empty venv,
+    # and confirm both entry points start.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: ./.github/actions/setup-uv
+        with:
+          python-version: "3.12"
+          uv-version: ${{ env.UV_VERSION }}
+
+      # The lockfile drifts silently: it recorded kubeintellect 2.2.0 for three days after
+      # pyproject declared 2.3.1, so `uv sync --locked` — what a reproducible release build
+      # should use — would have failed. Nothing caught it because nothing checked.
+      - name: Lockfile is current
+        working-directory: v4
+        run: uv lock --check
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: v4/packages/kubeintellect-web/package-lock.json
+
+      - name: Build the web console
+        working-directory: v4/packages/kubeintellect-web
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Build workspace distributions
+        working-directory: v4
+        run: |
+          uv build --package ki-protocol  -o dist
+          uv build --package kube-q       -o dist
+          uv build --package kubeintellect -o dist
+          ls -l dist
+
+      # A wheel without the console installs cleanly and answers 503 on /ui/.
+      - name: The server wheel carries the web console
+        working-directory: v4
+        run: python -m zipfile -l dist/kubeintellect-*.whl | grep 'app/web_dist/index.html'
+
+      - name: Install into a clean environment
+        working-directory: v4
+        run: |
+          uv venv /tmp/smoke
+          VIRTUAL_ENV=/tmp/smoke uv pip install --find-links dist \
+            "$(ls dist/kubeintellect-*.whl)"
+
+      # `--help` is NOT sufficient on its own: argparse exits 0 for `-h` even when a required
+      # subcommand is missing, so a broken top-level parser passes a --help check. That is not
+      # hypothetical — `kubeintellect --version` shipped to PyPI printing a usage error and
+      # exiting 2, and this job was green throughout. Probe a real flag as well.
+      - name: Entry points start
+        run: |
+          /tmp/smoke/bin/kubeintellect --help
+          /tmp/smoke/bin/kq --help
+          /tmp/smoke/bin/kubeintellect --version
+          /tmp/smoke/bin/kq --version
+
+      - name: Server package imports
+        run: /tmp/smoke/bin/python -c "import app; print('kubeintellect server import OK')"
+
+  web:
+    name: Web (lint + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: v4/packages/kube-q/web
+    # The demo front-end had NO gate of any kind until now, and the gap was not
+    # theoretical: PR #142 (eslint 9 -> 10) reported all 15 checks green while
+    # `npm run lint` died with `contextOrFilename.getFilename is not a function`
+    # — eslint 10 dropped the legacy rule-context API that eslint-plugin-react,
+    # vendored inside eslint-config-next, still calls. Every Python gate passed
+    # because not one of them looks at this directory.
+    #
+    # `npm ci` (not `npm install`) is the point of the install step: it fails
+    # when package.json and package-lock.json disagree, which is exactly what a
+    # hand-merged or stale lockfile looks like. npm resolved that eslint bump by
+    # OVERRIDING a peer dependency it could not satisfy and warning rather than
+    # failing, so the install succeeding is not on its own evidence of anything.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            v4/packages/kube-q/web/package-lock.json
+            v4/packages/kubeintellect-web/package-lock.json
+
+      - name: Install (lockfile must match the manifest)
+        run: npm ci --no-audit --no-fund
+
+      - name: eslint
+        run: npm run lint
+
+      - name: next build
+        run: npm run build
+
+      # The web console the server serves at /ui/. Its browser tests start a real server.
+      - uses: ./.github/actions/setup-uv
+        with:
+          python-version: "3.12"
+          uv-version: ${{ env.UV_VERSION }}
+
+      - name: Console server dependencies
+        working-directory: v4
+        run: uv sync --locked
+
+      - name: Console install (lockfile must match the manifest)
+        working-directory: v4/packages/kubeintellect-web
+        run: npm ci --no-audit --no-fund
+
+      - name: Console lint, tests and build
+        working-directory: v4/packages/kubeintellect-web
+        run: |
+          npm run lint
+          npm test
+          npm run build
+
+      - name: Console browser tests
+        working-directory: v4/packages/kubeintellect-web
+        run: |
+          npx playwright install --with-deps chromium
+          npm run e2e
+  image:
+    name: Container image (build + serve)
+    runs-on: ubuntu-latest
+    # The image was built and published on every release without ever being
+    # started. It could not start: the builder stage produced a 3.12 venv, the
+    # runtime stage shipped a 3.13 interpreter, and a venv's site-packages path
+    # is version-stamped — so sys.path carried no site-packages at all and
+    # `docker run <image>` died on "No module named uvicorn". Every gate was
+    # green throughout, because a `docker build` that succeeds proves only that
+    # the layers assembled.
+    #
+    # The Dockerfile now asserts the venv matches the interpreter at build time,
+    # which protects the publish workflow too. This job adds the part an
+    # assertion cannot cover: that the thing actually serves a request.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+
+      - name: Build image
+        run: docker build -t kubeintellect:ci v4
+
+      - name: Start Postgres
+        run: |
+          docker network create kinet
+          docker run -d --name kipg --network kinet \
+            -e POSTGRES_DB=kubeintellect \
+            -e POSTGRES_USER=kubeintellect \
+            -e POSTGRES_PASSWORD=password \
+            postgres:16-alpine
+          for _ in $(seq 1 30); do
+            docker exec kipg pg_isready -U kubeintellect >/dev/null 2>&1 && exit 0
+            sleep 1
+          done
+          echo "Postgres did not become ready" >&2; exit 1
+
+      # Credentials are deliberately bogus. Startup must not require a reachable
+      # model endpoint — only that configuration is present and the app boots.
+      - name: Run the image and probe /healthz
+        run: |
+          docker run -d --name kiapp --network kinet -p 8000:8000 \
+            -e AZURE_OPENAI_ENDPOINT=https://example.invalid \
+            -e AZURE_OPENAI_API_KEY=dummy \
+            -e OPENAI_API_KEY=dummy \
+            -e POSTGRES_HOST=kipg \
+            -e WEB_CONSOLE_ENABLED=true \
+            kubeintellect:ci
+          for _ in $(seq 1 45); do
+            if [ "$(curl -s -o /tmp/hz.json -w '%{http_code}' http://127.0.0.1:8000/healthz)" = "200" ]; then
+              echo "healthz: $(cat /tmp/hz.json)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::the container never served /healthz"
+          docker logs kiapp 2>&1 | tail -40
+          exit 1
+
+      - name: The image serves the web console
+        run: |
+          code=$(curl -s -o /tmp/ui.html -w '%{http_code}' http://127.0.0.1:8000/ui/)
+          if [ "$code" != "200" ] || ! grep -q 'id="root"' /tmp/ui.html; then
+            echo "::error::/ui/ answered $code"
+            docker logs kiapp 2>&1 | tail -40
+            exit 1
+          fi

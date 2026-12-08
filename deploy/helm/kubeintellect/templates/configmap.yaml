@@ -1,0 +1,106 @@
+{{- include "kubeintellect.validate" . }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kubeintellect.fullname" . }}-config
+  namespace: {{ .Values.namespace | default .Release.Namespace }}
+  labels:
+    {{- include "kubeintellect.labels" . | nindent 4 }}
+data:
+  LOG_LEVEL: {{ .Values.config.logLevel | quote }}
+  LLM_PROVIDER: {{ .Values.config.llmProvider | quote }}
+  AZURE_OPENAI_API_VERSION: {{ .Values.config.azureApiVersion | quote }}
+  # Auth gate. Emitted unconditionally so `helm get values` and the ConfigMap both show
+  # the posture of a running release — an absent key reads as "not configured" when what
+  # an operator needs to know during an incident is whether the API is open.
+  # Deliberately NOT guarded here against "true with no keys set". The keys legitimately
+  # arrive via `--set-string` at install time, so a shipped profile that declares
+  # requireAuth: true with blank secrets is correct, not broken — and templates/ must render
+  # every values file in this directory (test_chart_shutdown_contract.py). The pairing is
+  # enforced where it cannot be bypassed: app/main.py exits non-zero before the port opens.
+  REQUIRE_AUTH: {{ .Values.config.requireAuth | default false | toString | quote }}
+  # Interactive API docs. Emitted unconditionally for the same reason as REQUIRE_AUTH above —
+  # an absent key reads as "not configured" when what an operator needs during an incident is
+  # whether the route map is public.
+  DISABLE_API_DOCS: {{ .Values.config.disableApiDocs | default false | toString | quote }}
+  # The web console under /ui/. `default dict`: an upgrade with --reuse-values has no webConsole key.
+  WEB_CONSOLE_ENABLED: {{ (.Values.webConsole | default dict).enabled | default false | toString | quote }}
+  # CORS. Empty falls through to the app default (http://localhost:3080).
+  {{- if .Values.config.allowedOrigins }}
+  ALLOWED_ORIGINS: {{ .Values.config.allowedOrigins | quote }}
+  {{- end }}
+  {{- if not .Values.postgres.external.enabled }}
+  # PostgreSQL — in-cluster StatefulSet connection
+  POSTGRES_HOST: {{ printf "%s-postgres" (include "kubeintellect.fullname" .) | quote }}
+  POSTGRES_DB: {{ .Values.postgres.database | quote }}
+  POSTGRES_USER: {{ .Values.postgres.user | quote }}
+  {{- end }}
+  # Observability — URLs of Prometheus and Loki in the target cluster (empty = not configured).
+  PROMETHEUS_URL: {{ .Values.config.prometheusUrl | default "" | quote }}
+  LOKI_URL: {{ .Values.config.lokiUrl | default "" | quote }}
+  # Langfuse — KubeIntellect's internal LLM tracing.
+  # Install charts/langfuse/ separately and set config.langfuseHost to its service URL.
+  LANGFUSE_ENABLED: {{ .Values.config.langfuseEnabled | default false | toString | quote }}
+  LANGFUSE_HOST: {{ .Values.config.langfuseHost | default "" | quote }}
+  # V4 platform flags — toggles the tiered Cortex graph (operator mode) vs the lean
+  # V2 coordinator from the SAME image. Set config.cortexV4Enabled=true for the V4 arm.
+  CORTEX_V4_ENABLED: {{ .Values.config.cortexV4Enabled | default false | toString | quote }}
+  # NOT `| default true`: `default` treats `false` as empty, so the switch could not be turned off.
+  WATCHTOWER_ENABLED: {{ ternary .Values.config.watchtowerEnabled true (hasKey .Values.config "watchtowerEnabled") | toString | quote }}
+  AUTONOMY_LEVEL: {{ .Values.config.autonomyLevel | default "A1" | quote }}
+  # V4 showcase layers (all opt-in, fail-open). Enable for the full MemoryAgent demo.
+  PREDICTIVE_DETECTION_ENABLED: {{ .Values.config.predictiveDetectionEnabled | default false | toString | quote }}
+  NL_DETECTOR_AUTHORING_ENABLED: {{ .Values.config.nlDetectorAuthoringEnabled | default false | toString | quote }}
+  POSTMORTEM_LLM_NARRATIVE: {{ .Values.config.postmortemLlmNarrative | default false | toString | quote }}
+  # Self-governance (ADR-007/008/009) — default off. Needs the Postgres flight recorder (the chart
+  # always provides one) with schema v3 (`effect_log`), applied by the db-init Job.
+  SELF_GOVERN_ENABLED: {{ .Values.config.selfGovernEnabled | default false | toString | quote }}
+  # Postmortem grounding floor. NOT `| default 0.9`: 0 is a legal value and `default` would
+  # silently turn it into 0.9.
+  POSTMORTEM_MIN_GROUNDING: {{ ternary .Values.config.postmortemMinGrounding 0.9 (hasKey .Values.config "postmortemMinGrounding") | toString | quote }}
+  # PromQL `detect:` evaluation — default off, needs PROMETHEUS_URL (enforced by the validate helper).
+  PROMQL_DETECTION_ENABLED: {{ .Values.config.promqlDetectionEnabled | default false | toString | quote }}
+  PROMQL_DETECTION_INTERVAL_SECONDS: {{ .Values.config.promqlDetectionIntervalSeconds | default 30 | int | toString | quote }}
+  # LLM_PROVIDER=local — per-model tool-calling probe timeout at startup (the pod start-up probe window in values.yaml is sized from this).
+  LOCAL_LLM_PROBE_TIMEOUT_SECONDS: {{ .Values.config.localLlmProbeTimeoutSeconds | default 180 | toString | quote }}
+  # Cluster identity for memory / findings / learned patterns. An in-cluster pod has no
+  # kubeconfig context to derive a name from, so without this the id falls back to the
+  # "unknown" sentinel — harmless for one cluster, but two clusters sharing a database would
+  # then share one memory scope. Set config.clusterId whenever that is possible.
+  CLUSTER_ID: {{ .Values.config.clusterId | default "" | quote }}
+  # In-cluster auth — empty KUBECONFIG_PATH makes kubectl use the pod's ServiceAccount token.
+  # kubectl_tool.py sets KUBECONFIG env var from this value; an empty path causes kubectl
+  # to skip kubeconfig file loading and fall back to in-cluster auth automatically.
+  KUBECONFIG_PATH: ""
+  # Multi-cluster (plan Phase 6b): the contexts a command may select with --context, and the kubeconfig that holds them.
+  KUBECTL_ALLOWED_CONTEXTS: {{ .Values.multiCluster.allowedContexts | default list | join "," | quote }}
+  KUBECTL_CONTEXTS_KUBECONFIG: {{ ternary "/etc/kubeintellect/clusters/config" "" (not (empty .Values.multiCluster.kubeconfigSecret)) | quote }}
+  # Agent kubectl guardrails — namespaces and resource types the agent cannot touch.
+  # Edit config.blockedNamespaces / config.blockedResources in values.yaml to adjust.
+  KUBECTL_BLOCKED_NAMESPACES: {{ .Values.config.blockedNamespaces | join "," | quote }}
+  KUBECTL_BLOCKED_RESOURCES: {{ .Values.config.blockedResources | join "," | quote }}
+  # ADR-007 Phase 6 — namespace-bound investigations act as their own namespace-scoped identity (session-identity.yaml).
+  SESSION_IDENTITY_ENABLED: {{ .Values.sessionIdentity.enabled | toString | quote }}
+  SESSION_IDENTITY_SERVICE_ACCOUNT: {{ .Values.sessionIdentity.serviceAccount | quote }}
+  SESSION_IDENTITY_CLUSTER_ROLE: {{ .Values.sessionIdentity.clusterRole | quote }}
+  SESSION_IDENTITY_PROVISION: {{ .Values.sessionIdentity.provision | toString | quote }}
+  SESSION_IDENTITY_TOKEN_SECONDS: {{ .Values.sessionIdentity.tokenSeconds | int | toString | quote }}
+  READONLY_IDENTITY_ENABLED: {{ .Values.readonlyIdentity.enabled | toString | quote }}
+  READONLY_IDENTITY_SERVICE_ACCOUNT: {{ .Values.readonlyIdentity.serviceAccount | quote }}
+  READONLY_IDENTITY_NAMESPACE: {{ .Values.namespace | default .Release.Namespace | quote }}
+  {{- /* Escape hatch for flags with no dedicated value (see values.yaml config.extraEnv).
+         Rendered last so an explicit override wins on duplicate keys in the emitted map.
+
+         The two SAFETY BRAKES are refused here, by name. They are deliberately not settable
+         through Helm values: docs/autonomy.md tells an operator, on the page they read during an
+         incident, exactly how the brakes are engaged, and a second undocumented path that only
+         works through a values file is the kind of thing nobody finds at 3am. This escape hatch
+         exists to carry additive, default-off EXPERIMENT flags, which is a different job from
+         operating a brake. Failing loudly beats silently accepting a key that an operator would
+         then believe had stopped the agent. */}}
+  {{- range $key, $value := .Values.config.extraEnv }}
+  {{- if has $key (list "KI_V5_KILL_SWITCH" "KI_V5_CHANGE_FREEZE") }}
+  {{- fail (printf "config.extraEnv must not set %s. The safety brakes are not a Helm value; see docs/autonomy.md for how to engage them." $key) }}
+  {{- end }}
+  {{ $key }}: {{ $value | toString | quote }}
+  {{- end }}

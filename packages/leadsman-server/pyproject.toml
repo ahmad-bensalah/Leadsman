@@ -1,0 +1,92 @@
+[project]
+name = "leadsman-server"
+version = "2.10.2"
+description = "AI-powered Kubernetes management — local server and CLI"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+authors = [
+]
+keywords = ["kubernetes", "llm", "ai", "devops", "k8s", "kubectl"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    # 3.13 is claimed only because CI proves it: the `Tests (… · py3.13)` jobs
+    # run both suites on it, and the runtime image is python:3.13-slim.
+    "Programming Language :: Python :: 3.13",
+    "Topic :: System :: Systems Administration",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+]
+dependencies = [
+    # API
+    "fastapi>=0.165.1",
+    "uvicorn[standard]>=0.55.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.15.0",
+    "python-dotenv>=1.2.3",
+    # LLM + Agent
+    "langchain>=1.0",
+    "langchain-openai>=1.6.1",
+    "langgraph>=1.0",
+    "langsmith>=0.8",
+    # Database
+    "asyncpg>=0.30",
+    "psycopg[binary,pool]>=3.3.9",
+    "langgraph-checkpoint-postgres>=3.0",
+    "langgraph-checkpoint-sqlite>=3.0",
+    # YAML validation
+    "pyyaml>=6.0",
+    # HTTP (Prometheus + Loki queries)
+    "httpx>=0.28",
+    # Self-metrics. Core, not an extra: METRICS_ENABLED defaults to True and app/main.py
+    # imports this at module scope, so as an extra it made `pip install leadsman`
+    # unable to start the server at all. The `metrics` extra is kept as a no-op alias.
+    "prometheus-fastapi-instrumentator>=7.1.0",
+    # Workspace members (ADR-004) — published together with the server
+    "leadsman-cli>=1.8.0",
+    "leadsman-protocol>=1.2.0",
+    "langfuse>=5.2.0",
+]
+
+[tool.uv.sources]
+leadsman-cli = { workspace = true }
+leadsman-protocol = { workspace = true }
+
+[project.urls]
+Homepage = "https://github.com/ahmad-bensalah/Leadsman"
+Documentation = "https://github.com/ahmad-bensalah/Leadsman#readme"
+[project.optional-dependencies]
+tracing = [
+    "langfuse>=5.2.0",
+    "opentelemetry-api>=1.0",
+]
+metrics = [
+    "prometheus-fastapi-instrumentator>=7.1.0",
+]
+all = [
+    "leadsman-server[tracing,metrics]",
+]
+
+[project.scripts]
+leadsman = "app.cli:main"
+
+[tool.hatch.build]
+# The built web console is gitignored; without this neither the sdist nor the wheel carries it.
+artifacts = ["app/web_dist/**"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+# A target's list replaces the one above, so both are named.
+artifacts = ["app/db/schema.sql", "app/web_dist/**"]
+
+# Pre-existing V2 style in files the P4 cortex rebuild will replace — scoped
+# ignores instead of churn. New V4 code gets no exemptions.
+[tool.ruff.lint.per-file-ignores]
+"app/cli.py" = ["E731", "E741", "E701"]
+"app/main.py" = ["E402"]
+"app/tools/kubectl_tool.py" = ["E741"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
