@@ -3176,6 +3176,7 @@ def run_kubectl(
                 should_fence = False
             # Plain table listing: skip to reduce token overhead
             elif not output_format:
+                from app.tools.safe_approval import _positional_tokens
                 operands = _positional_tokens(args)
                 # Single resource with name: likely detailed, fence it
                 if operands and "/" in " ".join(operands[:3]):

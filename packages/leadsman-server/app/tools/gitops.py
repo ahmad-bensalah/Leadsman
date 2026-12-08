@@ -13,12 +13,14 @@ import json
 import re
 import subprocess
 from dataclasses import dataclass
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from app.core.config import settings
-from app.tools.safe_approval import ApprovalPreflight, RollbackPlan
 from app.utils.logger import get_logger
 from app.utils.redact import redact_secrets
+
+if TYPE_CHECKING:  # type-only: a runtime import is circular via kubectl_tool
+    from app.tools.safe_approval import ApprovalPreflight, RollbackPlan
 
 logger = get_logger(__name__)
 

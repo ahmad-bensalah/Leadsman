@@ -597,8 +597,13 @@ def admit(
     always_confirm: bool,
     preflight: Any = None,
     env: dict[str, str] | None = None,
+    gitops_pr_requested: bool = False,
 ) -> Admission:
-    """Decide what `run_kubectl` does with a mutating call. :data:`PASS` when the flag is off."""
+    """Decide what `run_kubectl` does with a mutating call. :data:`PASS` when the flag is off.
+
+    ``gitops_pr_requested`` is accepted so the caller can say the change will be routed to a
+    GitOps pull request; it does not relax any gate here — irreversible calls are still governed.
+    """
     if not settings.SELF_GOVERN_ENABLED or has_dry_run:
         return PASS
     try:
