@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-labelledby="t">
+  <title id="t">Leadsman logo: a sounding lead on a marked line, inside a Kubernetes-style helm</title>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1e3a8a"/>
+      <stop offset="1" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="lead" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5eead4"/>
+      <stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <!-- heptagon (Kubernetes nod) -->
+  <polygon points="100,8 172,42 190,120 140,183 60,183 10,120 28,42" fill="url(#bg)"/>
+  <polygon points="100,22 160,50 175,116 133,170 67,170 25,116 40,50" fill="none" stroke="#3b82f6" stroke-opacity=".35" stroke-width="2"/>
+  <!-- line -->
+  <line x1="100" y1="30" x2="100" y2="112" stroke="#e2e8f0" stroke-width="4" stroke-linecap="round"/>
+  <!-- depth marks -->
+  <g stroke="#facc15" stroke-width="4" stroke-linecap="round">
+    <line x1="90" y1="54" x2="110" y2="54"/>
+    <line x1="93" y1="74" x2="107" y2="74"/>
+    <line x1="90" y1="94" x2="110" y2="94"/>
+  </g>
+  <!-- sounding lead -->
+  <path d="M88 112 h24 l10 44 q-22 10 -44 0 z" fill="url(#lead)" stroke="#ccfbf1" stroke-width="2.5" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="156" rx="22" ry="5" fill="#0f766e"/>
+  <circle cx="100" cy="112" r="5" fill="#e2e8f0"/>
+</svg>

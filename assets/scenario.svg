@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" role="img" aria-labelledby="t d" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <title id="t">An incident at 02:14</title>
+  <desc id="d">Three panels. An alert fires: checkout is in CrashLoopBackOff. Leadsman reads pods, events, logs and metrics, and finds a bad config key in the last rollout. It proposes a patch; the on-call engineer approves it in Slack, the dry run passes, and Leadsman confirms the pods recover.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+    </marker>
+  </defs>
+  <rect width="900" height="300" rx="16" fill="#f8fafc"/>
+
+  <!-- panel 1 -->
+  <g transform="translate(24 24)">
+    <rect width="260" height="252" rx="12" fill="#fff" stroke="#fecaca" stroke-width="2"/>
+    <rect width="260" height="40" rx="12" fill="#fee2e2"/>
+    <rect y="28" width="260" height="12" fill="#fee2e2"/>
+    <text x="16" y="26" font-size="14" font-weight="700" fill="#991b1b">02:14 · Alert fires</text>
+    <text x="16" y="72" font-size="13" fill="#334155">Alertmanager → Leadsman</text>
+    <rect x="16" y="88" width="228" height="64" rx="8" fill="#0f172a"/>
+    <text x="28" y="112" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#fca5a5">checkout-7f9c  0/1</text>
+    <text x="28" y="134" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#fca5a5">CrashLoopBackOff ×14</text>
+    <text x="16" y="186" font-size="13" fill="#475569">Nobody is awake.</text>
+    <text x="16" y="208" font-size="13" fill="#475569">The investigation starts</text>
+    <text x="16" y="228" font-size="13" fill="#475569">on its own.</text>
+  </g>
+
+  <line x1="292" y1="150" x2="314" y2="150" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- panel 2 -->
+  <g transform="translate(320 24)">
+    <rect width="260" height="252" rx="12" fill="#fff" stroke="#bfdbfe" stroke-width="2"/>
+    <rect width="260" height="40" rx="12" fill="#dbeafe"/>
+    <rect y="28" width="260" height="12" fill="#dbeafe"/>
+    <text x="16" y="26" font-size="14" font-weight="700" fill="#1e40af">02:15 · Diagnose</text>
+    <g font-size="13" fill="#334155">
+      <text x="16" y="72">✓ pods, events, describe</text>
+      <text x="16" y="96">✓ last 200 log lines</text>
+      <text x="16" y="120">✓ Prometheus restarts</text>
+      <text x="16" y="144">✓ rollout history</text>
+    </g>
+    <rect x="16" y="162" width="228" height="72" rx="8" fill="#eff6ff" stroke="#93c5fd"/>
+    <text x="28" y="186" font-size="12" font-weight="700" fill="#1e3a8a">Root cause</text>
+    <text x="28" y="206" font-size="12" fill="#1e3a8a">rev 42 renamed DB_URL →</text>
+    <text x="28" y="224" font-size="12" fill="#1e3a8a">DATABASE_URL in the ConfigMap</text>
+  </g>
+
+  <line x1="588" y1="150" x2="610" y2="150" stroke="#64748b" stroke-width="2" marker-end="url(#a)"/>
+
+  <!-- panel 3 -->
+  <g transform="translate(616 24)">
+    <rect width="260" height="252" rx="12" fill="#fff" stroke="#99f6e4" stroke-width="2"/>
+    <rect width="260" height="40" rx="12" fill="#ccfbf1"/>
+    <rect y="28" width="260" height="12" fill="#ccfbf1"/>
+    <text x="16" y="26" font-size="14" font-weight="700" fill="#115e59">02:21 · Fix, approved</text>
+    <g font-size="13" fill="#334155">
+      <text x="16" y="72">Proposed patch, dry-run ✓</text>
+      <text x="16" y="96">Slack: on-call taps Approve</text>
+      <text x="16" y="120">Argo-managed? → opens a PR</text>
+    </g>
+    <rect x="16" y="140" width="228" height="64" rx="8" fill="#0f172a"/>
+    <text x="28" y="164" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#5eead4">checkout-8a1d  1/1</text>
+    <text x="28" y="186" font-size="12" font-family="ui-monospace, Menlo, monospace" fill="#5eead4">Running · verified</text>
+    <text x="16" y="230" font-size="13" fill="#475569">Postmortem drafted by 09:00.</text>
+  </g>
+</svg>
