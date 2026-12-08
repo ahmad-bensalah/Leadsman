@@ -30,8 +30,8 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from kube_q.core.client import AsyncKubeQClient, KubeQClient
-from kube_q.core.transport import (
+from leadsman_cli.core.client import AsyncKubeQClient, KubeQClient
+from leadsman_cli.core.transport import (
     HEALTH_PATH,
     HEALTH_TIMEOUT,
     health_failure_reason,
@@ -145,7 +145,7 @@ class TestTheClassifiersAreTheOnlyPlaceThisIsDecided:
     def test_status_classification_is_a_pure_function(self):
         assert health_status_reason(URL, 200, HEALTH_PATH) == (True, "")
         ok, reason = health_status_reason(URL, 401, HEALTH_PATH)
-        assert ok is False and "KUBE_Q_API_KEY" in reason
+        assert ok is False and "LEADSMAN_CLI_API_KEY" in reason
         ok, reason = health_status_reason(URL, 502, HEALTH_PATH)
         assert ok is False and f"HTTP 502 from {URL}{HEALTH_PATH}" == reason
 
@@ -171,7 +171,7 @@ class TestTheClassifiersAreTheOnlyPlaceThisIsDecided:
         import ast
         from pathlib import Path
         tree = ast.parse(
-            (Path(__file__).resolve().parents[2] / "kube_q" / "core" / "client.py")
+            (Path(__file__).resolve().parents[2] / "leadsman_cli" / "core" / "client.py")
             .read_text(encoding="utf-8"))
         found = [n for n in ast.walk(tree)
                  if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef) and n.name == "health"]

@@ -40,9 +40,9 @@ def _production_sources() -> list[Path]:
     """Every shipped Python module — tests, scripts and build files excluded."""
     found: list[Path] = []
     for pkg, sub in (
-        ("kubeintellect-server", "app"),
-        ("kube-q", "kube_q"),
-        ("ki-protocol", "ki_protocol"),
+        ("leadsman-server", "app"),
+        ("leadsman-cli", "leadsman_cli"),
+        ("leadsman-protocol", "leadsman_protocol"),
     ):
         root = _PACKAGES / pkg / sub
         found.extend(p for p in root.rglob("*.py") if "tests" not in p.parts)
@@ -97,7 +97,7 @@ class TestTheScanItselfIsNotVacuous:
         everything = _modules_importing("app.tools.aci.mutating", exclude="mutating.py")
         decision = _modules_importing("app.tools.aci.mutating", exclude="mutating.py",
                                       names=_DECISION)
-        guard = "packages/kubeintellect-server/app/tools/effect_guard.py"
+        guard = "packages/leadsman-server/app/tools/effect_guard.py"
         assert guard in everything
         assert guard not in decision
 
@@ -133,7 +133,7 @@ class TestTheLiveBrakeIsTheOneTheDocNames:
     """The corrected paragraph names three gates on the A3 path; all three must be real."""
 
     def test_the_watchtower_composes_all_three(self):
-        source = (_PACKAGES / "kubeintellect-server" / "app" / "autonomy" / "watchtower.py").read_text(
+        source = (_PACKAGES / "leadsman-server" / "app" / "autonomy" / "watchtower.py").read_text(
             encoding="utf-8"
         )
         assert "auto_write_permitted" in source

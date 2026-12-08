@@ -2,7 +2,7 @@
 
 Both parsers used to answer an undecodable frame with `pass`. Nothing was raised, nothing
 logged, nothing counted — so a truncated answer and a complete one produced byte-identical
-observable behaviour, and every command built on SSE inherited that. `kq replay` is
+observable behaviour, and every command built on SSE inherited that. `ld replay` is
 fail-closed against it by hand; the next consumer would not have been.
 
 The fix counts rather than raises, because the two constraints are in tension: a caller that
@@ -28,9 +28,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from kube_q.core.client import _aiter_sse
-from kube_q.core.transport import SseStats, iter_sse
-from kube_q.transport import stream_query
+from leadsman_cli.core.client import _aiter_sse
+from leadsman_cli.core.transport import SseStats, iter_sse
+from leadsman_cli.transport import stream_query
 
 
 class _FakeResponse:

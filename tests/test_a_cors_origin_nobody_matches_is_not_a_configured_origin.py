@@ -169,7 +169,7 @@ class TestUnmatchableEntriesAreReported:
 
 class TestItIsPartOfTheGuardAudit:
     def test_the_wildcard_shows_up_in_unenforceable_guard_config(self):
-        """`unenforceable_guard_config()` is what `/v1/v5/status`, `kq v5-status` and the
+        """`unenforceable_guard_config()` is what `/v1/v5/status`, `ld v5-status` and the
         startup log read. A check nobody calls is the same as no check."""
         settings.ALLOWED_ORIGINS = "*"
         assert any("ALLOWED_ORIGINS" in p for p in config_audit.unenforceable_guard_config())
@@ -198,7 +198,7 @@ class TestMainUsesTheParsedProperty:
         raw string itself — which is where the whitespace entry came from."""
         from pathlib import Path
         main = Path(__file__).resolve().parents[1] / (
-            "packages/kubeintellect-server/app/main.py")
+            "packages/leadsman-server/app/main.py")
         source = main.read_text(encoding="utf-8")
         assert 'ALLOWED_ORIGINS.split(",")' not in source
         assert "allow_origins=settings.allowed_origins," in source

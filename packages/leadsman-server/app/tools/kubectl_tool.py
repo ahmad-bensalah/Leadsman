@@ -571,40 +571,40 @@ _CONNECTION_FLAGS = frozenset({
 })
 
 
-# ── Commands that act on the KubeIntellect server, not on the cluster ─────────
+# ── Commands that act on the Leadsman server, not on the cluster ─────────
 # Owner decision 2026-11-15: whatever a sysadmin could do to the CLUSTER may be approved; these do something to the
-# machine KubeIntellect runs on — its kubeconfig (which in a bound session IS the session identity, so rewriting it
+# machine Leadsman runs on — its kubeconfig (which in a bound session IS the session identity, so rewriting it
 # swapped the session's token for the server's own: independent review of ADR-007 Phase 6, finding 1), its files
 # (`--from-file` copied a server credential into a ConfigMap: finding 2), or its processes. An approval prompt would
 # show a namespaced-looking command doing something elsewhere, so they are refused for every role, before any prompt.
 _HOST_LOCAL_VERBS = {
-    "cp": "copies files between the KubeIntellect server's disk and a pod",
-    "proxy": "opens a listener on the KubeIntellect server that forwards with its credentials",
-    "kustomize": "renders a local or remote overlay on the KubeIntellect server, which can read its files or run "
+    "cp": "copies files between the Leadsman server's disk and a pod",
+    "proxy": "opens a listener on the Leadsman server that forwards with its credentials",
+    "kustomize": "renders a local or remote overlay on the Leadsman server, which can read its files or run "
                  "a helper program there",
-    "kuberc": "changes the kubectl preferences every later call on the KubeIntellect server uses",
+    "kuberc": "changes the kubectl preferences every later call on the Leadsman server uses",
 }
 _HOST_LOCAL_FLAGS = {
-    "--from-file": "reads a file on the KubeIntellect server",
-    "--from-env-file": "reads a file on the KubeIntellect server",
-    "--patch-file": "reads a file on the KubeIntellect server",
-    "--kuberc": "loads kubectl preferences from a file on the KubeIntellect server",
-    "--profile-output": "writes a file on the KubeIntellect server",
-    "--cache-dir": "writes files on the KubeIntellect server",
-    "--log-file": "writes a file on the KubeIntellect server",
-    "--log-dir": "writes files on the KubeIntellect server",
+    "--from-file": "reads a file on the Leadsman server",
+    "--from-env-file": "reads a file on the Leadsman server",
+    "--patch-file": "reads a file on the Leadsman server",
+    "--kuberc": "loads kubectl preferences from a file on the Leadsman server",
+    "--profile-output": "writes a file on the Leadsman server",
+    "--cache-dir": "writes files on the Leadsman server",
+    "--log-file": "writes a file on the Leadsman server",
+    "--log-dir": "writes files on the Leadsman server",
 }
 _HOST_LOCAL_FLAG_PREFIXES = ("--exec-", "--auth-provider")  # credential plugins: a program run on the server
 _FILE_OUTPUT_FORMATS = frozenset({"jsonpath-file", "go-template-file", "templatefile", "custom-columns-file"})
 
 
 def _host_local_reason(verb: str, args: list[str], flags_end: int) -> str | None:
-    """What this command would do on the KubeIntellect server itself, or None if it only talks to the cluster."""
+    """What this command would do on the Leadsman server itself, or None if it only talks to the cluster."""
     if verb in _HOST_LOCAL_VERBS:
         return f"`kubectl {verb}` {_HOST_LOCAL_VERBS[verb]}"
     if verb == "config" and _operand_after_verb(args) not in _READ_ONLY_SUBCOMMANDS["config"]:
         sub = _operand_after_verb(args) or "(no subcommand)"
-        return f"`kubectl config {sub}` changes the kubeconfig the KubeIntellect server runs kubectl with"
+        return f"`kubectl config {sub}` changes the kubeconfig the Leadsman server runs kubectl with"
     for tok in args[1:flags_end]:
         if not tok.startswith("--"):
             continue
@@ -612,16 +612,16 @@ def _host_local_reason(verb: str, args: list[str], flags_end: int) -> str | None
         if name in _HOST_LOCAL_FLAGS:
             return f"`{name}` {_HOST_LOCAL_FLAGS[name]}"
         if name.startswith(_HOST_LOCAL_FLAG_PREFIXES):
-            return f"`{name}` configures a credential plugin, a program the KubeIntellect server would run"
+            return f"`{name}` configures a credential plugin, a program the Leadsman server would run"
         # `--profile` is kubectl's CPU/heap profiler (it writes profile.pprof) everywhere except `debug`, where it
         # names a debugging profile; `debug --custom` reads a container spec from a file.
         if name == "--profile" and verb != "debug":
-            return "`--profile` writes a profiling file on the KubeIntellect server"
+            return "`--profile` writes a profiling file on the Leadsman server"
         if name == "--custom" and verb == "debug":
-            return "`--custom` reads a file on the KubeIntellect server"
+            return "`--custom` reads a file on the Leadsman server"
     out_format = (_flag_value(args[:flags_end], "-o", "--output", verb) or "").split("=", 1)[0]
     if out_format in _FILE_OUTPUT_FORMATS:
-        return f"`-o {out_format}` reads its template from a file on the KubeIntellect server"
+        return f"`-o {out_format}` reads its template from a file on the Leadsman server"
     return None
 
 
@@ -657,7 +657,7 @@ def _requested_context(args: list[str], config) -> tuple[str | None, str | None,
     if value not in allowed:
         return None, (
             f"[Protected] Context {value!r} is not one of the clusters this deployment lists ({', '.join(allowed)}). "
-            "Which clusters KubeIntellect may reach is fixed by the deployment, not by a query."
+            "Which clusters Leadsman may reach is fixed by the deployment, not by a query."
         ), args
     if _bound_namespace_of(config):
         return None, (
@@ -1373,7 +1373,7 @@ def _filter_namespace_output(verb: str, args: list[str], output: str) -> str:
     return _noting_namespaces("".join(result), dropped)
 
 
-# `-f`/`-k` name a manifest KubeIntellect never sees. `-f -` is the supported form: the YAML
+# `-f`/`-k` name a manifest Leadsman never sees. `-f -` is the supported form: the YAML
 # arrives as the tool's `stdin` argument, is validated, is read by the protected-access checks,
 # and is shown to the human in the approval prompt. A path or a URL is none of those things.
 _MANIFEST_SOURCE_FLAGS = frozenset({"-f", "--filename", "-k", "--kustomize"})
@@ -2040,7 +2040,7 @@ def _all_namespaces_hit(verb: str, args: list[str]) -> str | None:
     command naming *all* of them names none in particular, so until 2026-08-20 the check
     simply did not fire. Measured: `kubectl delete pods -n kube-system` was refused outright
     while `kubectl delete pods --all-namespaces` reached the approval prompt and, once
-    approved, would have deleted pods in `kube-system`, `monitoring` and `kubeintellect` —
+    approved, would have deleted pods in `kube-system`, `monitoring` and `leadsman` —
     the product's own namespace.
 
     Reads are not refused here: `kubectl get pods -A` is how an agent sees the shape of a
@@ -2183,7 +2183,7 @@ def _check_protected_access(verb: str, args: list[str], stdin: str | None = None
     # would expose credentials and tokens even to read-only viewers.
     if hit:
         return (
-            f"[Protected] Access to '{hit}' is not permitted through KubeIntellect. "
+            f"[Protected] Access to '{hit}' is not permitted through Leadsman. "
             "Kubernetes Secrets and ServiceAccount tokens are shielded from inspection "
             "to protect cluster credentials."
         )
@@ -2662,20 +2662,20 @@ def run_kubectl(
             f"The '{denied}' operation requires an admin API key."
         )
 
-    # ── 4a1. Nothing that acts on the KubeIntellect server itself ────────────
+    # ── 4a1. Nothing that acts on the Leadsman server itself ────────────
     # After the role check, so a read-only key still gets its usual answer for a write; before every prompt, because
     # no role and no approval may run these (see `_HOST_LOCAL_VERBS`).
     host_local = _host_local_reason(verb, args, flags_end)
     if host_local:
-        logger.warning(f"run_kubectl: refused a command that acts on the KubeIntellect host: {cmd!r}")
+        logger.warning(f"run_kubectl: refused a command that acts on the Leadsman host: {cmd!r}")
         return (
-            f"[Protected] {host_local}. That acts on the KubeIntellect server itself (its files, its programs or "
+            f"[Protected] {host_local}. That acts on the Leadsman server itself (its files, its programs or "
             "the credentials it runs with), not on the cluster, so it is not permitted for any role or with "
             "approval. A sysadmin who needs it runs it in a shell on that host. For cluster data, use an inline "
             "form instead (`--from-literal`, `-p` with the patch as inline JSON, `-o jsonpath=…`, `-f -` with the YAML as stdin)."
         )
 
-    # ── 4a2. Manifest sources KubeIntellect cannot read ───────────────────────
+    # ── 4a2. Manifest sources Leadsman cannot read ───────────────────────
     # `kubectl apply -f https://…/m.yaml` and `-f /path/x.yaml` put the manifest somewhere the
     # gates cannot reach. Measured 2026-08-20: both ran, the protected-resource and
     # protected-namespace checks saw an empty command, and the approval prompt showed the human
@@ -2686,7 +2686,7 @@ def run_kubectl(
     external = _external_manifest_source(verb, args)
     if external is not None:
         return (
-            f"[Unsupported] Reading a manifest from {external!r} is not permitted — KubeIntellect "
+            f"[Unsupported] Reading a manifest from {external!r} is not permitted — Leadsman "
             "cannot inspect it, so the protected-namespace and protected-resource checks would be "
             "skipped and the approval prompt would show you nothing to review. Use "
             f"'kubectl {verb} -f -' and pass the YAML as stdin instead."
@@ -2878,12 +2878,12 @@ def run_kubectl(
                 prompt["human_summary"] += f" — on cluster '{target_ctx}'"
             if bound_ns and settings.SESSION_IDENTITY_ENABLED:
                 # "Approval elevates" (owner, 2026-11-15). Nobody answers this prompt inside the investigation; a
-                # person answers it from chat, where the command runs with the approver's role and KubeIntellect's
+                # person answers it from chat, where the command runs with the approver's role and Leadsman's
                 # own Kubernetes permissions — not the identity confined to the namespace. The prompt says so.
                 prompt["elevation"] = "server_identity"
                 prompt["human_summary"] += (
                     f" — requested by an investigation confined to namespace '{bound_ns}'. Approving it runs it under "
-                    "your own role, with KubeIntellect's own Kubernetes permissions, outside that confinement."
+                    "your own role, with Leadsman's own Kubernetes permissions, outside that confinement."
                 )
             resume_val = interrupt(prompt)
             binding_err = safe_approval.verify_approval_binding(
@@ -2919,12 +2919,12 @@ def run_kubectl(
                 prompt["human_summary"] += f" — on cluster '{target_ctx}'"
             if bound_ns and settings.SESSION_IDENTITY_ENABLED:
                 # "Approval elevates" (owner, 2026-11-15). Nobody answers this prompt inside the investigation; a
-                # person answers it from chat, where the command runs with the approver's role and KubeIntellect's
+                # person answers it from chat, where the command runs with the approver's role and Leadsman's
                 # own Kubernetes permissions — not the identity confined to the namespace. The prompt says so.
                 prompt["elevation"] = "server_identity"
                 prompt["human_summary"] += (
                     f" — requested by an investigation confined to namespace '{bound_ns}'. Approving it runs it under "
-                    "your own role, with KubeIntellect's own Kubernetes permissions, outside that confinement."
+                    "your own role, with Leadsman's own Kubernetes permissions, outside that confinement."
                 )
             resume_val = interrupt(prompt)
             binding_err = safe_approval.verify_approval_binding(
@@ -3038,7 +3038,7 @@ def run_kubectl(
         return mark_unavailable(
             "[Error] kubectl is not installed or not found in PATH. "
             "Install it from https://kubernetes.io/docs/tasks/tools/ "
-            "or run 'kubeintellect kind-setup' to provision a local cluster.",
+            "or run 'leadsman kind-setup' to provision a local cluster.",
             "kubectl is not on PATH.",
         )
 

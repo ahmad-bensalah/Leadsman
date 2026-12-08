@@ -6,7 +6,7 @@ about a detector that can never match anything." That is the failure mode this p
 shipped once — a stray space in an alternation made a detector a permanent no-op through a fully
 green suite — so it is the single most important thing this command can be told.
 
-`kq detector promote` funnelled it into `except Exception` → exit **1**, documented as "the
+`ld detector promote` funnelled it into `except Exception` → exit **1**, documented as "the
 request failed". Measured 2026-08-24, all four states through one code:
 
     409 the predicate can never fire -> exit 1   Detector command failed: …
@@ -27,16 +27,16 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import detector_cmd
+from leadsman_cli.cli import detector_cmd
 
 URL = "http://test-server"
 
 
 @pytest.fixture(autouse=True)
 def _env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", URL)
+    monkeypatch.setenv("LEADSMAN_CLI_URL", URL)
     monkeypatch.setenv("COLUMNS", "400")
 
 
@@ -142,7 +142,7 @@ class TestOneSharedServerDetailReader:
     """`server_detail` replaced two copies; only one of them knew about 422's list form."""
 
     def test_a_validation_error_list_renders_as_prose(self, capsys):
-        from kube_q.core.transport import server_detail
+        from leadsman_cli.core.transport import server_detail
 
         class R:
             status_code = 422
@@ -154,7 +154,7 @@ class TestOneSharedServerDetailReader:
         assert server_detail(R()) == "field required; not an int"
 
     def test_a_non_json_body_is_none_not_a_crash(self):
-        from kube_q.core.transport import server_detail
+        from leadsman_cli.core.transport import server_detail
 
         class R:
             status_code = 500
@@ -166,7 +166,7 @@ class TestOneSharedServerDetailReader:
         assert server_detail(R()) is None
 
     def test_an_empty_detail_is_none(self):
-        from kube_q.core.transport import server_detail
+        from leadsman_cli.core.transport import server_detail
 
         class R:
             status_code = 500

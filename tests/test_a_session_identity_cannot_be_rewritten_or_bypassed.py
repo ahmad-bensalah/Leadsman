@@ -1,7 +1,7 @@
 """A session identity holds after the independent review of ADR-007 Phase 6 (2026-11-15).
 
 The review reproduced its findings on a Kind cluster. The host-local commands (findings 1 and 2) are refused in
-`test_commands_that_act_on_the_kubeintellect_host_are_refused.py`; the chart's scope (finding 3) is pinned in
+`test_commands_that_act_on_the_leadsman_host_are_refused.py`; the chart's scope (finding 3) is pinned in
 `test_the_session_role_is_never_broader_than_the_server.py`. This file pins the rest:
 
 * the session kubeconfig is the file kubectl is pointed at, so kubectl can write to it. It is now read-only and checked
@@ -149,15 +149,15 @@ def test_with_provisioning_off_an_existing_account_is_used_as_the_chart_made_it(
 
 def test_in_cluster_the_readonly_identity_defaults_to_the_pod_namespace(monkeypatch):
     monkeypatch.setenv("KUBERNETES_SERVICE_HOST", "10.96.0.1")
-    monkeypatch.setattr(settings, "READONLY_IDENTITY_NAMESPACE", "kubeintellect")
-    monkeypatch.setattr(si, "_pod_namespace", lambda: "kubeintellect")
+    monkeypatch.setattr(settings, "READONLY_IDENTITY_NAMESPACE", "leadsman")
+    monkeypatch.setattr(si, "_pod_namespace", lambda: "leadsman")
     with mock.patch.object(si.subprocess, "run", FakeKubectl()):
         path = si.readonly_kubeconfig("")
     assert (
         yaml.safe_load(open(path, encoding="utf-8"))["contexts"][0]["context"][
             "namespace"
         ]
-        == "kubeintellect"
+        == "leadsman"
     )
 
 
@@ -381,7 +381,7 @@ def test_a_bound_session_prompt_says_what_an_approval_grants(identity_on):
     assert (
         "b3-c1" in summary
         and "your own role" in summary
-        and "KubeIntellect's own Kubernetes permissions" in summary
+        and "Leadsman's own Kubernetes permissions" in summary
     )
     assert payload["elevation"] == "server_identity"
 
@@ -406,7 +406,7 @@ def test_a_forbidden_from_the_session_identity_says_the_investigation_reached_it
             returncode=1,
             stdout="",
             stderr='Error from server (Forbidden): configmaps is forbidden: User "system:serviceaccount:b3-c1:'
-            'kubeintellect-session" cannot list resource "configmaps" in API group "" in the namespace "team-b"',
+            'leadsman-session" cannot list resource "configmaps" in API group "" in the namespace "team-b"',
         )
 
     with mock.patch.object(kt.subprocess, "run", forbidden):

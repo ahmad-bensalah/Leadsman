@@ -79,7 +79,7 @@ class TestProtectedNamespacesNamedAsTheTarget:
         "kubectl delete namespace kube-system",
         "kubectl delete ns kube-system",
         "kubectl get ns kube-system",
-        "kubectl describe namespace kubeintellect",
+        "kubectl describe namespace leadsman",
         "kubectl -o yaml get ns kube-system",
     ])
     def test_the_protected_namespace_is_refused_not_merely_prompted(self, command):

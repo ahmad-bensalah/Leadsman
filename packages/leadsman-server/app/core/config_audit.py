@@ -28,7 +28,7 @@ it names, so an entry that parses but can never match was reported as fine. Meas
 because the sibling ``AUTONOMY_A3_ALLOWLIST`` *does* take globs and the documentation says so:
 
 * :func:`unenforceable_guard_config` returned ``[]`` — nothing to see;
-* ``GET /v1/v5/status`` reported ``unenforceable_guard_config: []`` and ``kq v5-status`` agreed;
+* ``GET /v1/v5/status`` reported ``unenforceable_guard_config: []`` and ``ld v5-status`` agreed;
 * :func:`app.autonomy.ladder.level_for_namespace` returned **A3** for ``prod-web``, the
   permissive default the override existed to tighten — this failure mode is fail-**open**;
 * and with ``AUTONOMY_A3_ALLOWLIST="CrashLoopBackOff/prod-*"``, which honours the glob,

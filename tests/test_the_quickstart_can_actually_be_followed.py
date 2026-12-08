@@ -2,7 +2,7 @@
 
 Walked end to end on 2026-08-28. Two of its claims did not hold, and both are pinned here:
 
-* **Step 1 sent the reader to a page that issues no key.** `kubeintellect.com/demo`
+* **Step 1 sent the reader to a page that issues no key.** `leadsman.com/demo`
   is the browser terminal — "No sign-up required", no email field, no key. The
   mint route (`POST /v1/auth/demo-keys`) exists in this repository but is absent
   from the deployed API's OpenAPI document, which serves five paths in total. The
@@ -23,7 +23,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _DOCS = _REPO_ROOT / "v4" / "docs"
 _QUICKSTART = _DOCS / "quickstart.md"
 _CLI_SOURCE = (
-    _REPO_ROOT / "v4" / "packages" / "kubeintellect-server" / "app" / "cli.py"
+    _REPO_ROOT / "v4" / "packages" / "leadsman-server" / "app" / "cli.py"
 )
 
 
@@ -40,9 +40,9 @@ def _declared_subcommands() -> set[str]:
 
 
 def _documented_subcommands() -> set[str]:
-    """Every `kubeintellect <cmd>` named in the quickstart's CLI table."""
+    """Every `leadsman <cmd>` named in the quickstart's CLI table."""
     text = _QUICKSTART.read_text(encoding="utf-8")
-    return set(re.findall(r"`kubeintellect ([a-z][a-z0-9-]*)", text))
+    return set(re.findall(r"`leadsman ([a-z][a-z0-9-]*)", text))
 
 
 class TestTheCliTableNamesEveryCommand:
@@ -68,7 +68,7 @@ class TestTheCliTableNamesEveryCommand:
 
 
 class TestNoDocSendsTheReaderForAKeyThatIsNotIssued:
-    """`kubeintellect.com/demo` is a demo page, not a key dispenser.
+    """`leadsman.com/demo` is a demo page, not a key dispenser.
 
     Measured 2026-08-28: the page carries no email field, `POST /v1/auth/demo-keys`
     is not in the deployed API, and the hosted demo answers an unauthenticated
@@ -89,7 +89,7 @@ class TestNoDocSendsTheReaderForAKeyThatIsNotIssued:
             text = path.read_text(encoding="utf-8")
             for number, line in enumerate(text.splitlines(), start=1):
                 low = line.lower()
-                if "kubeintellect.com/demo" in low and "email" in low:
+                if "leadsman.com/demo" in low and "email" in low:
                     offenders.append(f"{path.relative_to(_REPO_ROOT)}:{number}")
                 elif "enter your email" in low:
                     offenders.append(f"{path.relative_to(_REPO_ROOT)}:{number}")
@@ -116,27 +116,27 @@ class TestNoDocSendsTheReaderForAKeyThatIsNotIssued:
 class TestNoDocSendsTheReaderToTheRetiredServer:
     """The hosted API and its shared read-only key are retired (#320).
 
-    Until 2026-12 the fastest path was `pip install kube-q` plus the public `ki-ro-dev`
-    key against the project's hosted server. That server was switched off: KubeIntellect
+    Until 2026-12 the fastest path was `pip install leadsman-cli` plus the public `ki-ro-dev`
+    key against the project's hosted server. That server was switched off: Leadsman
     is now self-hosted only. A page that still names it sends the reader to a DNS error.
     """
 
-    _RETIRED = ("api.kubeintellect.com", "ki-ro-dev")
+    _RETIRED = ("api.leadsman.com", "ki-ro-dev")
     _LOCAL = "http://localhost:8000"
 
     @staticmethod
     def _user_facing_files() -> list[Path]:
-        kube_q = _REPO_ROOT / "v4" / "packages" / "kube-q"
+        leadsman_cli = _REPO_ROOT / "v4" / "packages" / "leadsman-cli"
         named = [
             _REPO_ROOT / "README.md",
             _REPO_ROOT / "SUPPORT.md",
             _REPO_ROOT / "llms.txt",
             _REPO_ROOT / "v4" / "README.md",
             _REPO_ROOT / "v4" / ".env.example",
-            kube_q / "README.md",
-            kube_q / ".env.example",
+            leadsman_cli / "README.md",
+            leadsman_cli / ".env.example",
         ]
-        pages = named + sorted(_DOCS.rglob("*.md")) + sorted((kube_q / "docs").rglob("*.md"))
+        pages = named + sorted(_DOCS.rglob("*.md")) + sorted((leadsman_cli / "docs").rglob("*.md"))
         # The upgrade guide has to name the old default: that is what it tells you changed.
         return [page for page in pages if page != _DOCS / "upgrade.md"]
 
@@ -157,17 +157,17 @@ class TestNoDocSendsTheReaderToTheRetiredServer:
         assert not offenders, f"still pointing readers at the retired server: {offenders}"
 
     def test_every_documented_url_default_is_the_local_server(self):
-        kube_q = _REPO_ROOT / "v4" / "packages" / "kube-q"
+        leadsman_cli = _REPO_ROOT / "v4" / "packages" / "leadsman-cli"
         pages = [
             _DOCS / "cli-reference.md",
             _DOCS / "configuration.md",
-            kube_q / "README.md",
-            kube_q / "docs" / "cli-reference.md",
+            leadsman_cli / "README.md",
+            leadsman_cli / "docs" / "cli-reference.md",
         ]
         for page in pages:
             rows = [
                 line for line in page.read_text(encoding="utf-8").splitlines()
-                if line.startswith("|") and ("`KUBE_Q_URL`" in line or "`--url URL`" in line)
+                if line.startswith("|") and ("`LEADSMAN_CLI_URL`" in line or "`--url URL`" in line)
             ]
             assert rows, f"{page.name} has no default row for the server URL"
             assert any(self._LOCAL in row for row in rows), f"{page.name}: {rows}"
@@ -176,4 +176,4 @@ class TestNoDocSendsTheReaderToTheRetiredServer:
         text = _QUICKSTART.read_text(encoding="utf-8")
         start = text.index("## Fastest path")
         section = text[start : text.index("\n---", start)]
-        assert "kubeintellect init" in section
+        assert "leadsman init" in section

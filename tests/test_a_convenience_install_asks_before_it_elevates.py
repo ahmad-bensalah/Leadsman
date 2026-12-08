@@ -1,4 +1,4 @@
-"""`kubeintellect init` ran `sudo` as its first action, before it had asked anything.
+"""`leadsman init` ran `sudo` as its first action, before it had asked anything.
 
 Seen live on 2026-08-27: `[sudo] password for mohsen:` appeared before the wizard's first
 question. `_ensure_tool` downloaded a binary from the network and moved it into

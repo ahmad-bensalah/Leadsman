@@ -73,7 +73,7 @@ CHAINS: dict[str, ChainSpec] = {
     "decision_log": ChainSpec(
         "decision_log", "decision_log_head", "episode_id",
         "The flight recorder (ADR-005): one chain per episode, rendered to a human by "
-        "`kq postmortem`, which prints a tamper-evidence banner over it.",
+        "`ld postmortem`, which prints a tamper-evidence banner over it.",
     ),
     "memory_audit": ChainSpec(
         "memory_audit", "memory_chain_head", "cluster_id",

@@ -5,7 +5,7 @@ failure — unreachable API server, expired credentials, RBAC denial, wrong `KUB
 produced empty stdout and was returned as `200 {"namespaces": []}`.
 
 That is the shape this audit keeps finding: a value that means "none" standing in for a state that
-is "unknown". Here it travelled. `kq` uses this endpoint to validate `/ns <name>`, and its REPL is
+is "unknown". Here it travelled. `ld` uses this endpoint to validate `/ns <name>`, and its REPL is
 deliberately careful — it keeps three states and only rejects a namespace on a definite absence,
 so an outage cannot block an operator. A 200 with an empty list *is* a definite absence, so the
 care was defeated and the operator was told:
@@ -13,7 +13,7 @@ care was defeated and the operator was told:
     Namespace 'prod' not found in the cluster.
 
 during exactly the incident where their credentials had just expired. The same empty list also
-silently emptied `kq`'s namespace tab-completion.
+silently emptied `ld`'s namespace tab-completion.
 
 A failure is now a 503 carrying the first line of kubectl's stderr, which is where the actionable
 text lives ("connection refused", "Unauthorized"). An empty list now means one thing only.
@@ -115,9 +115,9 @@ class TestSuccessIsStillSuccess:
 
 class TestTheProtectedFilterSurvivesTheErrorHandling:
     def test_blocked_namespaces_are_still_removed(self):
-        with patch.object(settings, "KUBECTL_BLOCKED_NAMESPACES", "kube-system,kubeintellect"), \
+        with patch.object(settings, "KUBECTL_BLOCKED_NAMESPACES", "kube-system,leadsman"), \
              patch("subprocess.run",
-                   return_value=_proc(0, "default kube-system prod kubeintellect")):
+                   return_value=_proc(0, "default kube-system prod leadsman")):
             names = _client().get("/namespaces").json()["namespaces"]
         assert names == ["default", "prod"], names
 

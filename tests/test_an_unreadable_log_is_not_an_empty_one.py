@@ -6,7 +6,7 @@ turned all three into the one answer that is a positive claim about the world:
 
     GET /v1/episodes/<a real id>/replay  →  404  {"detail": "no recorded episode '<id>'"}
 
-Measured with `flight_recorder._pool = None`. `kq replay` renders that as *"No recorded episode"*
+Measured with `flight_recorder._pool = None`. `ld replay` renders that as *"No recorded episode"*
 and exits 1. This is the audit surface: an operator asking for the decision log of the incident
 they are living through was told it was never recorded, because the recorder happened to be off.
 
@@ -137,7 +137,7 @@ class TestNoCallerTreatsUnavailableAsEmpty:
         import ast
         import pathlib
 
-        root = pathlib.Path(episodes.__file__).parents[4]        # …/packages/kubeintellect-server
+        root = pathlib.Path(episodes.__file__).parents[4]        # …/packages/leadsman-server
         callers = []
         for path in sorted((root / "app").rglob("*.py")):
             src = path.read_text(encoding="utf-8")

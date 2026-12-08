@@ -67,7 +67,7 @@ def test_a_successful_read_does_classify_as_ok() -> None:
     assert out.classify_output(_kubectl(stdout=HEALTHY)) == out.OK
 
 
-def test_a_refusal_from_kubeintellect_itself_is_still_a_refusal() -> None:
+def test_a_refusal_from_leadsman_itself_is_still_a_refusal() -> None:
     refused = _kubectl("get pods -n kube-system", stdout=HEALTHY)
     assert refused.startswith("[Protected]"), refused
     assert out.classify_output(refused) == out.REFUSED

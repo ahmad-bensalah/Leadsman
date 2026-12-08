@@ -1,5 +1,5 @@
 """
-session.py — Pure session state and file attachment resolution for kube_q.core.
+session.py — Pure session state and file attachment resolution for leadsman_cli.core.
 
 No UI dependencies. Consumed by both CLI and future web/IDE renderers.
 """
@@ -12,7 +12,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from kube_q.core.config import CONFIG_DIR
+from leadsman_cli.core.config import CONFIG_DIR
 
 # ── File attachment (@filename resolution) ───────────────────────────────────
 
@@ -85,7 +85,7 @@ _USER_ID_FILE = str(CONFIG_DIR / "user-id")
 
 
 def load_or_create_user_id(explicit: str | None = None) -> str:
-    """Return user_id: explicit arg > persisted ~/.kube-q/user-id > generate+save new."""
+    """Return user_id: explicit arg > persisted ~/.leadsman-cli/user-id > generate+save new."""
     if explicit:
         with open(_USER_ID_FILE, "w", encoding="utf-8") as f:
             f.write(explicit)

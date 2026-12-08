@@ -171,7 +171,7 @@ export default function Home() {
           </button>
 
           {/* TODO Phase 2: replace buffer scrape with GET /conversations/{session_id}/export
-              from the FastAPI backend (see kube_q/cli/repl.py _save_conversation) once the
+              from the FastAPI backend (see leadsman_cli/cli/repl.py _save_conversation) once the
               backend exposes a session ID to the frontend. */}
           <button
             onClick={() => termRef.current?.downloadBuffer()}

@@ -1,4 +1,4 @@
-/* kube-q docs — subtle landing-page enhancements
+/* leadsman-cli docs — subtle landing-page enhancements
  *
  * 1. Fade-in on scroll for `.kq-reveal` blocks.
  * 2. Animated number counters for `.kq-stat-number` (reads

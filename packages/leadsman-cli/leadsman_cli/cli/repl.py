@@ -1,5 +1,5 @@
 """
-repl.py — prompt_toolkit REPL loop and slash command dispatch for the kube_q CLI.
+repl.py — prompt_toolkit REPL loop and slash command dispatch for the leadsman_cli CLI.
 """
 
 
@@ -17,18 +17,18 @@ from rich.panel import Panel
 from rich.spinner import Spinner
 from rich.text import Text
 
-from kube_q import costs, plugins, store
-from kube_q.cli import config_cmd as _config_cmd
-from kube_q.cli.help_text import render_help
+from leadsman_cli import costs, plugins, store
+from leadsman_cli.cli import config_cmd as _config_cmd
+from leadsman_cli.cli.help_text import render_help
 
 # Re-exported so existing tests that patch ``repl._HISTORY_FILE`` keep working.
-from kube_q.cli.prompt import (
+from leadsman_cli.cli.prompt import (
     _HISTORY_FILE,  # noqa: F401
     _SLASH_COMMANDS,
     _list_profiles,
     _make_prompt_session,
 )
-from kube_q.cli.renderer import (
+from leadsman_cli.cli.renderer import (
     _print_logo,
     _print_not_connected_panel,
     _print_sessions_table,
@@ -41,25 +41,25 @@ from kube_q.cli.renderer import (
     render_hitl_panel,
     render_status_footer,
 )
-from kube_q.cli.sessions_ui import (
+from leadsman_cli.cli.sessions_ui import (
     _pick_session_interactive,
     _print_history,
     _replay_history,
     _resume_session,
 )
-from kube_q.core.config import DEFAULT_URL
-from kube_q.core.kubeconfig import list_contexts
-from kube_q.core.session import SessionState
-from kube_q.core.session import load_or_create_user_id as _load_or_create_user_id
-from kube_q.core.session import resolve_attachments as _resolve_attachments
-from kube_q.core.transport import (
+from leadsman_cli.core.config import DEFAULT_URL
+from leadsman_cli.core.kubeconfig import list_contexts
+from leadsman_cli.core.session import SessionState
+from leadsman_cli.core.session import load_or_create_user_id as _load_or_create_user_id
+from leadsman_cli.core.session import resolve_attachments as _resolve_attachments
+from leadsman_cli.core.transport import (
     NamespaceListing,
     fetch_namespace_listing,
     fetch_namespaces,
     namespace_verdict,
 )
-from kube_q.invocation import command_name
-from kube_q.transport import check_health, non_stream_query, stream_query
+from leadsman_cli.invocation import command_name
+from leadsman_cli.transport import check_health, non_stream_query, stream_query
 
 # ── REPL configuration dataclass ─────────────────────────────────────────────
 
@@ -83,15 +83,15 @@ class ReplConfig:
     startup_retry_interval: int = 5
     skip_health_check: bool = False
     user_name: str = "You"
-    agent_name: str = "kube-q"
-    model: str = "kubeintellect-v2"
+    agent_name: str = "leadsman-cli"
+    model: str = "leadsman-v2"
     cost_prompt_override: float | None = None
     cost_completion_override: float | None = None
     # Backend routing
     chat_path: str = "/v1/chat/completions"
     auth_scheme: str = "bearer"
     health_path: str | None = "/healthz"
-    backend_label: str = "kube-q"
+    backend_label: str = "leadsman-cli"
     # Kubernetes context
     kube_context: str | None = None
     # Active profile name (for display only)
@@ -101,12 +101,12 @@ class ReplConfig:
 
 
 def _update_env_url(new_url: str) -> None:
-    """Write/replace KUBE_Q_URL in ~/.kube-q/.env (creates file if absent)."""
-    env_path = Path.home() / ".kube-q" / ".env"
+    """Write/replace LEADSMAN_CLI_URL in ~/.leadsman-cli/.env (creates file if absent)."""
+    env_path = Path.home() / ".leadsman-cli" / ".env"
     env_path.parent.mkdir(parents=True, exist_ok=True)
     lines = env_path.read_text(encoding="utf-8").splitlines() if env_path.exists() else []
-    lines = [ln for ln in lines if not ln.startswith("KUBE_Q_URL=")]
-    lines.append(f"KUBE_Q_URL={new_url}")
+    lines = [ln for ln in lines if not ln.startswith("LEADSMAN_CLI_URL=")]
+    lines.append(f"LEADSMAN_CLI_URL={new_url}")
     env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -116,13 +116,13 @@ def _save_conversation(
     messages: list[dict],
     path: str | None,
     user_name: str = "You",
-    agent_name: str = "kube-q",
+    agent_name: str = "leadsman-cli",
 ) -> None:
     """Write the conversation to a markdown file."""
     if not path:
         ts = datetime.datetime.now().strftime("%Y-%m-%dT%H-%M-%S")
-        path = f"kube-q-{ts}.md"
-    lines = [f"# kube-q Conversation\n\n*Saved: {datetime.datetime.now().isoformat()}*\n"]
+        path = f"leadsman-cli-{ts}.md"
+    lines = [f"# leadsman-cli Conversation\n\n*Saved: {datetime.datetime.now().isoformat()}*\n"]
     for msg in messages:
         role = f"**{user_name}**" if msg["role"] == "user" else f"**{agent_name}**"
         lines.append(f"\n{role}:\n\n{msg['content']}\n\n---")
@@ -137,7 +137,7 @@ def _render_plugins() -> None:
     """Answer "what plugins do I have?" — including the ones that did not load.
 
     Reporting only the registry made this command say *"No plugins loaded. Drop Python files
-    into ~/.kube-q/plugins/…"* to a user whose plugins directory was full of files that had all
+    into ~/.leadsman-cli/plugins/…"* to a user whose plugins directory was full of files that had all
     failed to import: it told them to do the thing they had already done, and the reason sat in
     a log file. Failures are printed whether or not anything loaded.
     """
@@ -155,13 +155,13 @@ def _render_plugins() -> None:
     elif failures:
         console.print(
             f"[yellow]No plugin commands are available — "
-            f"{len(failures)} file(s) in ~/.kube-q/plugins/ failed to load:[/yellow]"
+            f"{len(failures)} file(s) in ~/.leadsman-cli/plugins/ failed to load:[/yellow]"
         )
     else:
         console.print(
             "[dim]No plugins loaded. Drop Python files into "
-            "[yellow]~/.kube-q/plugins/[/yellow] that call "
-            "[yellow]kube_q.plugins.register(...)[/yellow].[/dim]"
+            "[yellow]~/.leadsman-cli/plugins/[/yellow] that call "
+            "[yellow]leadsman_cli.plugins.register(...)[/yellow].[/dim]"
         )
 
     for plugin_file, reason in failures:
@@ -230,7 +230,7 @@ def run_repl(cfg: ReplConfig) -> None:
     loaded_plugins = plugins.load_plugins()
     for plugin_file, reason in plugins.load_failures():
         # Say it here rather than only in the log. A user who has just dropped a file into
-        # ~/.kube-q/plugins/ and sees nothing will type their command and be told it is unknown.
+        # ~/.leadsman-cli/plugins/ and sees nothing will type their command and be told it is unknown.
         console.print(
             f"[yellow]⚠ Plugin [bold]{plugin_file}[/bold] did not load:[/yellow] {reason}"
         )
@@ -335,7 +335,7 @@ def run_repl(cfg: ReplConfig) -> None:
         _print_logo(connected=connected)
         backend_part = (
             f"   [dim]Backend:[/dim] {backend_label}"
-            if backend_label and backend_label != "kube-q"
+            if backend_label and backend_label != "leadsman-cli"
             else ""
         )
         profile_part = (
@@ -530,7 +530,7 @@ def run_repl(cfg: ReplConfig) -> None:
                 profiles_here = _list_profiles()
                 if not profiles_here:
                     console.print(
-                        "[dim]No profiles in ~/.kube-q/profiles/. "
+                        "[dim]No profiles in ~/.leadsman-cli/profiles/. "
                         "Create one with [yellow]/profile new <name>[/yellow].[/dim]"
                     )
                     return
@@ -545,7 +545,7 @@ def run_repl(cfg: ReplConfig) -> None:
                 _show_profile_list()
                 console.print(
                     "[dim]Switching profiles mid-session is not supported — "
-                    f"restart with [yellow]KUBE_Q_PROFILE=<name> {command_name()}[/yellow] "
+                    f"restart with [yellow]LEADSMAN_CLI_PROFILE=<name> {command_name()}[/yellow] "
                     f"or [yellow]{command_name()} --profile <name>[/yellow].[/dim]"
                 )
             elif sub == "new":
@@ -568,7 +568,7 @@ def run_repl(cfg: ReplConfig) -> None:
                 console.print(
                     f"[yellow]To use profile '{sub}', restart {command_name()}:[/yellow]\n"
                     f"  [bold]{command_name()} --profile {sub}[/bold]\n"
-                    f"  [bold]KUBE_Q_PROFILE={sub} {command_name()}[/bold]"
+                    f"  [bold]LEADSMAN_CLI_PROFILE={sub} {command_name()}[/bold]"
                 )
             continue
 
@@ -583,9 +583,9 @@ def run_repl(cfg: ReplConfig) -> None:
                     console.print("[yellow]Usage: /config set KEY=VALUE[/yellow]")
                 else:
                     if _config_cmd.cmd_set(sub_arg) == 0:
-                        api_key = os.environ.get("KUBE_Q_API_KEY") or None
-                        url = os.environ.get("KUBE_Q_URL") or url
-                        model = os.environ.get("KUBE_Q_MODEL") or model
+                        api_key = os.environ.get("LEADSMAN_CLI_API_KEY") or None
+                        url = os.environ.get("LEADSMAN_CLI_URL") or url
+                        model = os.environ.get("LEADSMAN_CLI_MODEL") or model
                         raw_key = sub_arg.partition("=")[0].strip().lower()
                         if raw_key in ("url", "kube_q_url"):
                             _ok, _reason = check_health(
@@ -615,12 +615,12 @@ def run_repl(cfg: ReplConfig) -> None:
                 from importlib.metadata import PackageNotFoundError
                 from importlib.metadata import version as _pkg_version
                 try:
-                    _v = _pkg_version("kube-q")
+                    _v = _pkg_version("leadsman-cli")
                 except PackageNotFoundError:
                     _v = "unknown"
             except Exception:
                 _v = "unknown"
-            console.print(f"[bold cyan]kube-q[/bold cyan] {_v}")
+            console.print(f"[bold cyan]leadsman-cli[/bold cyan] {_v}")
             continue
 
         if user_input.lower() == "/plugins":

@@ -1,4 +1,4 @@
-"""A manifest KubeIntellect cannot read cannot be gated, and cannot be shown to the approver.
+"""A manifest Leadsman cannot read cannot be gated, and cannot be shown to the approver.
 
 Pass 55 taught the protected-access checks to read the manifest on stdin. `kubectl apply` has
 other ways to name one, and they put it somewhere the process cannot reach at all:
@@ -15,7 +15,7 @@ at once, which is why this is worse than the stdin gap pass 55 closed:
 2. the approval prompt carries `stdin: null` and a `human_summary` that is just the command line,
    so the human is asked to approve a payload nobody has seen — and for a URL the content does
    not even exist yet at approval time, since kubectl fetches it afterwards;
-3. the URL form is unreviewed outbound network access from the KubeIntellect pod.
+3. the URL form is unreviewed outbound network access from the Leadsman pod.
 
 `-f -` with stdin is the supported form: it is validated, read by both checks, and rendered in
 the approval prompt. It is also what the product already tells users to use — the `kubectl edit`
@@ -60,7 +60,7 @@ _EXTERNAL = [
     "kubectl apply -f https://example.com/m.yaml",
     "kubectl apply -f ./manifests/",
     "kubectl create -f https://example.com/m.yaml",
-    "kubectl replace -f /etc/kubeintellect/x.yaml",
+    "kubectl replace -f /etc/leadsman/x.yaml",
     "kubectl apply -k https://github.com/someone/repo",
     "kubectl apply -k=./overlays/prod",
     "kubectl apply -k./overlays/prod",

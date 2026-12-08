@@ -1,8 +1,8 @@
-"""Render every enabled scene of the KubeIntellect narrated demo to PNG frames.
+"""Render every enabled scene of the Leadsman narrated demo to PNG frames.
 
 1920x1080 @ 30fps. Adapted from `nova/experiments/azure-2026-08-27/video/render.py`, which
 is the generic half of that pipeline; what changes here is the palette, the mark, and how a
-terminal scene is loaded — KubeIntellect replays a **window** of a real `kq` transcript
+terminal scene is loaded — Leadsman replays a **window** of a real `ld` transcript
 rather than a whole captured file, because the window has to fit the narration (see the
 reveal-rate note in README.md).
 
@@ -20,9 +20,9 @@ import scenes as S  # noqa: E402
 W, H, FPS = 1920, 1080, 30
 
 # ---------------------------------------------------------------- palette
-# Every colour below comes from kubeintellect.com or from the shipped brand mark, and names
+# Every colour below comes from leadsman.com or from the shipped brand mark, and names
 # the file it comes from. It used to come from neither: the accent was `#7c8cf8`, commented
-# "KubeIntellect indigo", which is in no stylesheet and no mark — it was inherited from the
+# "Leadsman indigo", which is in no stylesheet and no mark — it was inherited from the
 # upstream build this renderer was adapted from, along with the variable name `ACCENT`.
 #
 # The site is a light page, so its *dark* mapping is taken from the dark panels it already
@@ -83,7 +83,7 @@ def rrect(d: ImageDraw.ImageDraw, box, r, fill=None, outline=None, width=1):
 
 
 def logo(im: Image.Image, x: int, y: int, size: int) -> None:
-    """The KubeIntellect mark, drawn from `website/public/logo.svg` geometry.
+    """The Leadsman mark, drawn from `website/public/logo.svg` geometry.
 
     Until 2026-08-28 this drew a hexagon with a `K` in it — a mark that appears on no surface
     the project ships. The real one is a chevron, the lowercase `ki`, and a cursor block, in a
@@ -197,7 +197,7 @@ def render_card(sc: dict, t: float, dur: float, progress: float) -> Image.Image:
         # on top of the words. The mark gives way, not the label.
         logo(im, x, y - 190 + (34 if sc.get("act") else 0), 116)
 
-    if sc["title"] == "KubeIntellect":              # the wordmark, set as the wordmark
+    if sc["title"] == "Leadsman":              # the wordmark, set as the wordmark
         tf = mono(92, "Bold")
         d.text((x, y), "Kube", font=tf, fill=TEXT)
         d.text((x + d.textlength("Kube", font=tf), y), "Intellect", font=tf, fill=ACCENT)
@@ -277,7 +277,7 @@ def colourise(line: str):
         return "tool"
     if "Approval Required" in t or "needs your approval" in t:
         return "gate"
-    if t.startswith("kube-q ") or "tok  \u00b7" in t or "cost unknown" in t:
+    if t.startswith("leadsman-cli ") or "tok  \u00b7" in t or "cost unknown" in t:
         return "muted"
     if t and all(c in "\u2500\u2502\u256d\u256e\u2570\u256f \u2014" for c in t):
         return "muted"
@@ -330,11 +330,11 @@ def render_terminal(sc: dict, t: float, dur: float, progress: float, lines: list
     for i, c in enumerate(((232, 125, 125), (232, 184, 102), ACCENT)):
         d.ellipse((bx0 + 26 + i * 26, by0 + 20, bx0 + 38 + i * 26, by0 + 32), fill=c)
     # The title bar is a factual claim about where the footage came from, so a scene that
-    # was not captured in the `kq` demo session has to be able to say so. The default is
-    # the eight kq casts' own session; `13b-azure` is a plain kubectl capture against the
+    # was not captured in the `ld` demo session has to be able to say so. The default is
+    # the eight ld casts' own session; `13b-azure` is a plain kubectl capture against the
     # Azure box and would otherwise be labelled as something it is not.
     d.text((bx0 + 130, by0 + 15),
-           sc.get("term_title", "kq  \u00b7  shop @ ki-demo  \u00b7  AUTONOMY_LEVEL=A2"),
+           sc.get("term_title", "ld  \u00b7  shop @ ki-demo  \u00b7  AUTONOMY_LEVEL=A2"),
            font=mono(21), fill=FAINT)
 
     # reveal lines over the first 82% of the scene, then hold

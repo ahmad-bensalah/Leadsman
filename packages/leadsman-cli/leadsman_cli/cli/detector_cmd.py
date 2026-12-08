@@ -1,11 +1,11 @@
-"""`kq detector` — teach the operator a new failure pattern in plain English (ADR-012).
+"""`ld detector` — teach the operator a new failure pattern in plain English (ADR-012).
 
-  kq detector new "<plain-English failure description>"   compile + stage as shadow
-  kq detector new --recompile --name <name> "<description>"   compile afresh, new name
-  kq detector list [--status shadow|active|demoted]        the candidate queue
-  kq detector shadow <name>                                what a shadow detector fired
-  kq detector promote <name>                               shadow -> active (it can now act)
-  kq detector reject <name>                                stop it firing
+  ld detector new "<plain-English failure description>"   compile + stage as shadow
+  ld detector new --recompile --name <name> "<description>"   compile afresh, new name
+  ld detector list [--status shadow|active|demoted]        the candidate queue
+  ld detector shadow <name>                                what a shadow detector fired
+  ld detector promote <name>                               shadow -> active (it can now act)
+  ld detector reject <name>                                stop it firing
 
 New detectors enter SHADOW mode: they observe and accrue precision but never act
 until you promote them. A description compiled before is answered from its stored
@@ -35,9 +35,9 @@ import uuid
 from rich.console import Console
 from rich.table import Table
 
-from kube_q.core.config import load_config
-from kube_q.core.transport import build_headers, explain, make_client, server_detail
-from kube_q.invocation import as_invoked
+from leadsman_cli.core.config import load_config
+from leadsman_cli.core.transport import build_headers, explain, make_client, server_detail
+from leadsman_cli.invocation import as_invoked
 
 
 def _detail(response) -> str:
@@ -124,7 +124,7 @@ def run(argv: list[str]) -> int:
                         console.print(f"  [red]·[/red] {err}")
                 console.print_json(json.dumps(data.get("compiled", {})))
                 # The exit code is the only machine-readable signal of whether a detector is on
-                # duty. Returning 0 for a refusal told `kq detector new … && …` that a detector
+                # duty. Returning 0 for a refusal told `ld detector new … && …` that a detector
                 # exists when none does — and the whole point of NL authoring is that the author
                 # cannot read the compiled predicate to check.
                 if staged:

@@ -28,7 +28,7 @@ from app.agent.playbooks.loader import list_playbooks
 from app.detectors.engine import _is_detect_block
 from app.detectors.models import parse_detect_block
 
-_APP = pathlib.Path(__file__).resolve().parents[1] / "packages" / "kubeintellect-server" / "app"
+_APP = pathlib.Path(__file__).resolve().parents[1] / "packages" / "leadsman-server" / "app"
 
 _WATCH = {"watch_predicates": [{"kind": "Pod", "status_regex": "^CrashLoopBackOff$"}]}
 _PROMQL = {"promql": ['kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff"} == 1']}

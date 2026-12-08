@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 
 #: Sent as the bearer token to a `local` endpoint when OPENAI_API_KEY is unset. Not a secret.
-LOCAL_LLM_PLACEHOLDER_KEY = "kubeintellect-local"
+LOCAL_LLM_PLACEHOLDER_KEY = "leadsman-local"
 
 
 def _secret(value: str | None) -> SecretStr | None:
@@ -92,13 +92,13 @@ def _stamp_otel_identity() -> None:
     These are read when the SDK builds its resource, so they are stamped before the first handler
     is constructed; a provider already initialised by something else keeps its own resource.
     """
-    os.environ.setdefault("OTEL_SERVICE_NAME", "kubeintellect")
-    attrs = [f"service.name={os.environ.get('OTEL_SERVICE_NAME', 'kubeintellect')}"]
+    os.environ.setdefault("OTEL_SERVICE_NAME", "leadsman")
+    attrs = [f"service.name={os.environ.get('OTEL_SERVICE_NAME', 'leadsman')}"]
     if settings.KI_VERSION:
         attrs.append(f"service.version={settings.KI_VERSION}")
     if settings.CLUSTER_ID:
         # The one field that makes a trace attributable to a cluster in a shared project.
-        attrs.append(f"kubeintellect.cluster_id={settings.CLUSTER_ID}")
+        attrs.append(f"leadsman.cluster_id={settings.CLUSTER_ID}")
     os.environ.setdefault("OTEL_RESOURCE_ATTRIBUTES", ",".join(attrs))
 
 
@@ -108,7 +108,7 @@ def get_langfuse_run_metadata(session_id: str) -> dict:
     Langfuse picks up 'langfuse_session_id' from LangChain run metadata and
     attaches it to the trace, making it queryable by session. It also reads
     'langfuse_tags' — we stamp version:<KI_VERSION> so the shared Langfuse project
-    can break cost/tokens down per KubeIntellect version.
+    can break cost/tokens down per Leadsman version.
     """
     metadata: dict = {"langfuse_session_id": session_id}
     if settings.KI_VERSION:
@@ -123,12 +123,12 @@ def _make_azure(deployment: str, temperature: float | None = None, max_tokens: i
     if endpoint and not endpoint.startswith(("http://", "https://")):
         logger.warning(
             f"AZURE_OPENAI_ENDPOINT '{endpoint}' has no protocol — prepending https://. "
-            "Set AZURE_OPENAI_ENDPOINT=https://... in ~/.kubeintellect/.env to silence this."
+            "Set AZURE_OPENAI_ENDPOINT=https://... in ~/.leadsman/.env to silence this."
         )
         endpoint = f"https://{endpoint}"
     if not endpoint:
         raise RuntimeError(
-            "AZURE_OPENAI_ENDPOINT is not set. Run 'kubeintellect init' or set it in ~/.kubeintellect/.env"
+            "AZURE_OPENAI_ENDPOINT is not set. Run 'leadsman init' or set it in ~/.leadsman/.env"
         )
     return AzureChatOpenAI(
         azure_deployment=deployment,

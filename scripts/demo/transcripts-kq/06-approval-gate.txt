@@ -25,7 +25,7 @@ NAME                  ENDPOINTS                     AGE
 endpoints/inventory   <none>                        50m
 endpoints/web         10.244.1.7:80,10.244.1.8:80   50m
 
-$ kq
+$ ld
 
     __ __      __         ____      __       ____          __
    / //_/_  __/ /_  ___  /  _/___  / /____  / / /__  _____/ /_
@@ -102,7 +102,7 @@ Would you like me to proceed with verifying the payments-db Secret or patching t
 │ crash output.                                                                                    │
 │   ✓ 3. Check for any relevant Warning Events in the `shop` namespace related to `payments-api`.  │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-kube-q  (14.9s · 24,911 tokens)
+leadsman-cli  (14.9s · 24,911 tokens)
 
   24,911 tok  ·  cost unknown
 You: restart the payments-api deployment in the shop namespace
@@ -116,7 +116,7 @@ Command:
  kubectl rollout restart deployment payments-api -n shop
 
 Type yes or /approve to proceed, or no / /deny to cancel.
-kube-q  (1.8s · 12,203 tokens)
+leadsman-cli  (1.8s · 12,203 tokens)
 
   37,114 tok  ·  cost unknown
 ╭─────────────── Approval required ───────────────╮
@@ -129,7 +129,7 @@ HITL> approve
 The payments-api deployment in the shop namespace has been successfully restarted.
 
 Would you like me to verify the pod states or check if the issue persists?
-kube-q  (32.1s · 12,255 tokens)
+leadsman-cli  (32.1s · 12,255 tokens)
 
   49,369 tok  ·  cost unknown
 You: did the restart change anything?
@@ -150,7 +150,7 @@ The deployment spec must be updated to ensure the DATABASE_URL environment varia
 set. This value is expected to come from the payments-db Secret.
 
 Would you like me to verify the payments-db Secret or proceed with patching the deployment?
-kube-q  (5.2s · 27,951 tokens)
+leadsman-cli  (5.2s · 27,951 tokens)
 
   77,320 tok  ·  cost unknown
 You:

@@ -1,14 +1,14 @@
-"""`kq` config layering: every layer must be able to override the one below it.
+"""`ld` config layering: every layer must be able to override the one below it.
 
-`load_config` documents four layers — `~/.kube-q/.env`, then a profile, then `./.env`, then the
+`load_config` documents four layers — `~/.leadsman-cli/.env`, then a profile, then `./.env`, then the
 shell — but until 2026-08-24 the loader copied each file straight into `os.environ` and skipped
 any key already present. The *first* file read therefore won, so a profile and a project-local
-`./.env` were silent no-ops for every key `~/.kube-q/.env` had already set — which is exactly the
-set of keys `kq config set` writes there (`url`, `api_key`, `context`). `kq config profile` is
-sold as the way to point `kq` at another cluster; for a configured user it changed nothing.
+`./.env` were silent no-ops for every key `~/.leadsman-cli/.env` had already set — which is exactly the
+set of keys `ld config set` writes there (`url`, `api_key`, `context`). `ld config profile` is
+sold as the way to point `ld` at another cluster; for a configured user it changed nothing.
 
-`kq config show`'s "Source" column had the matching half of the bug: it derived the source by
-comparing `os.environ` against `~/.kube-q/.env`, which cannot see a profile or a local `.env` at
+`ld config show`'s "Source" column had the matching half of the bug: it derived the source by
+comparing `os.environ` against `~/.leadsman-cli/.env`, which cannot see a profile or a local `.env` at
 all, and labelled both "shell env" — while `docs/cli-reference.md` promises the column names them.
 """
 
@@ -16,8 +16,8 @@ from __future__ import annotations
 
 import pytest
 
-from kube_q.cli import config_cmd
-from kube_q.core import config as core_config
+from leadsman_cli.cli import config_cmd
+from leadsman_cli.core import config as core_config
 
 _USER = "http://user-level:8000"
 _PROFILE = "http://profile:8000"
@@ -27,8 +27,8 @@ _SHELL = "http://shell:8000"
 
 @pytest.fixture
 def layers(tmp_path, monkeypatch):
-    """A private ~/.kube-q and cwd, with a helper that writes any subset of the layers."""
-    home = tmp_path / "kube-q"
+    """A private ~/.leadsman-cli and cwd, with a helper that writes any subset of the layers."""
+    home = tmp_path / "leadsman-cli"
     profiles = home / "profiles"
     profiles.mkdir(parents=True)
     project = tmp_path / "project"
@@ -40,7 +40,7 @@ def layers(tmp_path, monkeypatch):
     monkeypatch.setattr(config_cmd, "CONFIG_DIR", home, raising=False)
     monkeypatch.setattr(config_cmd, "ENV_FILE", home / ".env")
 
-    for key in [k for k in list(core_config.os.environ) if k.startswith("KUBE_Q_")]:
+    for key in [k for k in list(core_config.os.environ) if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
     core_config._INJECTED.clear()
     core_config._VALUE_SOURCES.clear()
@@ -51,15 +51,15 @@ def layers(tmp_path, monkeypatch):
         @staticmethod
         def write(user=None, profile=None, local=None, shell=None, profile_name="prod"):
             if user is not None:
-                (home / ".env").write_text(f"KUBE_Q_URL={user}\n", encoding="utf-8")
+                (home / ".env").write_text(f"LEADSMAN_CLI_URL={user}\n", encoding="utf-8")
             if profile is not None:
                 (profiles / f"{profile_name}.env").write_text(
-                    f"KUBE_Q_URL={profile}\n", encoding="utf-8")
-                monkeypatch.setenv("KUBE_Q_PROFILE", profile_name)
+                    f"LEADSMAN_CLI_URL={profile}\n", encoding="utf-8")
+                monkeypatch.setenv("LEADSMAN_CLI_PROFILE", profile_name)
             if local is not None:
-                (project / ".env").write_text(f"KUBE_Q_URL={local}\n", encoding="utf-8")
+                (project / ".env").write_text(f"LEADSMAN_CLI_URL={local}\n", encoding="utf-8")
             if shell is not None:
-                monkeypatch.setenv("KUBE_Q_URL", shell)
+                monkeypatch.setenv("LEADSMAN_CLI_URL", shell)
 
     yield Layers()
     core_config._INJECTED.clear()
@@ -90,12 +90,12 @@ class TestTheLayersOverrideInTheDocumentedOrder:
         assert core_config.load_config(strict=False).url == _SHELL
 
     def test_a_profile_named_in_the_user_file_is_still_honoured(self, layers):
-        """The old loader could reach a profile named in ~/.kube-q/.env, because it pushed that
+        """The old loader could reach a profile named in ~/.leadsman-cli/.env, because it pushed that
         file into os.environ first. Keep that working."""
         layers.home_dir.joinpath(".env").write_text(
-            f"KUBE_Q_URL={_USER}\nKUBE_Q_PROFILE=prod\n", encoding="utf-8")
+            f"LEADSMAN_CLI_URL={_USER}\nLEADSMAN_CLI_PROFILE=prod\n", encoding="utf-8")
         layers.home_dir.joinpath("profiles", "prod.env").write_text(
-            f"KUBE_Q_URL={_PROFILE}\n", encoding="utf-8")
+            f"LEADSMAN_CLI_URL={_PROFILE}\n", encoding="utf-8")
         assert core_config.load_config(strict=False).url == _PROFILE
 
 
@@ -106,7 +106,7 @@ class TestLoadingTwiceInOneProcess:
     def test_the_second_load_sees_an_edited_file(self, layers, tmp_path):
         layers.write(user=_USER, local=_LOCAL)
         assert core_config.load_config(strict=False).url == _LOCAL
-        (tmp_path / "project" / ".env").write_text(f"KUBE_Q_URL={_PROFILE}\n", encoding="utf-8")
+        (tmp_path / "project" / ".env").write_text(f"LEADSMAN_CLI_URL={_PROFILE}\n", encoding="utf-8")
         assert core_config.load_config(strict=False).url == _PROFILE
 
     def test_a_key_removed_from_every_file_stops_being_returned(self, layers, tmp_path):
@@ -114,42 +114,42 @@ class TestLoadingTwiceInOneProcess:
         assert core_config.load_config(strict=False).url == _LOCAL
         (tmp_path / "project" / ".env").write_text("", encoding="utf-8")
         core_config.load_config(strict=False)
-        assert "KUBE_Q_URL" not in core_config.os.environ, (
+        assert "LEADSMAN_CLI_URL" not in core_config.os.environ, (
             "a removed key survived in os.environ as a phantom shell export"
         )
 
     def test_file_values_still_reach_os_environ(self, layers):
-        """`repl.py` reads KUBE_Q_API_KEY / URL / MODEL from os.environ directly."""
+        """`repl.py` reads LEADSMAN_CLI_API_KEY / URL / MODEL from os.environ directly."""
         layers.write(user=_USER)
         core_config.load_config(strict=False)
-        assert core_config.os.environ.get("KUBE_Q_URL") == _USER
+        assert core_config.os.environ.get("LEADSMAN_CLI_URL") == _USER
 
 
 class TestTheSourceColumn:
     def test_it_names_the_profile(self, layers):
         layers.write(user=_USER, profile=_PROFILE)
         core_config.load_config(strict=False)
-        assert config_cmd._value_source("KUBE_Q_URL") == "profile (prod)"
+        assert config_cmd._value_source("LEADSMAN_CLI_URL") == "profile (prod)"
 
     def test_it_names_the_project_local_file(self, layers):
         layers.write(user=_USER, local=_LOCAL)
         core_config.load_config(strict=False)
-        assert config_cmd._value_source("KUBE_Q_URL") == "file (./.env)"
+        assert config_cmd._value_source("LEADSMAN_CLI_URL") == "file (./.env)"
 
     def test_it_names_the_user_file(self, layers):
         layers.write(user=_USER)
         core_config.load_config(strict=False)
-        assert config_cmd._value_source("KUBE_Q_URL") == f"file ({layers.home_dir / '.env'})"
+        assert config_cmd._value_source("LEADSMAN_CLI_URL") == f"file ({layers.home_dir / '.env'})"
 
     def test_it_still_says_shell_env_for_a_real_export(self, layers):
         layers.write(user=_USER, shell=_SHELL)
         core_config.load_config(strict=False)
-        assert config_cmd._value_source("KUBE_Q_URL") == "shell env"
+        assert config_cmd._value_source("LEADSMAN_CLI_URL") == "shell env"
 
     def test_an_unset_key_is_a_default(self, layers):
         layers.write(user=_USER)
         core_config.load_config(strict=False)
-        assert config_cmd._value_source("KUBE_Q_MODEL") == "default"
+        assert config_cmd._value_source("LEADSMAN_CLI_MODEL") == "default"
 
     def test_config_show_runs_and_reports_the_profile(self, layers, capsys):
         layers.write(user=_USER, profile=_PROFILE)

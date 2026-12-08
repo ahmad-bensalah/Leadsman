@@ -3,17 +3,17 @@
 Uploading is outward-facing and needs an explicit go-ahead. Everything below is ready to
 paste; nothing here contacts YouTube.
 
-**File:** `out/kubeintellect-demo.mp4` · 8:03 · 1920×1080 · H.264 / AAC 48 kHz · `+faststart`
-**Subtitles:** `out/kubeintellect-demo.srt`
+**File:** `out/leadsman-demo.mp4` · 8:03 · 1920×1080 · H.264 / AAC 48 kHz · `+faststart`
+**Subtitles:** `out/leadsman-demo.srt`
 **Thumbnail:** `out/thumbnail.png` (1280×720)
 
 ## Title
 
-    KubeIntellect — an AI SRE for Kubernetes that asks before it acts
+    Leadsman — an AI SRE for Kubernetes that asks before it acts
 
 ## Description
 
-    KubeIntellect diagnoses a live Kubernetes cluster in plain English, quotes the evidence
+    Leadsman diagnoses a live Kubernetes cluster in plain English, quotes the evidence
     it read, and stops at a human approval gate before it changes anything.
 
     Every terminal scene in this video is a verbatim recording against a live cluster —
@@ -21,8 +21,8 @@ paste; nothing here contacts YouTube.
     it: an approved restart that did NOT fix the fault, and a root cause it inferred rather
     than read.
 
-    Website:  https://kubeintellect.com
-    Source:   https://github.com/MSKazemi/kubeintellect
+    Website:  https://leadsman.com
+    Source:   https://github.com/ahmad-bensalah/Leadsman
 
     The recordings, and the page listing everything they did not do, are in the repository
     under scripts/demo/.

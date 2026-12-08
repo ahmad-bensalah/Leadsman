@@ -6,8 +6,8 @@ theme (NO_COLOR handling), sectioned help, and the new renderer helpers
 
 import pytest
 
-from kube_q.cli import help_text, theme
-from kube_q.cli.renderer import (
+from leadsman_cli.cli import help_text, theme
+from leadsman_cli.cli.renderer import (
     plan_panel,
     render_hitl_panel,
     render_status_footer,
@@ -40,7 +40,7 @@ def test_plan_icons_cover_all_statuses() -> None:
 def test_help_overview_lists_topics(capsys: pytest.CaptureFixture) -> None:
     help_text.render_help("")
     out = capsys.readouterr().out
-    assert "kube-q" in out
+    assert "leadsman-cli" in out
     assert "/help sessions" in out
 
 

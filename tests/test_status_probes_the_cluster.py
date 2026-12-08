@@ -1,4 +1,4 @@
-"""`kubeintellect status` must not report a cluster it never contacted.
+"""`leadsman status` must not report a cluster it never contacted.
 
 Every other row on that board is measured: the database gets a real `psycopg.connect`, Prometheus,
 Loki, Grafana and Langfuse each get an HTTP probe. The `Kube:` row — the one thing this product
@@ -82,7 +82,7 @@ class TestTheRowSaysWhichOfTheThreeItIs:
         """
         monkeypatch.setattr(cli, "_load_dotenv", lambda *a, **k: None)
         monkeypatch.setattr(cli, "_CONFIG_FILE", tmp_path / "absent.env")
-        monkeypatch.setattr(cli, "_get_kube_context", lambda p: "kind-kubeintellect")
+        monkeypatch.setattr(cli, "_get_kube_context", lambda p: "kind-leadsman")
         for var in ("PROMETHEUS_URL", "LOKI_URL", "GRAFANA_URL", "LANGFUSE_ENABLED"):
             monkeypatch.delenv(var, raising=False)
         monkeypatch.setenv("USE_SQLITE", "true")

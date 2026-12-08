@@ -1,6 +1,6 @@
 """A deployment example must not point your install at somebody else's host.
 
-The VM scripts hardcoded `api.kubeintellect.com`, the project's own server, and its
+The VM scripts hardcoded `api.leadsman.com`, the project's own server, and its
 certificate mailbox. That server is retired, and a copied script asked Let's Encrypt for a
 certificate the person running it could never obtain. The examples now name a placeholder, and
 the scripts take your host name and refuse to run without it.
@@ -32,15 +32,15 @@ _PAGES = sorted(f for g in ("v2", "v3") for f in [ROOT / g / "README.md", *(ROOT
 @pytest.mark.parametrize("path", _FILES, ids=lambda p: str(p.relative_to(ROOT)))
 def test_no_example_names_the_project_s_own_host_or_mailbox(path):
     text = path.read_text(encoding="utf-8")
-    assert "api.kubeintellect.com" not in text
-    assert "@kubeintellect.com" not in text
+    assert "api.leadsman.com" not in text
+    assert "@leadsman.com" not in text
     assert "20.119.62.10" not in text
 
 
 @pytest.mark.parametrize("path", _PAGES, ids=lambda p: str(p.relative_to(ROOT)))
 def test_no_older_page_offers_the_retired_hosted_server(path):
     text = path.read_text(encoding="utf-8")
-    for retired in ("api.kubeintellect.com", "ki-ro-dev", "[Browser demo]", "[Live Demo]", "start querying immediately", "public browser demo"):
+    for retired in ("api.leadsman.com", "ki-ro-dev", "[Browser demo]", "[Live Demo]", "start querying immediately", "public browser demo"):
         assert retired not in text, retired
 
 

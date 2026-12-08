@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 # verify-brew.sh — reproduce #113's two unverified commands
 # Usage:
-#   bash v4/packages/kube-q/scripts/verify-brew.sh              # audit only (no build)
-#   bash v4/packages/kube-q/scripts/verify-brew.sh --install    # also brew install --build-from-source
+#   bash v4/packages/leadsman-cli/scripts/verify-brew.sh              # audit only (no build)
+#   bash v4/packages/leadsman-cli/scripts/verify-brew.sh --install    # also brew install --build-from-source
 # In CI without brew, exits 0 after static checks and prints what a macOS runner would do.
 
 set -euo pipefail
 # Resolve repo root (handles running from any cwd, and WSL path with spaces)
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-# scripts is at v4/packages/kube-q/scripts → repo root is 4 levels up
+# scripts is at v4/packages/leadsman-cli/scripts → repo root is 4 levels up
 ROOT="$(cd "$SCRIPT_DIR/../../../.." && pwd)"
 # Fallback: if that doesn't contain v4/packages, try git toplevel
-if [ ! -f "$ROOT/v4/packages/kube-q/Formula/kube-q.rb" ] && command -v git >/dev/null 2>&1; then
+if [ ! -f "$ROOT/v4/packages/leadsman-cli/Formula/leadsman-cli.rb" ] && command -v git >/dev/null 2>&1; then
   if GIT_ROOT=$(git -C "$SCRIPT_DIR" rev-parse --show-toplevel 2>/dev/null); then
     ROOT="$GIT_ROOT"
   fi
 fi
-FORMULA="$ROOT/v4/packages/kube-q/Formula/kube-q.rb"
+FORMULA="$ROOT/v4/packages/leadsman-cli/Formula/leadsman-cli.rb"
 
-echo "=== KubeIntellect brew verification — #113 ==="
+echo "=== Leadsman brew verification — #113 ==="
 echo "Formula: $FORMULA"
 ls -lh "$FORMULA"
 echo
@@ -87,7 +87,7 @@ if ! command -v brew >/dev/null 2>&1; then
   echo "--- brew not found — skipping brew audit/build (expected in Linux CI) ---"
   echo "To fully verify #113 on macOS or Linuxbrew:"
   echo "  brew audit --strict --online \"$FORMULA\""
-  echo "  brew install --build-from-source \"$FORMULA\" && kq --version  # expect 1.5.0"
+  echo "  brew install --build-from-source \"$FORMULA\" && ld --version  # expect 1.5.0"
   echo
   echo "Static checks PASSED. The real brew steps need a runner with brew + rust/maturin + libyaml:"
   echo "  - pydantic-core builds from sdist and needs maturin/rust (declared as :build)"
@@ -114,10 +114,10 @@ if [ "${1:-}" = "--install" ]; then
   echo
   echo "Running: brew install --build-from-source \"$FORMULA\""
   brew install --build-from-source "$FORMULA"
-  echo "Checking: kq --version"
-  kq --version || kube-q --version || echo "kq not in PATH, try $(brew --prefix)/bin/kq --version"
+  echo "Checking: ld --version"
+  ld --version || leadsman-cli --version || echo "ld not in PATH, try $(brew --prefix)/bin/kq --version"
   "$(brew --prefix)/bin/kq" --version 2>&1 | head -n 5
-  echo "PASS: brew install + kq --version"
+  echo "PASS: brew install + ld --version"
 fi
 
 echo "=== Done ==="

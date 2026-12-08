@@ -1,15 +1,15 @@
-$ pip install kubeintellect
-Successfully installed kubeintellect-2.4.1 kube-q-1.6.0 ki-protocol-1.1.0 (+ dependencies)
+$ pip install leadsman
+Successfully installed leadsman-2.4.1 leadsman-cli-1.6.0 leadsman-protocol-1.1.0 (+ dependencies)
 
-$ kubeintellect --version
-kubeintellect 2.4.1
+$ leadsman --version
+leadsman 2.4.1
 
-$ kq --version
-kube-q 1.6.0
+$ ld --version
+leadsman-cli 1.6.0
 
-$ kubeintellect init
+$ leadsman init
 
-  KubeIntellect — first-time setup
+  Leadsman — first-time setup
 
   Found API keys in your environment — press Enter to use them.
 
@@ -27,8 +27,8 @@ $ kubeintellect init
   >
   No Kubernetes cluster found (~/.kube/config missing).
   Create a local Kind cluster with sample workloads? [Y/n]:
-  ✓  kubeintellect  /root/.kubeintellect/.env
-  ✓  kube-q         /root/.kube-q/.env
+  ✓  leadsman  /root/.leadsman/.env
+  ✓  leadsman-cli         /root/.leadsman-cli/.env
   ✓  Access level:  admin  (full access)
   ✓  API key:       ki-admin-1e72263387fdbfbd846c
 
@@ -36,43 +36,43 @@ $ kubeintellect init
 
    [warn]  KUBECONFIG_PATH: Kubeconfig not found at /root/.kube/config
            If you don't have a cluster yet:
-                    kubeintellect kind-setup       # creates a local Kind cluster
+                    leadsman kind-setup       # creates a local Kind cluster
                     kubectl config view --minify   # verify your current context
 
-  Edit /root/.kubeintellect/.env or re-run 'kubeintellect init' to fix them.
+  Edit /root/.leadsman/.env or re-run 'leadsman init' to fix them.
 
   ── Setup complete ───────────────────────────────────────────────────────
   API key:     ki-admin-1e72263387fdbfbd846c
-  Config file: /root/.kubeintellect/.env
+  Config file: /root/.leadsman/.env
   ─────────────────────────────────────────────────────────────────────────
 
-  Start server and open kq now? [Y/n]:
+  Start server and open ld now? [Y/n]:
 
-$ kubeintellect status
+$ leadsman status
 
-  KubeIntellect status
+  Leadsman status
 
-  Config:    ✓  /root/.kubeintellect/.env
+  Config:    ✓  /root/.leadsman/.env
   LLM:       ✓  openai / gpt-4o  configured — not verified, no request is made
-  DB:        -  sqlite  /root/.kubeintellect/kubeintellect.db  (will be created on first start)
+  DB:        -  sqlite  /root/.leadsman/leadsman.db  (will be created on first start)
   kubectl:   ✓  found
-  Kube:      ✗  /root/.kube/config  file not found — set KUBECONFIG_PATH in /root/.kubeintellect/.env
+  Kube:      ✗  /root/.kube/config  file not found — set KUBECONFIG_PATH in /root/.leadsman/.env
   Auth:      ✓  enabled
     admin     ki-admin-1e72263387fdbfbd846c
     operator  ki-op-...
     readonly  ki-ro-...
-    → set KUBE_Q_API_KEY=<key> or pass --api-key <key> to kq
+    → set LEADSMAN_CLI_API_KEY=<key> or pass --api-key <key> to ld
   Prometheus:-  not configured
   Loki:      -  not configured
   Grafana:   -  not configured
   Langfuse:  -  disabled
-  kube-q:    ✓  found
+  leadsman-cli:    ✓  found
 
   Configuration issues:
 
    [warn]  KUBECONFIG_PATH: Kubeconfig not found at /root/.kube/config
            If you don't have a cluster yet:
-                    kubeintellect kind-setup       # creates a local Kind cluster
+                    leadsman kind-setup       # creates a local Kind cluster
                     kubectl config view --minify   # verify your current context
 
   ✗  Not working: kubeconfig

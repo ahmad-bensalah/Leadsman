@@ -1,4 +1,4 @@
-"""`kq v5-status` — show the v5 trust-plane state (version, active flags, safety brakes).
+"""`ld v5-status` — show the v5 trust-plane state (version, active flags, safety brakes).
 
 Reads GET /v1/v5/status: which v5 slices are active, and whether the fail-closed brakes
 (kill switch, change freeze) are engaged. Zero LLM tokens.
@@ -12,7 +12,7 @@ override the parser drops; and `autonomy_promotion`, the ADR-102 brake on the au
 path, whose row separates "the flag is on" from "the brake can actually act".
 
 Usage:
-  kq v5-status
+  ld v5-status
 """
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ import uuid
 from rich.console import Console
 from rich.table import Table
 
-from kube_q.core.config import load_config
-from kube_q.core.transport import build_headers, explain, make_client
-from kube_q.invocation import as_invoked
+from leadsman_cli.core.config import load_config
+from leadsman_cli.core.transport import build_headers, explain, make_client
+from leadsman_cli.invocation import as_invoked
 
 #: How `memory.chain.state` reads to an operator. The server's five states exist because none of
 #: the four non-`intact` ones means "fine", and a CLI that collapsed them back into a tick or a
@@ -101,7 +101,7 @@ def run(argv: list[str]) -> int:
         console.print(f"[red]v5-status error: {explain(exc)}[/red]")
         return 1
 
-    table = Table(title="KubeIntellect v5 — trust plane")
+    table = Table(title="Leadsman v5 — trust plane")
     table.add_column("field", style="cyan")
     table.add_column("value")
     table.add_row("arm", str(data.get("arm")))

@@ -4,7 +4,7 @@
 # Usage: DOMAIN=<your host name> CERT_EMAIL=<your address> bash scripts/vm/setup-tls.sh
 set -euo pipefail
 
-: "${DOMAIN:?Set DOMAIN to your own host name, e.g. DOMAIN=kubeintellect.example.com}"
+: "${DOMAIN:?Set DOMAIN to your own host name, e.g. DOMAIN=leadsman.example.com}"
 if [[ ! "$DOMAIN" =~ ^[A-Za-z0-9]([A-Za-z0-9.-]*[A-Za-z0-9])?$ ]]; then
     echo "DOMAIN is not a host name: $DOMAIN" >&2
     exit 1
@@ -18,7 +18,7 @@ sudo apt-get install -y certbot python3-certbot-nginx
 sudo certbot --nginx -d "$DOMAIN" --non-interactive --agree-tos -m "$CERT_EMAIL"
 
 # Add HTTPS→HTTP upgrade for SSE in nginx config
-sed "s/__DOMAIN__/$DOMAIN/g" << 'EOF' | sudo tee /etc/nginx/sites-available/kubeintellect
+sed "s/__DOMAIN__/$DOMAIN/g" << 'EOF' | sudo tee /etc/nginx/sites-available/leadsman
 server {
     listen 80;
     server_name __DOMAIN__;
@@ -41,7 +41,7 @@ server {
 
     location / {
         proxy_pass           http://127.0.0.1:18080;
-        proxy_set_header     Host api.kubeintellect.local;
+        proxy_set_header     Host api.leadsman.local;
         proxy_set_header     X-Real-IP $remote_addr;
         proxy_set_header     X-Forwarded-Proto https;
         proxy_http_version   1.1;

@@ -49,7 +49,7 @@ def _ts_of(row: dict) -> float:
 def _summarize(kind: str, p: dict) -> str:
     """One line for one decision_log row.
 
-    The implementation lives in `ki_protocol.record` because `kq replay` reads the same
+    The implementation lives in `leadsman_protocol.record` because `ld replay` reads the same
     rows and used to summarise them from its own seven-field list — see that module.
     """
     return summarise_record(kind, p)
@@ -70,7 +70,7 @@ async def build_postmortem(episode_id: str, narrative: bool = True, role: str = 
         # "the hashes disagree" from "there was nothing to hash" — and the markdown banner read
         # it as the first, so an unreadable recorder and an episode with no events both printed
         # "the recorded events may have been altered", which is a false statement about records
-        # nobody read. Same reason `kq replay` has a separate exit 4 for unverified.
+        # nobody read. Same reason `ld replay` has a separate exit 4 for unverified.
         "chain_verified": False,
         "timeline": [],
         "what_fired": [],

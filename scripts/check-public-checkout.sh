@@ -119,8 +119,8 @@ fi
 # ── 4. the gates, exactly as a contributor runs them ─────────────────────────
 #
 # With a NEUTRAL HOME, because the export alone is not enough to make this
-# faithful. `app/core/config.py` reads `~/.kubeintellect/.env` — a machine-global
-# file written by `kubeintellect init`, outside the repo and outside any git —
+# faithful. `app/core/config.py` reads `~/.leadsman/.env` — a machine-global
+# file written by `leadsman init`, outside the repo and outside any git —
 # and the project `.env` only overrides it where both name the same key. The
 # export has no project `.env`, so the home file wins outright in here.
 #

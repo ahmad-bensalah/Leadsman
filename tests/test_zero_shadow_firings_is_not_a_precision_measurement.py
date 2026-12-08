@@ -7,7 +7,7 @@ a candidate detector on. Until 2026-08-24 three different states gave the same a
     engine up, detector not loaded (DB unreachable)     200  {"name":…,"findings":[]}
     engine up, detector loaded, genuinely quiet         200  {"name":…,"findings":[]}
 
-and `kq detector shadow <name>` rendered all three as `<name>: 0 shadow firing(s)` — a reviewer
+and `ld detector shadow <name>` rendered all three as `<name>: 0 shadow firing(s)` — a reviewer
 reading "quiet, no false positives, safe to promote" off a detector that was never evaluated.
 
 `list_detectors`, two functions above in the same file, already draws the line this endpoint was

@@ -2,7 +2,7 @@
 
 `make setup` exists so a contributor can prove their branch before pushing it. That promise is
 only as good as the *scope* of the commands it runs, and scope drifts silently: CI widened its
-`ruff check` to `packages/kube-q/`, `tests/` and `scripts/` on 2026-08-24, and
+`ruff check` to `packages/leadsman-cli/`, `tests/` and `scripts/` on 2026-08-24, and
 `scripts/dev-setup.sh` went on running the two-package form while printing *"Gate 1/8 — ruff
 check (this IS the CI lint gate)"*. A setup script that says "lint clean" about a narrower
 command than the one that will reject the PR is worse than no setup script — it converts a real
@@ -56,7 +56,7 @@ CI_ONLY: dict[str, str] = {
         "2026-08-28: needs a second interpreter. The project block is explicit that a difference "
         "between 3.12 and 3.13 IS the bug, so this is a real gate, not a nicety."
     ),
-    "Tests (kube-q CLI · py3.13)": (
+    "Tests (leadsman-cli CLI · py3.13)": (
         "2026-08-28: needs a second interpreter, as with the server suite above; the two are "
         "separate check names because the two `tests` packages cannot share one invocation."
     ),
@@ -64,7 +64,7 @@ CI_ONLY: dict[str, str] = {
         "2026-08-28: forward-looking and `continue-on-error`, so it cannot block a merge. It is "
         "listed here so a red one is read as advisory rather than chased as a gate failure."
     ),
-    "Tests (kube-q CLI · py3.14)": (
+    "Tests (leadsman-cli CLI · py3.14)": (
         "2026-08-28: forward-looking and `continue-on-error`, as with the server suite above — "
         "listed so a red one is read as advisory rather than chased as a gate failure."
     ),
@@ -86,7 +86,7 @@ LOCALLY_COVERED: dict[str, str] = {
     "Lint (ruff)": "dev-setup gate 1 (+ gate 5, which rides in this CI job)",
     "Types (mypy)": "dev-setup gate 2",
     "Tests (server)": "dev-setup gate 3",
-    "Tests (kube-q CLI)": "dev-setup gate 4",
+    "Tests (leadsman-cli CLI)": "dev-setup gate 4",
     "File modes": "dev-setup gate 6 / make check-modes",
     "Syntax warnings": "dev-setup gates 7-9 / make check-syntax, check-encoding, check-roster",
 }
@@ -139,7 +139,7 @@ class TestTheLocalGateIsTheCiGate:
             s for s in _ci()["jobs"]["lint"]["steps"] if s.get("name") == "ruff check"
         )
         scope = _ruff_scope(ci_step["run"])
-        for path in ("packages/kube-q/", "tests/", "scripts/"):
+        for path in ("packages/leadsman-cli/", "tests/", "scripts/"):
             assert path in scope, f"{path} unlinted again"
 
     def test_the_doc_claims_checker_runs_in_ci(self):

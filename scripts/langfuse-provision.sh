@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # langfuse-provision.sh — auto-create a Langfuse project + API token and inject the
-# keys into KubeIntellect's .env, so LLM cost/token tracing works with zero manual steps.
+# keys into Leadsman's .env, so LLM cost/token tracing works with zero manual steps.
 #
 # How it works
 # ------------
@@ -16,7 +16,7 @@
 # Both deployment paths then consume the same .env:
 #   • docker compose --profile tracing  — the langfuse service reads LANGFUSE_INIT_* and
 #     seeds the project; the app reads LANGFUSE_PUBLIC_KEY / LANGFUSE_SECRET_KEY.
-#   • make langfuse-install / kind-deploy-kubeintellect — the Makefile --sets the same
+#   • make langfuse-install / kind-deploy-leadsman — the Makefile --sets the same
 #     keys into both Helm charts.
 #
 # Usage
@@ -36,11 +36,11 @@ ENV_FILE="${ENV_FILE:-$PROJECT_ROOT/.env}"
 ENV_EXAMPLE="$PROJECT_ROOT/.env.example"
 
 # ── Defaults (override via env) ───────────────────────────────────────────────
-INIT_ORG_ID="${LANGFUSE_INIT_ORG_ID:-kubeintellect-org}"
-INIT_ORG_NAME="${LANGFUSE_INIT_ORG_NAME:-KubeIntellect}"
-INIT_PROJECT_ID="${LANGFUSE_INIT_PROJECT_ID:-kubeintellect-project}"
-INIT_PROJECT_NAME="${LANGFUSE_INIT_PROJECT_NAME:-KubeIntellect}"
-INIT_USER_EMAIL="${LANGFUSE_INIT_USER_EMAIL:-admin@kubeintellect.local}"
+INIT_ORG_ID="${LANGFUSE_INIT_ORG_ID:-leadsman-org}"
+INIT_ORG_NAME="${LANGFUSE_INIT_ORG_NAME:-Leadsman}"
+INIT_PROJECT_ID="${LANGFUSE_INIT_PROJECT_ID:-leadsman-project}"
+INIT_PROJECT_NAME="${LANGFUSE_INIT_PROJECT_NAME:-Leadsman}"
+INIT_USER_EMAIL="${LANGFUSE_INIT_USER_EMAIL:-admin@leadsman.local}"
 INIT_USER_NAME="${LANGFUSE_INIT_USER_NAME:-Admin}"
 INIT_USER_PASSWORD="${LANGFUSE_INIT_USER_PASSWORD:-langfuse-admin}"
 
@@ -172,4 +172,4 @@ echo
 log "Next:"
 echo "    • docker compose --profile tracing up -d     # local: langfuse seeds the project"
 echo "    • make langfuse-install                       # Kind/Helm: seeds via --set from .env"
-echo "    • make kind-deploy-kubeintellect             # app picks up the keys from .env"
+echo "    • make kind-deploy-leadsman             # app picks up the keys from .env"

@@ -1,12 +1,12 @@
 """The `status` summary must be computed from the config the program actually runs on.
 
-`kubeintellect status` ends with the line that answers the only question the command is asked:
+`leadsman status` ends with the line that answers the only question the command is asked:
 *is anything wrong with my setup?* — either a list of issues or "✓ No configuration issues
 found." Every row above it reads the effective environment: `cmd_status` loads
-`~/.kubeintellect/.env` and then `./.env`, neither overwriting a variable already set, so the
+`~/.leadsman/.env` and then `./.env`, neither overwriting a variable already set, so the
 rows reflect shell → user config → project config.
 
-The summary read `~/.kubeintellect/.env` **alone**, and so contradicted the rows three lines above
+The summary read `~/.leadsman/.env` **alone**, and so contradicted the rows three lines above
 it in both directions. Harmless direction: "[error] AZURE_OPENAI_API_KEY is not set" printed
 underneath an "LLM: ✓ configured" row, because the key lives in `./.env`. Dangerous direction:
 "✓ No configuration issues found." printed underneath an "LLM: ✗ OPENAI_API_KEY missing" row,
@@ -27,7 +27,7 @@ from app import cli
 _AZURE = (
     "AZURE_OPENAI_API_KEY=a-real-key\n"
     "AZURE_OPENAI_ENDPOINT=https://r.openai.azure.com/\n"
-    "KUBEINTELLECT_ADMIN_KEYS=ki-admin-abc\n"
+    "LEADSMAN_ADMIN_KEYS=ki-admin-abc\n"
 )
 
 
@@ -39,7 +39,7 @@ def board(tmp_path, monkeypatch, capsys):
     monkeypatch.chdir(tmp_path)
     for var in (
         "LLM_PROVIDER", "OPENAI_API_KEY", "AZURE_OPENAI_API_KEY", "AZURE_OPENAI_ENDPOINT",
-        "KUBEINTELLECT_ADMIN_KEYS", "KUBEINTELLECT_OPERATOR_KEYS", "KUBEINTELLECT_READONLY_KEYS",
+        "LEADSMAN_ADMIN_KEYS", "LEADSMAN_OPERATOR_KEYS", "LEADSMAN_READONLY_KEYS",
         "PROMETHEUS_URL", "LOKI_URL", "GRAFANA_URL", "LANGFUSE_ENABLED", "DATABASE_URL",
     ):
         monkeypatch.delenv(var, raising=False)
@@ -82,7 +82,7 @@ class TestTheSummaryAgreesWithTheRowsAboveIt:
         assert "No configuration issues found" not in out
 
     def test_a_genuinely_broken_config_is_still_reported(self, board):
-        out = board(user="LLM_PROVIDER=azure\nKUBEINTELLECT_ADMIN_KEYS=ki-admin-abc\n")
+        out = board(user="LLM_PROVIDER=azure\nLEADSMAN_ADMIN_KEYS=ki-admin-abc\n")
         assert "AZURE_OPENAI_API_KEY is not set" in out
         assert "No configuration issues found" not in out
 
@@ -95,11 +95,11 @@ class TestTheSummarySaysWhatItChecked:
         assert "./.env" in out
 
     def test_a_project_env_alone_still_gets_a_summary(self, board, tmp_path, monkeypatch, capsys):
-        """The config need not live in ~/.kubeintellect/.env for the question to be answerable."""
+        """The config need not live in ~/.leadsman/.env for the question to be answerable."""
         monkeypatch.setattr(cli, "_CONFIG_FILE", tmp_path / "does-not-exist.env")
         (tmp_path / ".env").write_text(_AZURE, encoding="utf-8")
         capsys.readouterr()
-        with contextlib.suppress(SystemExit):   # no ~/.kubeintellect/.env ⇒ a ✗ row ⇒ exit 1
+        with contextlib.suppress(SystemExit):   # no ~/.leadsman/.env ⇒ a ✗ row ⇒ exit 1
             cli.cmd_status(None)
         out = capsys.readouterr().out
         assert "No configuration issues found" in out

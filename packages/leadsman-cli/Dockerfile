@@ -15,9 +15,9 @@ RUN npm run build
 # ── Stage 2: Runtime ──────────────────────────────────────────────────────────
 FROM node:20-alpine AS runtime
 
-# Python + kube-q CLI (installed from PyPI — always the released version)
+# Python + leadsman-cli CLI (installed from PyPI — always the released version)
 RUN apk add --no-cache python3 py3-pip make g++ && \
-    pip3 install kube-q --break-system-packages
+    pip3 install leadsman-cli --break-system-packages
 
 WORKDIR /app
 
@@ -34,7 +34,7 @@ COPY --from=web-builder /build/web/pty-server.mjs pty-server.mjs
 EXPOSE 3000
 
 # Env vars injected at runtime by the hosting platform — no .env file baked in.
-# Required: KUBE_Q_URL, KUBE_Q_API_KEY
-# Optional: KUBE_Q_MODEL, KUBE_Q_USER_NAME, PORT
+# Required: LEADSMAN_CLI_URL, LEADSMAN_CLI_API_KEY
+# Optional: LEADSMAN_CLI_MODEL, LEADSMAN_CLI_USER_NAME, PORT
 
 CMD ["node", "server.mjs"]

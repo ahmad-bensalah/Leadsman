@@ -1,4 +1,4 @@
-"""`kq findings` must not print an all-clear while predictive detection is blind.
+"""`ld findings` must not print an all-clear while predictive detection is blind.
 
 The sensorium (kubectl `--watch`) and the anticipatory detectors (ADR-010, which see
 through Prometheus) are two independent instruments. `sensorium: active` says the watch
@@ -15,17 +15,17 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import findings_cmd
+from leadsman_cli.cli import findings_cmd
 
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
 
 
 def _mock(monkeypatch, payload):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/findings").mock(return_value=Response(200, json=payload))
 
 
@@ -127,7 +127,7 @@ def test_predictive_off_keeps_the_green_line(monkeypatch, capsys):
 
 @respx.mock
 def test_absent_predictive_field_keeps_the_green_line(monkeypatch, capsys):
-    # An older server that does not report the field at all. kq and the server ship
+    # An older server that does not report the field at all. ld and the server ship
     # from this one repo in lockstep, so this is the pre-2026-08-20 shape only.
     payload = {"sensorium": "active", "detectors": 20, "findings": []}
     _mock(monkeypatch, payload)

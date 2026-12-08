@@ -1,9 +1,9 @@
-"""Gate: `pip install kubeintellect` must produce a server that starts.
+"""Gate: `pip install leadsman` must produce a server that starts.
 
 Found on 2026-08-29 by installing the freshly published **2.4.0** from PyPI into a clean
-virtualenv and running the documented commands. `pip install kubeintellect` succeeded in
-23.7 s and `kubeintellect --version` printed `kubeintellect 2.4.0` (exit 0 — the defect
-that made 2.2.0 unusable was genuinely fixed). Then `kubeintellect serve` died:
+virtualenv and running the documented commands. `pip install leadsman` succeeded in
+23.7 s and `leadsman --version` printed `leadsman 2.4.0` (exit 0 — the defect
+that made 2.2.0 unusable was genuinely fixed). Then `leadsman serve` died:
 
     File ".../app/main.py", line 260, in <module>
         from prometheus_fastapi_instrumentator import Instrumentator
@@ -37,7 +37,7 @@ import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _PYPROJECT = (
-    _REPO_ROOT / "v4" / "packages" / "kubeintellect-server" / "pyproject.toml"
+    _REPO_ROOT / "v4" / "packages" / "leadsman-server" / "pyproject.toml"
 )
 _DIST = "prometheus-fastapi-instrumentator"
 _MODULE = "prometheus_fastapi_instrumentator"
@@ -87,7 +87,7 @@ class TestTheServerStartsWithoutTheOptionalPackage:
             _REPO_ROOT
             / "v4"
             / "packages"
-            / "kubeintellect-server"
+            / "leadsman-server"
             / "app"
             / "main.py"
         ).read_text(encoding="utf-8")

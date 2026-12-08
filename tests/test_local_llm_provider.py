@@ -9,7 +9,7 @@ What is pinned, and what would have to break for each part to fail:
     a model is not served, the server rejects tools, or the model answers in prose instead of
     calling the tool; and passes only on a real tool call;
   * the server exits before building the graph when the check fails;
-  * `kubeintellect serve`/`status` no longer call `local` an invalid provider.
+  * `leadsman serve`/`status` no longer call `local` an invalid provider.
 
 Every endpoint here is stubbed; nothing leaves the process.
 """

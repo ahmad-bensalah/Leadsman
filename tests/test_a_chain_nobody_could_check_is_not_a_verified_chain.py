@@ -1,6 +1,6 @@
 """An anchor read that failed reported the same verdict as an anchor that agreed.
 
-`verify_episode` answers the question `kq replay` and the postmortem banner render. It has
+`verify_episode` answers the question `ld replay` and the postmortem banner render. It has
 three real answers — the records contradict something, they contradict nothing, or nobody
 could look — and a `bool` can hold two. Every path that could not look returned the `True`
 an intact chain returns:
@@ -14,11 +14,11 @@ Measured 2026-08-24: in the middle case the module logs
     chain head for 'ep-1' is present but unreadable (…) — truncation of this episode is
     NOT currently detectable
 
-and the *same call* returns True, so `replay_meta.chain_valid` is `true`, `kq replay` prints
+and the *same call* returns True, so `replay_meta.chain_valid` is `true`, `ld replay` prints
 `✓ chain intact` and exits **0**. The operator asking "was this record tampered with?" during
 an incident is told no, on the strength of a check that did not run.
 
-The third state was already spoken everywhere else. `kq replay` has owned exit `4` — "chain
+The third state was already spoken everywhere else. `ld replay` has owned exit `4` — "chain
 NOT VERIFIED … do not treat this as proof they are untampered" — since before this fix, and
 the postmortem payload has carried `chain_verified` alongside `chain_valid` for the same
 reason. Only the function producing the verdict could not say it.
@@ -227,7 +227,7 @@ class TestThePostmortemBannerFollowsTheVerdict:
         assert "No recorded events for this episode." != pm["summary"]
 
 
-# ── what `kq replay` does with it ────────────────────────────────────────────
+# ── what `ld replay` does with it ────────────────────────────────────────────
 
 
 class TestTheClientBranchesOnIt:
@@ -242,9 +242,9 @@ class TestTheClientBranchesOnIt:
         """End to end through the real command, against a fake SSE stream."""
         import httpx
 
-        from kube_q.cli import replay_cmd
+        from leadsman_cli.cli import replay_cmd
 
-        # `kq` merges the *current directory's* `.env` into `os.environ`, so running this from
+        # `ld` merges the *current directory's* `.env` into `os.environ`, so running this from
         # the checkout leaks v4/.env into the process and the next test that reads config sees
         # values no fixture set. An empty directory is the only honest place to run a CLI from.
         monkeypatch.chdir(tmp_path)

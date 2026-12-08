@@ -1,5 +1,5 @@
 ========================================================
-  kq — Brand Assets
+  ld — Brand Assets
 ========================================================
 
 Files:
@@ -18,7 +18,7 @@ Palette:
 
 Typography:
   Wordmark  JetBrains Mono, 700
-  UI label  Inter 900 (kube-q lockup) / Inter 500 (captions)
+  UI label  Inter 900 (leadsman-cli lockup) / Inter 500 (captions)
 
 Sizing:
   Favicon        32x32, 48x48 from kq-mark.svg

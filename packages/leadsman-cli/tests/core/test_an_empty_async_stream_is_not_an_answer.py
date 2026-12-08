@@ -27,8 +27,8 @@ from unittest.mock import patch
 import httpx
 import pytest
 
-from kube_q.core.client import AsyncKubeQClient, KubeQClient
-from kube_q.core.transport import QUERY_RETRY_DELAYS
+from leadsman_cli.core.client import AsyncKubeQClient, KubeQClient
+from leadsman_cli.core.transport import QUERY_RETRY_DELAYS
 
 # Same *length* as the real schedule so the attempt count stays honest, but zero wait —
 # a test that shortened the list would silently be testing a different retry policy.
@@ -81,7 +81,7 @@ def _patched(transport):
     return (
         patch.object(httpx.Client, "_transport_for_url", lambda self, url: transport),
         patch.object(httpx.AsyncClient, "_transport_for_url", lambda self, url: transport),
-        patch("kube_q.core.client.QUERY_RETRY_DELAYS", NO_DELAYS),
+        patch("leadsman_cli.core.client.QUERY_RETRY_DELAYS", NO_DELAYS),
     )
 
 

@@ -1,2 +1,2 @@
-# Re-export shim — real implementation is in kube_q.cli.main
-from kube_q.cli.main import main, run_single_query  # noqa: F401
+# Re-export shim — real implementation is in leadsman_cli.cli.main
+from leadsman_cli.cli.main import main, run_single_query  # noqa: F401

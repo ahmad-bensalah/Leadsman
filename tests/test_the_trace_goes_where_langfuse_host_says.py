@@ -3,7 +3,7 @@
 The SDK resolves its server as `LANGFUSE_BASE_URL`, then `LANGFUSE_HOST` (deprecated since
 the 5.x SDK), then **Langfuse Cloud**. Our setting is still called `LANGFUSE_HOST`, so the bridge
 has to hand the SDK the current name without ever letting an empty setting fall through to the
-cloud default, and `kubeintellect status` has to probe the server that actually receives traces.
+cloud default, and `leadsman status` has to probe the server that actually receives traces.
 """
 from __future__ import annotations
 

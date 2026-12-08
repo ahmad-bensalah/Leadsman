@@ -6,8 +6,8 @@ lands on the name — but kubectl writes the other one:
 
     contexts:
     - context:
-        cluster: kind-kubeintellect
-      name: kind-kubeintellect
+        cluster: kind-leadsman
+      name: kind-leadsman
 
 Measured 2026-08-24 against a kubectl-written file holding two contexts: `kubectl config
 get-contexts -o name` printed both, the fallback returned `[]`. And the fallback is the branch
@@ -23,7 +23,7 @@ import textwrap
 
 import pytest
 
-from kube_q.core import kubeconfig
+from leadsman_cli.core import kubeconfig
 
 _KUBECTL_LAYOUT = """
     apiVersion: v1
@@ -31,18 +31,18 @@ _KUBECTL_LAYOUT = """
     clusters:
     - cluster:
         server: https://127.0.0.1:6443
-      name: kind-kubeintellect
+      name: kind-leadsman
     contexts:
     - context:
-        cluster: kind-kubeintellect
-        user: kind-kubeintellect
-      name: kind-kubeintellect
+        cluster: kind-leadsman
+        user: kind-leadsman
+      name: kind-leadsman
     - context:
         cluster: prod-eks
         user: prod-eks
         namespace: payments
       name: prod-eks
-    current-context: kind-kubeintellect
+    current-context: kind-leadsman
     users:
     - name: a-user-who-must-not-appear
 """
@@ -81,7 +81,7 @@ def kubeconfig_file(tmp_path, monkeypatch):
 class TestTheFallbackParser:
     def test_it_reads_the_layout_kubectl_writes(self, kubeconfig_file):
         kubeconfig_file(_KUBECTL_LAYOUT)
-        assert kubeconfig._from_kubeconfig_file() == ["kind-kubeintellect", "prod-eks"]
+        assert kubeconfig._from_kubeconfig_file() == ["kind-leadsman", "prod-eks"]
 
     def test_it_still_reads_the_name_first_layout(self, kubeconfig_file):
         """The ordering the old parser handled must keep working."""
@@ -100,7 +100,7 @@ class TestTheFallbackParser:
     def test_a_cluster_name_before_the_block_is_not_a_context(self, kubeconfig_file):
         kubeconfig_file(_KUBECTL_LAYOUT)
         names = kubeconfig._from_kubeconfig_file()
-        assert names.count("kind-kubeintellect") == 1, (
+        assert names.count("kind-leadsman") == 1, (
             f"the identically-named cluster entry leaked in: {names}"
         )
 
@@ -160,7 +160,7 @@ class TestListContexts:
     ):
         kubeconfig_file(_KUBECTL_LAYOUT)
         monkeypatch.setattr(kubeconfig, "_from_kubectl", lambda: [])
-        assert kubeconfig.list_contexts() == ["kind-kubeintellect", "prod-eks"]
+        assert kubeconfig.list_contexts() == ["kind-leadsman", "prod-eks"]
 
     def test_kubectl_wins_when_it_answers(self, kubeconfig_file, monkeypatch):
         """Vacuity guard for the test above: the fallback must be a fallback, not the only path."""

@@ -16,7 +16,7 @@ Measured 2026-08-24, before this file, with a stubbed server:
     HTTP 404 (no such episode)       -> exit 1
     HTTP 500 (server error)          -> exit 1
 
-So the documented tamper branch — `kq replay X; [ $? -eq 3 ]` — could not fire on total
+So the documented tamper branch — `ld replay X; [ $? -eq 3 ]` — could not fire on total
 truncation, and 409 was indistinguishable from a mistyped episode id.
 
 The second half of the same defect, found while reproducing the first: the 409 output was
@@ -37,7 +37,7 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import replay_cmd
+from leadsman_cli.cli import replay_cmd
 
 URL = "http://test-server/v1/episodes/ep-1/replay"
 
@@ -49,9 +49,9 @@ TRUNCATED = (
 
 @pytest.fixture(autouse=True)
 def _clean_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     monkeypatch.setenv("COLUMNS", "400")
 
 

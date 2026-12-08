@@ -1,10 +1,10 @@
-"""`kq findings` — list recent detector firings from the sensorium.
+"""`ld findings` — list recent detector firings from the sensorium.
 
 Findings are produced with zero LLM tokens by the compiled detector engine
 (playbook `detect:` predicates evaluated against the watch stream).
 
 Usage:
-  kq findings [--limit N]
+  ld findings [--limit N]
 """
 from __future__ import annotations
 
@@ -16,9 +16,9 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from kube_q.core.config import load_config
-from kube_q.core.transport import build_headers, explain, make_client
-from kube_q.invocation import as_invoked
+from leadsman_cli.core.config import load_config
+from leadsman_cli.core.transport import build_headers, explain, make_client
+from leadsman_cli.invocation import as_invoked
 
 
 def run(argv: list[str]) -> int:

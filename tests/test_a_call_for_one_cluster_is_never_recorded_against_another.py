@@ -91,7 +91,7 @@ def test_each_cluster_gets_its_own_readonly_identity_file(monkeypatch):
         FakeKubectl,
     )
 
-    monkeypatch.setattr(settings, "READONLY_IDENTITY_NAMESPACE", "kubeintellect")
+    monkeypatch.setattr(settings, "READONLY_IDENTITY_NAMESPACE", "leadsman")
     with mock.patch.object(si.subprocess, "run", FakeKubectl()):
         home = si.readonly_kubeconfig("/srv/home.conf")
         staging = si.readonly_kubeconfig("/run/ki/ctx-staging.kubeconfig")

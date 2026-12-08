@@ -243,8 +243,8 @@ class TestNoPrivateTierPathReachesTheExport:
 class TestTheGatesDoNotReadTheDevelopersHome:
     """The export is necessary but not sufficient: `$HOME` is not in the export.
 
-    `app/core/config.py` loads `~/.kubeintellect/.env` — written by
-    `kubeintellect init`, outside the repo and outside any git — and the project
+    `app/core/config.py` loads `~/.leadsman/.env` — written by
+    `leadsman init`, outside the repo and outside any git — and the project
     `.env` only outranks it where both name the same key. The export carries no
     project `.env`, so in there the home file wins outright.
 
@@ -267,7 +267,7 @@ class TestTheGatesDoNotReadTheDevelopersHome:
     def test_home_is_neutralised_before_the_gates_run(self, run_stanza):
         assert "export HOME=" in run_stanza, (
             "the gates run with the developer's HOME — a machine-global "
-            "~/.kubeintellect/.env can decide the verdict"
+            "~/.leadsman/.env can decide the verdict"
         )
         assert run_stanza.index("export HOME=") < run_stanza.index("make setup"), (
             "HOME is overridden after the gates have already run"
@@ -297,14 +297,14 @@ class TestTheGatesDoNotReadTheDevelopersHome:
         The baseline is the DECLARED default, not ``Settings().USE_SQLITE``. Reading
         the live value here would make this test do the very thing it exists to
         catch: a fresh clone carries no project ``.env`` (it is gitignored), so on a
-        machine where ``kubeintellect init`` has written ``USE_SQLITE=true`` into
-        ``~/.kubeintellect/.env`` the live value is ``True`` and the assertion fails
+        machine where ``leadsman init`` has written ``USE_SQLITE=true`` into
+        ``~/.leadsman/.env`` the live value is ``True`` and the assertion fails
         for a reason that has nothing to do with the code. Measured 2026-08-29: it
         does.
         """
         from app.core.config import Settings
 
-        home_env = tmp_path / ".kubeintellect" / ".env"
+        home_env = tmp_path / ".leadsman" / ".env"
         home_env.parent.mkdir(parents=True)
         home_env.write_text("USE_SQLITE=true\n", encoding="utf-8")
 
@@ -321,4 +321,4 @@ class TestTheGatesDoNotReadTheDevelopersHome:
         from app.core.config import Settings
 
         env_files = Settings.model_config["env_file"]
-        assert str(Path.home() / ".kubeintellect" / ".env") in [str(f) for f in env_files]
+        assert str(Path.home() / ".leadsman" / ".env") in [str(f) for f in env_files]

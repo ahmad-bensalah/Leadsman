@@ -1,11 +1,11 @@
 """
-Unit tests for kube_q/costs.py.
+Unit tests for leadsman_cli/costs.py.
 
 Covers: estimate_cost (known model, unknown model, prefix matching, overrides),
         format_tokens, format_cost.
 """
 
-from kube_q.costs import (
+from leadsman_cli.costs import (
     DEFAULT_COST_PER_1K,
     estimate_cost,
     format_cost,
@@ -22,8 +22,8 @@ def test_known_model_returns_correct_cost() -> None:
     assert abs(cost - expected) < 1e-9
 
 
-def test_kubeintellect_cost() -> None:
-    cost = estimate_cost("kubeintellect-v2", 2000, 500)
+def test_leadsman_cost() -> None:
+    cost = estimate_cost("leadsman-v2", 2000, 500)
     assert cost is not None
     expected = (2000 / 1000) * 0.003 + (500 / 1000) * 0.006
     assert abs(cost - expected) < 1e-9
@@ -71,8 +71,8 @@ def test_unknown_model_with_only_completion_override_returns_none() -> None:
 
 
 def test_prefix_match_with_date_suffix() -> None:
-    cost_exact = estimate_cost("kubeintellect-v2", 1000, 500)
-    cost_prefix = estimate_cost("kubeintellect-v2-20260401", 1000, 500)
+    cost_exact = estimate_cost("leadsman-v2", 1000, 500)
+    cost_prefix = estimate_cost("leadsman-v2-20260401", 1000, 500)
     assert cost_prefix is not None
     assert cost_exact is not None
     assert abs(cost_prefix - cost_exact) < 1e-9

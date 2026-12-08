@@ -1,4 +1,4 @@
-"""LangGraph state types for KubeIntellect V2."""
+"""LangGraph state types for Leadsman V2."""
 from __future__ import annotations
 
 from typing import Annotated, Any, Literal
@@ -70,7 +70,7 @@ class RCAResult(BaseModel):
 
 
 class AgentState(TypedDict):
-    """State carried through the KubeIntellect coordinator graph."""
+    """State carried through the Leadsman coordinator graph."""
     # Message history — LangGraph reducer appends new messages automatically
     messages: Annotated[list[BaseMessage], add_messages]
 

@@ -1,5 +1,5 @@
-# Re-export shim — real implementation is in kube_q.cli.renderer
-from kube_q.cli.renderer import (  # noqa: F401
+# Re-export shim — real implementation is in leadsman_cli.cli.renderer
+from leadsman_cli.cli.renderer import (  # noqa: F401
     BOLD,
     CYAN,
     DIM,

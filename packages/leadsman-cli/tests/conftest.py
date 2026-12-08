@@ -1,4 +1,4 @@
-"""Shared pytest configuration for the kube-q CLI suite."""
+"""Shared pytest configuration for the leadsman-cli CLI suite."""
 
 from __future__ import annotations
 
@@ -45,14 +45,14 @@ def _stable_terminal_environment(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture(autouse=True)
 def _contain_kube_q_env_leaks() -> object:
-    """Restore every ``KUBE_Q_*`` variable after each test.
+    """Restore every ``LEADSMAN_CLI_*`` variable after each test.
 
-    `kube_q.core.config._load_dotenv_file` copies `.env` entries straight into
+    `leadsman_cli.core.config._load_dotenv_file` copies `.env` entries straight into
     `os.environ`. `monkeypatch` can only undo what *it* set, so a test that
     points `CONFIG_DIR` at a tmp `.env` and calls `load_config()` leaks that
     file's variables into the real process environment for the rest of the
-    session — `test_config.py` leaked `KUBE_Q_URL`, `KUBE_Q_MODEL` and an
-    invalid `KUBE_Q_TIMEOUT=-10`, which makes any later `load_config(strict=True)`
+    session — `test_config.py` leaked `LEADSMAN_CLI_URL`, `LEADSMAN_CLI_MODEL` and an
+    invalid `LEADSMAN_CLI_TIMEOUT=-10`, which makes any later `load_config(strict=True)`
     exit 2.
 
     Nothing downstream read those values, so the suite stayed green while the
@@ -60,9 +60,9 @@ def _contain_kube_q_env_leaks() -> object:
     new test happens to land after `test_config.py` alphabetically. Containing
     it here fixes the class rather than the one instance.
     """
-    saved = {k: v for k, v in os.environ.items() if k.startswith("KUBE_Q_")}
+    saved = {k: v for k, v in os.environ.items() if k.startswith("LEADSMAN_CLI_")}
     yield
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         if key not in saved:
             del os.environ[key]
     os.environ.update(saved)

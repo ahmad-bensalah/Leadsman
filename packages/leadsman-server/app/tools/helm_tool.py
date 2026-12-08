@@ -15,7 +15,7 @@ Safety layers:
 
 Layers 3 and 4 were absent until 2026-08-20. "Read-only" was enforced against the *cluster*
 and not against *what may be read*, so this tool answered questions `run_kubectl` refuses:
-`helm get values kubeintellect -n kubeintellect`, `helm get manifest … -n kube-system`, and
+`helm get values leadsman -n leadsman`, `helm get manifest … -n kube-system`, and
 `helm list -n monitoring` all ran. `docs/security.md` states that infrastructure namespaces are
 blocked including reads and that Secrets are shielded for every role — guarantees about the
 product, not about one of its two tools.

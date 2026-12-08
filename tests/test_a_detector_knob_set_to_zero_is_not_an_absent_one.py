@@ -147,7 +147,7 @@ class TestNothingElseMoved:
         # the loop simply did zero iterations. Only the `checked > 0` guard at the end turned
         # that into a failure instead of a green test that had read no playbooks at all.
         root = pathlib.Path(__file__).resolve().parents[1] / (
-            "packages/kubeintellect-server/app/agent/playbooks")
+            "packages/leadsman-server/app/agent/playbooks")
         assert root.is_dir(), f"playbook corpus not where the test expects it: {root}"
         checked = 0
         for f in sorted(root.glob("*.yaml")):

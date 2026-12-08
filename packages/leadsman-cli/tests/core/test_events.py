@@ -6,7 +6,7 @@ Covers: parse_event for all 8 types, legacy ki_event format (no "data" wrapper),
 """
 
 
-from kube_q.core.events import (
+from leadsman_cli.core.events import (
     ErrorEvent,
     FinalEvent,
     HitlRequestEvent,

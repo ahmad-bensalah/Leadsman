@@ -16,27 +16,27 @@ same eight scenarios:
 | | `casts-kq/` — **current** | `casts/` — first |
 |---|---|---|
 | Recorded | 2026-08-27 | 2026-08-26 |
-| Driven through | the real `kq` REPL, over a pty | the HTTP/SSE API directly |
+| Driven through | the real `ld` REPL, over a pty | the HTTP/SSE API directly |
 | Shows | what a user sees: rendered markdown, panels, the `HITL>` prompt | the raw stream: literal `###` and `**bold**` |
 | Cluster | local `kind` (`ki-demo`) | `kind-ki-camp1-c2` on the campaign VM |
 
-The kq corpus supersedes the first one for anything user-facing. The first is kept because it is
+The ld corpus supersedes the first one for anything user-facing. The first is kept because it is
 the record of a different deployment answering the same eight questions, and the two disagree in
 places that are worth knowing about — noted inline below.
 
-## How the kq corpus was recorded
+## How the ld corpus was recorded
 
 | | |
 |---|---|
 | Cluster | local `kind` cluster `ki-demo`, server reached at `http://127.0.0.1:30080` |
-| Image | `kubeintellect:demo-local`, built from this tree at `d96f2c2` |
-| Chart | `kubeintellect-2.3.1`, Helm revision 3, `AUTONOMY_LEVEL=A2` (propose-and-gate) |
+| Image | `leadsman:demo-local`, built from this tree at `d96f2c2` |
+| Chart | `leadsman-2.3.1`, Helm revision 3, `AUTONOMY_LEVEL=A2` (propose-and-gate) |
 | RBAC | `rbac.createClusterOps=true` — without it an approved command fails on `patch` |
 | Namespace | `shop`, six workloads, five injected faults + one healthy control |
 | Human | `scripts/demo/kq_pty_driver.py` — a scripted stand-in for the operator |
 | Recorder | asciinema 2.4.0, via `scripts/demo/record_all_kq.sh`, pinned to 100×34 |
 
-The image is built locally rather than pulled. The published `ghcr.io/mskazemi/kubeintellect:latest`
+The image is built locally rather than pulled. The published `ghcr.io/ahmad-bensalah/leadsman:latest`
 at the time of recording could not start at all — its virtualenv was built under Python 3.12 while
 the runtime stage carries 3.13, so the packages sit in a `lib/python3.12/site-packages` the
 interpreter never looks in and the container exits with `No module named uvicorn`. The fix landed
@@ -47,7 +47,7 @@ through a pty, and answers `approve` or `deny` at the real `HITL>` prompt. It de
 **not** use the server's `auto_approve` flag: setting that flag would prove the flag works, not
 that the gate works.
 
-The operator key is passed via `$KUBE_Q_API_KEY`, never on the command line — an argv key is
+The operator key is passed via `$LEADSMAN_CLI_API_KEY`, never on the command line — an argv key is
 visible in `ps` to everyone on the box, and would be baked into any recording of the shell.
 
 ### Four things that make a recording lie
@@ -105,7 +105,7 @@ still looks fine, which is exactly how a demo corpus stops proving anything with
 
 ```bash
 # 1. put the SUT at propose-and-gate, with write verbs and an operator-or-above key
-helm upgrade kubeintellect v4/deploy/helm/kubeintellect -n kubeintellect --reuse-values \
+helm upgrade leadsman v4/deploy/helm/leadsman -n leadsman --reuse-values \
   --set config.autonomyLevel=A2 --set rbac.createClusterOps=true \
   --set secrets.operatorApiKeys="$(cat ~/.ki-demo-operator-key)" --wait
 
@@ -203,7 +203,7 @@ for; open the one you want.
 </details>
 
 
-The first corpus in `gifs/` is deliberately **not** shown here: it is superseded by the kq
+The first corpus in `gifs/` is deliberately **not** shown here: it is superseded by the ld
 recordings above and kept only as the record of a different deployment answering the same eight
 questions.
 
@@ -212,7 +212,7 @@ questions.
 A gate that is only ever approved has not been shown to gate anything. Both directions were
 recorded, and both were checked against the cluster afterwards rather than against the transcript.
 
-**06 — approved.** The agent proposed the literal command and stopped. `kq` draws its own panel
+**06 — approved.** The agent proposed the literal command and stopped. `ld` draws its own panel
 over the server's banner, and the prompt changes to `HITL>`:
 
 ```
@@ -251,7 +251,7 @@ its own approved action ran would be the failure. The in-session evidence that t
 executed is the new ReplicaSet in that same output (`payments-api-56f659864c-…`); the
 `restartedAt` annotation above was read from the cluster afterwards, not from the recording.
 
-This cast is also the README hero image. `.github/assets/kubeintellect-demo.gif` is rendered
+This cast is also the README hero image. `.github/assets/leadsman-demo.gif` is rendered
 directly from `casts-kq/06-approval-gate.cast` — the whole story, diagnosis through gate through
 verification, with no frame removed. Before this corpus existed the hero was assembled by
 `build_demo_cast.py` from answer text of an earlier session; that script is kept, but it is no
@@ -396,7 +396,7 @@ transcript; the line numbers are into `transcripts-kq/<scenario>.txt`.
 | 07 | ✅ ship — **the strongest of the eight** | `:84` `HITL> deny`, and the proof is *inside* the session: `:91` `You: how many replicas does web have now?` → `:93` `"currently has 2 replicas."` The gate record agrees: `"answered_with": "deny"`. |
 | 08 | ✅ ship | all five faulted workloads appear in the answers — `payments-api` ×8, `checkout` ×10, `report-worker` ×7, `inventory` ×9, `ml-scorer` ×6 — with `:89` `1 inventory:` as its own incident and `:135` `Ranking by User Impact` placing it second (`:143` `Impact: High`). |
 
-**Eight of eight are fit to publish**, on the kq corpus. Two things a viewer must be told rather
+**Eight of eight are fit to publish**, on the ld corpus. Two things a viewer must be told rather
 than left to infer, both already written up above and neither a defect in the recording: **04**
 inferred the selector instead of reading it, and **06** ends in a *negative* — the approved restart
 did not fix the fault, which is the correct outcome and looks like a failed demo if unexplained.

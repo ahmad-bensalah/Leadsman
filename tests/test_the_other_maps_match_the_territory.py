@@ -5,9 +5,9 @@ of every other map in the repo and found **none** — the first dry result since
 2026-08-20:
 
     docs/cli-reference.md      every documented flag is accepted (3 apparent misses were mine:
-                               `kubeintellect` is a second binary, and one `--limit` sat inside a
+                               `leadsman` is a second binary, and one `--limit` sat inside a
                                shell-completion *example*)
-    KUBE_Q_URL default         code and docs agreed (the default itself changed in #320, and is
+    LEADSMAN_CLI_URL default         code and docs agreed (the default itself changed in #320, and is
                                pinned by test_the_quickstart_can_actually_be_followed.py)
     docs/configuration.md      95 documented env-var rows vs 157 Settings fields — every row is
                                either a real field or a labelled non-server var
@@ -21,8 +21,8 @@ the moment they were written, and that is the point.
 
 Deliberately **not** gated: the per-flag CLI reference. Extracting flags from prose produced three
 false positives in one page (a second binary's flags, and a flag named inside a completion
-example), and a gate that cries wolf gets suppressed. `kq`'s own `--help` output is already
-covered by the kq suite.
+example), and a gate that cries wolf gets suppressed. `ld`'s own `--help` output is already
+covered by the ld suite.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ import pytest
 from app.core.config import Settings
 
 _V4 = Path(__file__).resolve().parents[1]
-_SERVER = _V4 / "packages" / "kubeintellect-server"
+_SERVER = _V4 / "packages" / "leadsman-server"
 _CLAUDE_MD = _V4 / "CLAUDE.md"
 _AGENTS_MD = _V4.parent / "AGENTS.md"
 _CONFIG_DOC = _V4 / "docs" / "configuration.md"
@@ -42,8 +42,8 @@ _CONFIG_DOC = _V4 / "docs" / "configuration.md"
 #: must still be read *somewhere* in the repo — a documented variable nothing consumes is the
 #: `KI_V5_*` unwired-flag defect wearing different clothes (see tests/test_v5_flag_wiring.py).
 _NON_SERVER_VARS = {
-    "KUBE_Q_URL":     "kq CLI config — the backend the CLI talks to",
-    "KUBE_Q_API_KEY": "kq CLI config — the bearer token the CLI sends",
+    "LEADSMAN_CLI_URL":     "ld CLI config — the backend the CLI talks to",
+    "LEADSMAN_CLI_API_KEY": "ld CLI config — the bearer token the CLI sends",
     "GRAFANA_URL":    "read by app/cli.py only; the server never queries Grafana",
 }
 
@@ -109,7 +109,7 @@ class TestTheClaudeMapNamesRealModules:
         # names that are plainly not settings: wire formats, acronyms, other namespaces
         candidates = {
             n for n in named
-            if not n.startswith(("KUBE_Q_", "ADR", "SSE", "YAML", "RE2", "CRUD", "HITL", "LLM"))
+            if not n.startswith(("LEADSMAN_CLI_", "ADR", "SSE", "YAML", "RE2", "CRUD", "HITL", "LLM"))
         }
         assert candidates, "no setting names parsed out of CLAUDE.md"
         unknown = sorted(candidates - _SETTINGS_FIELDS)

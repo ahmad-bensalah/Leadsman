@@ -1,7 +1,7 @@
 # CLI Reference
 
 ```
-kq [options]
+ld [options]
 ```
 
 ---
@@ -10,41 +10,41 @@ kq [options]
 
 | Flag | Default | Description |
 |---|---|---|
-| `--url URL` | `http://localhost:8000` | kube-q API base URL (env: `KUBE_Q_URL`) |
+| `--url URL` | `http://localhost:8000` | leadsman-cli API base URL (env: `LEADSMAN_CLI_URL`) |
 | `--query TEXT` / `-q TEXT` | — | Run a single query and exit (non-interactive) |
 | `--no-stream` | off | Disable streaming — wait for full response |
 | `--session-id ID` | — | Resume a previous session by ID — loads history from the local store **and replays the stored transcript on launch** (user turns in green, assistant turns as markdown). For interactive picking use `/sessions` or `/resume` inside the REPL. |
 | `--list` | — | List recent sessions and exit |
 | `--search QUERY` | — | Full-text search across session history and exit |
-| `--user-id ID` | auto | Persistent user ID (saved to `~/.kube-q/user-id`) |
-| `--api-key KEY` | — | Bearer token for auth-enabled servers (env: `KUBE_Q_API_KEY`) |
+| `--user-id ID` | auto | Persistent user ID (saved to `~/.leadsman-cli/user-id`) |
+| `--api-key KEY` | — | Bearer token for auth-enabled servers (env: `LEADSMAN_CLI_API_KEY`) |
 | `--ca-cert PATH` | — | Custom CA certificate bundle for TLS verification |
 | `--output {rich,plain}` | `rich` | `rich` for markdown rendering; `plain` for pipe-friendly raw text |
-| `--model NAME` | `kubeintellect-v2` | Model name sent in requests (env: `KUBE_Q_MODEL`) |
-| `--user-name NAME` | `You` | Your display name in the prompt (env: `KUBE_Q_USER_NAME`) |
-| `--agent-name NAME` | `kube-q` | Assistant name in saved conversations (env: `KUBE_Q_AGENT_NAME`) |
+| `--model NAME` | `leadsman-v2` | Model name sent in requests (env: `LEADSMAN_CLI_MODEL`) |
+| `--user-name NAME` | `You` | Your display name in the prompt (env: `LEADSMAN_CLI_USER_NAME`) |
+| `--agent-name NAME` | `leadsman-cli` | Assistant name in saved conversations (env: `LEADSMAN_CLI_AGENT_NAME`) |
 | `--no-banner` / `--quiet` | off | Suppress logo and header (useful for screen recordings) |
-| `--no-health-check` | off | Skip startup health-check retry loop (env: `KUBE_Q_SKIP_HEALTH_CHECK`) |
-| `--debug` / `--verbose` | off | Log raw HTTP requests/responses to stderr and `~/.kube-q/kube-q.log` |
+| `--no-health-check` | off | Skip startup health-check retry loop (env: `LEADSMAN_CLI_SKIP_HEALTH_CHECK`) |
+| `--debug` / `--verbose` | off | Log raw HTTP requests/responses to stderr and `~/.leadsman-cli/leadsman-cli.log` |
 | `--version` | — | Print version and exit |
 
 ### Backend selection
 
 | Flag | Default | Description |
 |---|---|---|
-| `--backend {kube-q,openai,azure}` | `kube-q` | Select the LLM backend (env: `KUBE_Q_BACKEND`) |
-| `--openai-api-key KEY` | — | OpenAI API key when `--backend openai` (env: `KUBE_Q_OPENAI_API_KEY`) |
-| `--openai-endpoint URL` | `https://api.openai.com` | Override OpenAI endpoint (env: `KUBE_Q_OPENAI_ENDPOINT`) |
-| `--azure-openai-api-key KEY` | — | Azure OpenAI API key (env: `KUBE_Q_AZURE_OPENAI_API_KEY`) |
-| `--azure-openai-endpoint URL` | — | Azure OpenAI resource URL (env: `KUBE_Q_AZURE_OPENAI_ENDPOINT`) |
-| `--azure-openai-deployment NAME` | — | Azure OpenAI deployment name (env: `KUBE_Q_AZURE_OPENAI_DEPLOYMENT`) |
+| `--backend {leadsman-cli,openai,azure}` | `leadsman-cli` | Select the LLM backend (env: `LEADSMAN_CLI_BACKEND`) |
+| `--openai-api-key KEY` | — | OpenAI API key when `--backend openai` (env: `LEADSMAN_CLI_OPENAI_API_KEY`) |
+| `--openai-endpoint URL` | `https://api.openai.com` | Override OpenAI endpoint (env: `LEADSMAN_CLI_OPENAI_ENDPOINT`) |
+| `--azure-openai-api-key KEY` | — | Azure OpenAI API key (env: `LEADSMAN_CLI_AZURE_OPENAI_API_KEY`) |
+| `--azure-openai-endpoint URL` | — | Azure OpenAI resource URL (env: `LEADSMAN_CLI_AZURE_OPENAI_ENDPOINT`) |
+| `--azure-openai-deployment NAME` | — | Azure OpenAI deployment name (env: `LEADSMAN_CLI_AZURE_OPENAI_DEPLOYMENT`) |
 
 ### Multi-cluster
 
 | Flag | Default | Description |
 |---|---|---|
-| `--profile NAME` | — | Load `~/.kube-q/profiles/<NAME>.env` on top of defaults (env: `KUBE_Q_PROFILE`) |
-| `--context NAME` | — | Set active kubectl context at launch (env: `KUBE_Q_CONTEXT`) |
+| `--profile NAME` | — | Load `~/.leadsman-cli/profiles/<NAME>.env` on top of defaults (env: `LEADSMAN_CLI_PROFILE`) |
+| `--context NAME` | — | Set active kubectl context at launch (env: `LEADSMAN_CLI_CONTEXT`) |
 
 ---
 
@@ -54,29 +54,29 @@ kq [options]
 
 ```bash
 # Connect to local backend (default)
-kq
+ld
 
 # Connect to remote backend
-kq --url https://kube-q.example.com
+ld --url https://leadsman-cli.example.com
 
 # With API key
-kq --url https://kube-q.example.com --api-key my-secret-key
+ld --url https://leadsman-cli.example.com --api-key my-secret-key
 
 # Custom display names
-kq --user-name Alice --agent-name KubeBot
+ld --user-name Alice --agent-name KubeBot
 
 # Skip the startup health check (faster start when server is known-good)
-kq --no-health-check
+ld --no-health-check
 ```
 
 ### Backend selection
 
 ```bash
-# Direct OpenAI — bypass the kube-q server entirely
-kq --backend openai --openai-api-key sk-...
+# Direct OpenAI — bypass the leadsman-cli server entirely
+ld --backend openai --openai-api-key sk-...
 
 # Azure OpenAI — supply key, endpoint, and deployment name
-kq --backend azure \
+ld --backend azure \
    --azure-openai-api-key    "$AZ_KEY" \
    --azure-openai-endpoint   https://my-resource.openai.azure.com \
    --azure-openai-deployment gpt-4o
@@ -88,12 +88,12 @@ The selected backend is fixed for the lifetime of the REPL — re-launch to swit
 
 ```bash
 # Create a profile that bundles backend + keys + kubectl context
-kq config profile new prod
-# edit ~/.kube-q/profiles/prod.env, then:
-kq --profile prod
+ld config profile new prod
+# edit ~/.leadsman-cli/profiles/prod.env, then:
+ld --profile prod
 
 # Pick a kubectl context at launch or flip it live inside the REPL
-kq --context prod-cluster
+ld --context prod-cluster
 # …or inside the REPL:
 /context staging-cluster
 /context                       # clear
@@ -103,37 +103,37 @@ kq --context prod-cluster
 
 ```bash
 # Print response and exit
-kq --query "show all pods in the default namespace"
+ld --query "show all pods in the default namespace"
 
 # Pipe-friendly plain text
-kq --query "list failing deployments" --output plain
+ld --query "list failing deployments" --output plain
 
 # Combine with jq or other tools
-kq --query "show pod names" --output plain | grep "crash"
+ld --query "show pod names" --output plain | grep "crash"
 ```
 
 ### Session management
 
 ```bash
 # List the 20 most recent sessions
-kq --list
+ld --list
 
 # Resume a session by ID (shown in --list output)
-kq --session-id abc123
+ld --session-id abc123
 
 # Search across all past sessions
-kq --search "deployment rollback"
-kq --search "pods AND crash AND NOT staging"
+ld --search "deployment rollback"
+ld --search "pods AND crash AND NOT staging"
 ```
 
 ### Debugging
 
 ```bash
-# Log raw HTTP traffic to stderr + ~/.kube-q/kube-q.log
-kq --debug
+# Log raw HTTP traffic to stderr + ~/.leadsman-cli/leadsman-cli.log
+ld --debug
 
 # Custom CA cert (corporate proxies, self-signed certs)
-kq --url https://internal.example.com --ca-cert /etc/ssl/my-ca.pem
+ld --url https://internal.example.com --ca-cert /etc/ssl/my-ca.pem
 ```
 
 ---
@@ -143,16 +143,16 @@ kq --url https://internal.example.com --ca-cert /etc/ssl/my-ca.pem
 All flags can be set via environment variables. See [Configuration](configuration.md) for the full list.
 
 ```bash
-export KUBE_Q_URL=https://kube-q.example.com
-export KUBE_Q_API_KEY=my-key
-kq
+export LEADSMAN_CLI_URL=https://leadsman-cli.example.com
+export LEADSMAN_CLI_API_KEY=my-key
+ld
 ```
 
 ---
 
 ## Exit codes
 
-`kq` is usable from scripts and CI, so every outcome is reported through the exit
+`ld` is usable from scripts and CI, so every outcome is reported through the exit
 status as well as on screen.
 
 | Code | Meaning |
@@ -160,18 +160,18 @@ status as well as on screen.
 | `0` | Success — the server answered, or a mutation was correctly paused for human approval |
 | `1` | The query did not get an answer: authentication failed, the server returned a non-200, the response was not valid JSON, or all retries were exhausted |
 | `2` | Bad invocation — an unknown command, an invalid flag, or an invalid configuration value |
-| `3` | `kq replay` only: the flight-recorder hash chain is broken |
+| `3` | `ld replay` only: the flight-recorder hash chain is broken |
 
 ```bash
 # a one-shot query in a script
-if ! kq -q "any pods crashlooping in prod?"; then
-  echo "kube-q could not answer — check the server and your API key" >&2
+if ! ld -q "any pods crashlooping in prod?"; then
+  echo "leadsman-cli could not answer — check the server and your API key" >&2
   exit 1
 fi
 ```
 
-!!! note "A one-shot query is `kq -q`"
-    `kq "why is my pod crashlooping?"` does **not** ask a question — the first
+!!! note "A one-shot query is `ld -q`"
+    `ld "why is my pod crashlooping?"` does **not** ask a question — the first
     positional argument is read as a subcommand name, so it exits `2` with
-    *"Unknown command"*. Use `kq -q "…"` (or `--query`) for a single question, or
-    `kq` with no arguments for the interactive REPL.
+    *"Unknown command"*. Use `ld -q "…"` (or `--query`) for a single question, or
+    `ld` with no arguments for the interactive REPL.

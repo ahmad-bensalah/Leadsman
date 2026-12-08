@@ -1,4 +1,4 @@
-"""Render the 1280x720 YouTube thumbnail in the KubeIntellect brand system.
+"""Render the 1280x720 YouTube thumbnail in the Leadsman brand system.
 
 Design rule, inherited from the nova build: a thumbnail is seen at ~320x180 in the feed and
 smaller on mobile, so the payoff must be the LARGEST element, not the smallest. The payoff

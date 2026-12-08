@@ -10,7 +10,7 @@ the rest of the process lifetime — and the endpoint still answered
 
     {"sensorium": "active", "detectors": 20, "findings": []}
 
-which `kq findings` renders as the green line **"No findings · 20 detectors watching"**. Nothing
+which `ld findings` renders as the green line **"No findings · 20 detectors watching"**. Nothing
 was watching. An RBAC denial produces the same silence by a different route: kubectl exits
 non-zero, the loop retries every 60s forever, and `stderr` was sent to `DEVNULL`, so the one piece
 of information that explains it — `pods is forbidden: User "system:serviceaccount:…" cannot watch`

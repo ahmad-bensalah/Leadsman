@@ -1,4 +1,4 @@
-"""The architecture of KubeIntellect, as a spec the renderer draws and a test can check.
+"""The architecture of Leadsman, as a spec the renderer draws and a test can check.
 
 This file exists because the drawing has to come from the code. The website already carries
 `website/public/images/architecture.svg` — a Mermaid export from 2026-03-29 whose nodes are
@@ -31,7 +31,7 @@ from __future__ import annotations
 
 from typing import NamedTuple
 
-SRV = "v4/packages/kubeintellect-server/app"
+SRV = "v4/packages/leadsman-server/app"
 
 
 class Node(NamedTuple):
@@ -54,11 +54,11 @@ LAYERS: tuple[Layer, ...] = (
     Layer(
         "interface", "INTERFACE", "where a human asks, and where the answer comes back",
         (
-            Node("kq", "kq CLI", "v4/packages/kube-q/kube_q", None, True,
+            Node("ld", "ld CLI", "v4/packages/leadsman-cli/leadsman_cli", None, True,
                  "REPL, findings, digest, replay, postmortem"),
             Node("api", "HTTP + SSE API", f"{SRV}/api/v1", None, True,
                  "typed event stream — one contract, two halves"),
-            Node("proto", "ki-protocol", "v4/packages/ki-protocol", None, True,
+            Node("proto", "leadsman-protocol", "v4/packages/leadsman-protocol", None, True,
                  "wire.py emits, events.py consumes"),
         ),
     ),
@@ -144,7 +144,7 @@ LAYERS: tuple[Layer, ...] = (
 #: a story, not a category. Every endpoint must be a node key -- the test checks that too.
 FLOWS: tuple[tuple[str, str, str, int], ...] = (
     # phase 1 — a human asks
-    ("kq", "api", "query", 1),
+    ("ld", "api", "query", 1),
     ("api", "graph", "", 1),
     ("graph", "ctx", "snapshot", 1),
     ("ctx", "kubectl", "get/describe", 1),
@@ -170,8 +170,8 @@ FLOWS: tuple[tuple[str, str, str, int], ...] = (
     ("fr", "dig", "what happened overnight", 4),
     ("l1", "cons", "consolidate", 4),
     ("cons", "l2", "promote", 4),
-    ("dig", "kq", "kq digest", 4),
-    ("pm", "kq", "kq postmortem", 4),
+    ("dig", "ld", "ld digest", 4),
+    ("pm", "ld", "ld postmortem", 4),
 )
 
 PHASES: tuple[tuple[int, str, str], ...] = (

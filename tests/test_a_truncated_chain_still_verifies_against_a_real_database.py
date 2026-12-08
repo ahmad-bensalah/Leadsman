@@ -37,7 +37,7 @@ pytestmark = pytest.mark.asyncio
 
 CLUSTER = "trunc-test-cluster"
 EPISODE = "ep-trunc-test"
-_SCHEMA = (Path(__file__).resolve().parents[1] / "packages" / "kubeintellect-server" / "app" /
+_SCHEMA = (Path(__file__).resolve().parents[1] / "packages" / "leadsman-server" / "app" /
            "db" / "schema.sql")
 
 

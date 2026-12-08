@@ -32,14 +32,14 @@ def _req(method, path, key="dash-key", headers=()):
 @pytest.fixture(autouse=True)
 def only_a_dashboard_key(monkeypatch):
     for name in (
-        "KUBEINTELLECT_SUPERADMIN_KEYS",
-        "KUBEINTELLECT_ADMIN_KEYS",
-        "KUBEINTELLECT_OPERATOR_KEYS",
-        "KUBEINTELLECT_READONLY_KEYS",
+        "LEADSMAN_SUPERADMIN_KEYS",
+        "LEADSMAN_ADMIN_KEYS",
+        "LEADSMAN_OPERATOR_KEYS",
+        "LEADSMAN_READONLY_KEYS",
         "DEMO_KEY_HMAC_SECRET",
     ):
         monkeypatch.setattr(settings, name, "")
-    monkeypatch.setattr(settings, "KUBEINTELLECT_DASHBOARD_KEYS", "dash-key")
+    monkeypatch.setattr(settings, "LEADSMAN_DASHBOARD_KEYS", "dash-key")
 
 
 def test_the_dashboard_paths_are_exactly_the_four_reads():
@@ -83,7 +83,7 @@ def test_a_dashboard_key_alone_turns_authentication_on():
 
 
 def test_the_restriction_wins_when_a_key_is_listed_twice(monkeypatch):
-    monkeypatch.setattr(settings, "KUBEINTELLECT_ADMIN_KEYS", "dash-key")
+    monkeypatch.setattr(settings, "LEADSMAN_ADMIN_KEYS", "dash-key")
     with pytest.raises(HTTPException) as e:
         get_user_role(_req("POST", "/v1/chat/completions"))
     assert e.value.status_code == 403
@@ -105,29 +105,29 @@ def test_status_does_not_call_a_dashboard_only_setup_open(tmp_path, monkeypatch,
     monkeypatch.setattr(cli, "_CONFIG_FILE", tmp_path / "user.env")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(cli, "_cluster_reachable", lambda _p: None)
-    for var in ("KUBEINTELLECT_ADMIN_KEYS", "KUBEINTELLECT_OPERATOR_KEYS",
-                "KUBEINTELLECT_READONLY_KEYS", "PROMETHEUS_URL", "LOKI_URL", "DATABASE_URL"):
+    for var in ("LEADSMAN_ADMIN_KEYS", "LEADSMAN_OPERATOR_KEYS",
+                "LEADSMAN_READONLY_KEYS", "PROMETHEUS_URL", "LOKI_URL", "DATABASE_URL"):
         monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("USE_SQLITE", "true")
     monkeypatch.setenv("KUBECONFIG_PATH", str(tmp_path / "kubeconfig"))
-    monkeypatch.setenv("KUBEINTELLECT_DASHBOARD_KEYS", "ki-dash-very-secret-value")
+    monkeypatch.setenv("LEADSMAN_DASHBOARD_KEYS", "ki-dash-very-secret-value")
     with contextlib.suppress(SystemExit):
         cli.cmd_status(None)
     out = capsys.readouterr().out
     assert "open access" not in out
     assert "dashboard" in out
     assert "very-secret" not in out
-    assert "KUBEINTELLECT_DASHBOARD_KEYS" in cli._MASK_KEYS
+    assert "LEADSMAN_DASHBOARD_KEYS" in cli._MASK_KEYS
 
 
 def test_the_chart_passes_the_key_to_the_server():
     import yaml
     from pathlib import Path
 
-    chart = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+    chart = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
     assert yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))["secrets"]["dashboardApiKeys"] == ""
     secret = (chart / "templates" / "secret.yaml").read_text(encoding="utf-8")
-    assert "KUBEINTELLECT_DASHBOARD_KEYS: {{ .Values.secrets.dashboardApiKeys" in secret
+    assert "LEADSMAN_DASHBOARD_KEYS: {{ .Values.secrets.dashboardApiKeys" in secret
 
 
 # ── several people looking at one dashboard share one key, so one rate-limit bucket ──
@@ -139,7 +139,7 @@ def _limited_client(monkeypatch, **values):
     from app.api.rate_limit import RateLimitMiddleware
 
     defaults = {"RATE_LIMIT_ENABLED": True, "RATE_LIMIT_PER_MIN": 1, "RATE_LIMIT_BURST": 3,
-                "KUBEINTELLECT_DASHBOARD_KEYS": "dash-secret"}
+                "LEADSMAN_DASHBOARD_KEYS": "dash-secret"}
     for name, value in {**defaults, **values}.items():
         monkeypatch.setattr(settings, name, value)
     app = FastAPI()

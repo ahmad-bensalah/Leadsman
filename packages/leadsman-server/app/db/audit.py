@@ -1,7 +1,7 @@
 """
 Audit log — writes API request records to the request_log table.
 
-This uses KubeIntellect's own Postgres (settings.POSTGRES_DSN), the same
+This uses Leadsman's own Postgres (settings.POSTGRES_DSN), the same
 database that stores LangGraph checkpoints and RCA outcomes.  It is NOT
 Langfuse's Postgres (which is a separate StatefulSet in the monitoring
 namespace).
@@ -157,7 +157,7 @@ async def log_request(
     except Exception as exc:
         msg = str(exc)
         if "request_log" in msg and "does not exist" in msg:
-            logger.warning("audit: 'request_log' table missing — run: kubeintellect db-init")
+            logger.warning("audit: 'request_log' table missing — run: leadsman db-init")
         else:
             logger.warning(f"audit: failed to write request_log row: {exc}")
         # A row that was accepted by the pool and then rejected by the database is just as

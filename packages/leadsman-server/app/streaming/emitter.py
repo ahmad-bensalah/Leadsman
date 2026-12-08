@@ -1,5 +1,5 @@
 """
-Typed event protocol for KubeIntellect V2 SSE streaming.
+Typed event protocol for Leadsman V2 SSE streaming.
 
 Architecture
 ────────────
@@ -25,7 +25,7 @@ from __future__ import annotations
 
 import asyncio
 
-# Event models live in the shared ki-protocol package since the V4 monorepo
+# Event models live in the shared leadsman-protocol package since the V4 monorepo
 # merge (ADR-004); re-exported here so existing imports keep working.
 from leadsman_protocol.wire import (
     PROTOCOL_VERSION,

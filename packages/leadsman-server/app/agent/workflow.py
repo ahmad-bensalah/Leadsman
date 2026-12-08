@@ -1,5 +1,5 @@
 """
-KubeIntellect V2 LangGraph workflow.
+Leadsman V2 LangGraph workflow.
 
 Graph shape:
   START → memory_loader → context_fetcher → coordinator
@@ -529,8 +529,8 @@ async def stream_events(
     # "approve all" bypasses HITL for **this turn only**, not for the session.
     #
     # Nothing persists it: `hitl_bypass` is rebuilt from `auto_approve` on every call, and
-    # `auto_approve` comes from the request body (`kq --auto-approve`) or from the current
-    # message. The next turn starts gated again, and the `kq` REPL does not latch it either.
+    # `auto_approve` comes from the request body (`ld --auto-approve`) or from the current
+    # message. The next turn starts gated again, and the `ld` REPL does not latch it either.
     # Measured 2026-08-20 — turn 1 "approve all" -> True, turns 2 and 3 -> False — after four
     # doc surfaces and this log line had said "for the rest of the session" since the feature
     # was written. The gap is in the **safe** direction (the gate stays on), so the code is
@@ -713,10 +713,10 @@ def _llm_error_hint(exc: Exception) -> str:
     if "missing an 'http://' or 'https://'" in msg or "unsupported protocol" in msg:
         return (
             "LLM connection failed: AZURE_OPENAI_ENDPOINT is missing the protocol. "
-            "Set it to https://... in ~/.kubeintellect/.env and restart."
+            "Set it to https://... in ~/.leadsman/.env and restart."
         )
     if "authentication" in msg or "401" in msg or "api key" in msg:
-        return "LLM authentication failed: check your API key in ~/.kubeintellect/.env."
+        return "LLM authentication failed: check your API key in ~/.leadsman/.env."
     if "connection error" in msg or "connection refused" in msg:
         return "LLM connection failed: check your endpoint URL and network connectivity."
     if "rate limit" in msg or "429" in msg:

@@ -3,8 +3,8 @@
 `GET /v1/episodes/{id}/postmortem?format=markdown` returned `{"markdown": ...}` and nothing
 else. `render_markdown` puts the verdict in one of four English banners — verified intact,
 CHAIN BROKEN, NOT VERIFIED, RECORD INCOMPLETE — so a programmatic caller received the verdict
-only as text it would have to parse. Measured 2026-08-24: that is why `kq postmortem` rendered
-the tamper warning and still exited 0, while `kq replay` and `kq export`, which render the same
+only as text it would have to parse. Measured 2026-08-24: that is why `ld postmortem` rendered
+the tamper warning and still exited 0, while `ld replay` and `ld export`, which render the same
 verdict, map it to exit 3/4/5. The CLI had no datum to decide on.
 
 The fields now ride alongside the prose. Additive — a caller reading only `markdown` is
@@ -125,7 +125,7 @@ class TestTheVerdictArrivesAsData:
     async def test_a_real_gap_reaches_the_caller_as_a_number(self, mocker):
         """`events_lost` must be the recorder's own count, not a placeholder.
 
-        Everything downstream of this field is arithmetic — `kq postmortem` exits 5 only when it
+        Everything downstream of this field is arithmetic — `ld postmortem` exits 5 only when it
         is non-zero. A response that always sent 0 would render "RECORD INCOMPLETE" in the prose
         and still exit 0, which is the exact defect this pass is closing, one field over.
         """

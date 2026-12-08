@@ -6,10 +6,10 @@ from pathlib import Path
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-# ~/.kubeintellect/.env is written by `kubeintellect init` for laptop installs.
+# ~/.leadsman/.env is written by `leadsman init` for laptop installs.
 # The project-local .env (CWD) overrides it so developers can still override
 # settings per-project without touching the global config.
-_HOME_ENV = Path.home() / ".kubeintellect" / ".env"
+_HOME_ENV = Path.home() / ".leadsman" / ".env"
 
 
 # Resource types no deployment can unblock. `KUBECTL_BLOCKED_RESOURCES` replaces the blocklist
@@ -80,8 +80,8 @@ class Settings(BaseSettings):
     DATABASE_URL: str | None = None
     POSTGRES_HOST: str = "localhost"
     POSTGRES_PORT: str = "5432"
-    POSTGRES_DB: str = "kubeintellect"
-    POSTGRES_USER: str = "kubeintellect"
+    POSTGRES_DB: str = "leadsman"
+    POSTGRES_USER: str = "leadsman"
     POSTGRES_PASSWORD: str = "password"
     POSTGRES_POOL_MIN_CONN: int = Field(default=1, gt=0)
     POSTGRES_POOL_MAX_CONN: int = Field(default=10, gt=0)
@@ -98,10 +98,10 @@ class Settings(BaseSettings):
         )
 
     # ── SQLite fallback (local / no-Docker mode) ──────────────────────────────
-    # Set USE_SQLITE=true in .env or auto-detected by `kubeintellect serve`.
+    # Set USE_SQLITE=true in .env or auto-detected by `leadsman serve`.
     # Not used in Helm deployments — DATABASE_URL is always set there.
     USE_SQLITE: bool = False
-    SQLITE_PATH: str = "~/.kubeintellect/kubeintellect.db"
+    SQLITE_PATH: str = "~/.leadsman/leadsman.db"
 
     # ── Kubernetes ────────────────────────────────────────────────────────────
     KUBECONFIG_PATH: str = "~/.kube/config"
@@ -121,9 +121,9 @@ class Settings(BaseSettings):
     # Namespaces the kubectl tool will never touch, regardless of user role.
     # In Helm deployments this is set via config.blockedNamespaces in values.yaml
     # (injected as KUBECTL_BLOCKED_NAMESPACES env var by the ConfigMap).
-    # For local dev, override in .env or ~/.kubeintellect/.env.
+    # For local dev, override in .env or ~/.leadsman/.env.
     KUBECTL_BLOCKED_NAMESPACES: str = Field(
-        default="kubeintellect,monitoring,kube-system,kube-public,kube-node-lease,ingress-nginx,cert-manager"
+        default="leadsman,monitoring,kube-system,kube-public,kube-node-lease,ingress-nginx,cert-manager"
     )
 
     # Resource types the kubectl tool will never access, regardless of user role.
@@ -191,7 +191,7 @@ class Settings(BaseSettings):
         `KUBECTL_BLOCKED_RESOURCES` replaces the list, it does not extend it — and the Helm
         values file invited exactly that ("Override to add …"). An operator adding `configmap`
         to the blocklist therefore *removed* `secret`, silently unblocking every Secret in the
-        cluster including KubeIntellect's own namespace, which holds the LLM and admin API
+        cluster including Leadsman's own namespace, which holds the LLM and admin API
         keys. Measured 2026-08-19: all four probes went from BLOCKED to ALLOWED.
 
         Credential material is the one part that was never meant to be tunable — the guard's
@@ -230,7 +230,7 @@ class Settings(BaseSettings):
 
     # Version tag stamped on every Langfuse trace (version:<KI_VERSION>). All versions
     # share ONE Langfuse project, so this tag is what lets cost/tokens be broken down
-    # per KubeIntellect version (per-version projects need Langfuse Enterprise).
+    # per Leadsman version (per-version projects need Langfuse Enterprise).
     KI_VERSION: str = "v4"
 
     # Build stamp, set by the container image only (Dockerfile: ENV KI_BUILD_VERSION=${VERSION},
@@ -289,7 +289,7 @@ class Settings(BaseSettings):
     DEBUG: bool = False
     ALLOWED_ORIGINS: str = "http://localhost:3080"
 
-    # ── KubeIntellect behavior flags ───────────────────────────────────────────
+    # ── Leadsman behavior flags ───────────────────────────────────────────
     # Each behavior is feature-flagged so it can be toggled without a redeploy.
     KUBECTL_ERROR_HINTS_ENABLED: bool = True
     # Check a manifest (apply/create/replace with stdin) against the cluster's own OpenAPI v3 schema before sending
@@ -382,7 +382,7 @@ class Settings(BaseSettings):
     # loss (see SENSORIUM_QUEUE_MAXSIZE above). Comma-separated; whitespace is trimmed.
     #
     # ⚠️ Scoping creates a blind spot BY DESIGN, so it is disclosed rather than silent: the
-    # perception surfaces (`/v1/findings`, `kq findings`, the morning digest) report the scope as
+    # perception surfaces (`/v1/findings`, `ld findings`, the morning digest) report the scope as
     # a gap, because an empty findings list from a scoped sensorium is not a statement about the
     # cluster. See ADR-020 and app/detectors/perception.py.
     SENSORIUM_WATCH_NAMESPACES: str = ""
@@ -537,7 +537,7 @@ class Settings(BaseSettings):
     # ── API rate limiting (enterprise A16) ────────────────────────────────────
     # Per-caller token bucket, keyed by a hash of the bearer token (never the key itself).
     # ON by default: a limiter that ships off is not a limiter, and 120/min per key is far above
-    # any interactive use of `kq`. Probe and metrics paths are exempt — see `api/rate_limit.py`
+    # any interactive use of `ld`. Probe and metrics paths are exempt — see `api/rate_limit.py`
     # for why answering 429 to a kubelet probe would be worse than having no limiter at all.
     # NOTE: the counters are PER REPLICA. N replicas admit up to N x RATE_LIMIT_PER_MIN per
     # caller; this is a fair-use bound, not a fleet-wide quota, and volumetric abuse belongs at
@@ -645,7 +645,7 @@ class Settings(BaseSettings):
     # Change-first RCA (P2, A-CH-02-07): rank candidate root causes by the recent-change prior
     # (≈79% of outages follow a change). Needs the P1 change ledger to be populated to have effect.
     KI_V5_CHANGE_FIRST_RCA: bool = False
-    # Change ledger (P1 evidence substrate): capture the changes KubeIntellect itself applies (its
+    # Change ledger (P1 evidence substrate): capture the changes Leadsman itself applies (its
     # mutating kubectl commands) into a per-cluster ledger that feeds the change-first RCA prior.
     # v0 records the agent's own mutations (reliable, cluster-watch-free); cluster-wide capture off
     # the sensorium event stream is the richer follow-up. Default-off.
@@ -739,7 +739,7 @@ class Settings(BaseSettings):
     # scoped to a capability role (read-only / namespace-write / never-cluster-admin), so RBAC — not
     # just the app's own policy — bounds what a mutation can touch (defense in depth). Default-off.
     KI_V5_CAPABILITY_SANDBOX: bool = False
-    KI_V5_SANDBOX_SA_NAMESPACE: str = "kubeintellect"
+    KI_V5_SANDBOX_SA_NAMESPACE: str = "leadsman"
     KI_V5_SANDBOX_READONLY_SA: str = "ki-readonly"
     KI_V5_SANDBOX_WRITER_SA: str = "ki-writer"
 
@@ -758,7 +758,7 @@ class Settings(BaseSettings):
     SELF_GOVERN_ENABLED: bool = False   # ADR-007/008/009 self-governance (default off)
     AUTONOMY_A3_ALLOWLIST: str = ""         # "CrashLoopBackOff/dev-*"
     # Auto-approve (`hitl_bypass`) is a DEMONSTRATION AND EVALUATION mode. Off (the default): no request flag
-    # (`kq --auto-approve`), no "approve all" message and no watchtower turn skips the approval gate, and an
+    # (`ld --auto-approve`), no "approve all" message and no watchtower turn skips the approval gate, and an
     # A3-allowlisted finding is investigated like A2 (the fix is proposed, not applied). On: as before, and the
     # bypass still applies only inside the namespace an autonomous investigation was opened for.
     AUTO_APPROVE_ENABLED: bool = False
@@ -778,8 +778,8 @@ class Settings(BaseSettings):
     # Secret bounds whatever command string the model wrote. Fails closed: no identity, no kubectl. Off by default
     # outside Helm because the ClusterRole has to exist first.
     SESSION_IDENTITY_ENABLED: bool = False
-    SESSION_IDENTITY_SERVICE_ACCOUNT: str = "kubeintellect-session"
-    SESSION_IDENTITY_CLUSTER_ROLE: str = "kubeintellect-session"
+    SESSION_IDENTITY_SERVICE_ACCOUNT: str = "leadsman-session"
+    SESSION_IDENTITY_CLUSTER_ROLE: str = "leadsman-session"
     # Create the ServiceAccount + RoleBinding in a namespace on its first investigation. Off: they must already exist.
     SESSION_IDENTITY_PROVISION: bool = True
     # TokenRequest lifetime; the API server's minimum is 600 s. A token is re-minted when under 120 s remain.
@@ -788,7 +788,7 @@ class Settings(BaseSettings):
     # READONLY_IDENTITY_NAMESPACE, empty = the server pod's own), bound cluster-wide to the chart's read-only role, so
     # the API server refuses its writes and Secret reads. Fails closed. Helm `readonlyIdentity.enabled` creates it.
     READONLY_IDENTITY_ENABLED: bool = False
-    READONLY_IDENTITY_SERVICE_ACCOUNT: str = "kubeintellect-readonly"
+    READONLY_IDENTITY_SERVICE_ACCOUNT: str = "leadsman-readonly"
     READONLY_IDENTITY_NAMESPACE: str = ""
 
     # ── Auth / RBAC ───────────────────────────────────────────────────────────
@@ -797,16 +797,16 @@ class Settings(BaseSettings):
     #   admin      — high + medium risk ops, always HITL-gated; infra ns writes blocked
     #   operator   — medium risk ops only (create, apply, scale, exec…), HITL-gated; high-risk blocked
     #   readonly   — read-only ops only; all writes rejected before reaching the agent
-    KUBEINTELLECT_SUPERADMIN_KEYS: str = Field(default="")
-    KUBEINTELLECT_ADMIN_KEYS: str = Field(default="")
-    KUBEINTELLECT_OPERATOR_KEYS: str = Field(default="")
-    KUBEINTELLECT_READONLY_KEYS: str = Field(default="")
+    LEADSMAN_SUPERADMIN_KEYS: str = Field(default="")
+    LEADSMAN_ADMIN_KEYS: str = Field(default="")
+    LEADSMAN_OPERATOR_KEYS: str = Field(default="")
+    LEADSMAN_READONLY_KEYS: str = Field(default="")
     # Keys for a dashboard to hold: GET on the few paths in `api.v1.auth.DASHBOARD_PATHS` and
     # nothing else. Narrower than readonly, which may still run a chat turn.
-    KUBEINTELLECT_DASHBOARD_KEYS: str = Field(default="")
+    LEADSMAN_DASHBOARD_KEYS: str = Field(default="")
 
     # AUTH_BACKEND controls how readonly (demo) keys are validated:
-    #   static — keys are checked against KUBEINTELLECT_READONLY_KEYS (default)
+    #   static — keys are checked against LEADSMAN_READONLY_KEYS (default)
     #   hmac   — keys of the form ki-ro-<payload>.<sig> are validated via HMAC;
     #            no list needed — any unexpired key signed with the right secret is valid
     AUTH_BACKEND: str = Field(default="static")
@@ -818,7 +818,7 @@ class Settings(BaseSettings):
 
     # ── Production auth hardening ─────────────────────────────────────────────
     # With no keys configured the server treats EVERY unauthenticated caller as `admin` (see
-    # app/api/v1/auth.py). That default is right for a first-run `kubeintellect serve` and
+    # app/api/v1/auth.py). That default is right for a first-run `leadsman serve` and
     # catastrophic in a data centre: full HITL-gated write access to the cluster, granted
     # silently, with nothing in the product looking wrong.
     #
@@ -847,23 +847,23 @@ class Settings(BaseSettings):
 
     @property
     def superadmin_keys(self) -> set[str]:
-        return {k.strip() for k in self.KUBEINTELLECT_SUPERADMIN_KEYS.split(",") if k.strip()}
+        return {k.strip() for k in self.LEADSMAN_SUPERADMIN_KEYS.split(",") if k.strip()}
 
     @property
     def admin_keys(self) -> set[str]:
-        return {k.strip() for k in self.KUBEINTELLECT_ADMIN_KEYS.split(",") if k.strip()}
+        return {k.strip() for k in self.LEADSMAN_ADMIN_KEYS.split(",") if k.strip()}
 
     @property
     def operator_keys(self) -> set[str]:
-        return {k.strip() for k in self.KUBEINTELLECT_OPERATOR_KEYS.split(",") if k.strip()}
+        return {k.strip() for k in self.LEADSMAN_OPERATOR_KEYS.split(",") if k.strip()}
 
     @property
     def readonly_keys(self) -> set[str]:
-        return {k.strip() for k in self.KUBEINTELLECT_READONLY_KEYS.split(",") if k.strip()}
+        return {k.strip() for k in self.LEADSMAN_READONLY_KEYS.split(",") if k.strip()}
 
     @property
     def dashboard_keys(self) -> set[str]:
-        return {k.strip() for k in self.KUBEINTELLECT_DASHBOARD_KEYS.split(",") if k.strip()}
+        return {k.strip() for k in self.LEADSMAN_DASHBOARD_KEYS.split(",") if k.strip()}
 
     @property
     def auth_enabled(self) -> bool:
@@ -878,7 +878,7 @@ class Settings(BaseSettings):
         if self.LLM_PROVIDER not in valid:
             raise ValueError(
                 f"LLM_PROVIDER must be one of {sorted(valid)}, got {self.LLM_PROVIDER!r}.\n"
-                f"  Fix: set LLM_PROVIDER=qwen (or openai / azure / anthropic / local) in ~/.kubeintellect/.env"
+                f"  Fix: set LLM_PROVIDER=qwen (or openai / azure / anthropic / local) in ~/.leadsman/.env"
             )
         # 'qwen' is a first-class alias for the OpenAI-compatible DashScope path:
         # it auto-targets the DashScope endpoint and qwen-* model defaults so an
@@ -912,7 +912,7 @@ class Settings(BaseSettings):
             if not self.ANTHROPIC_API_KEY:
                 logging.warning(
                     "LLM_PROVIDER=anthropic but ANTHROPIC_API_KEY is not set. "
-                    "LLM calls will fail until it is set in ~/.kubeintellect/.env"
+                    "LLM calls will fail until it is set in ~/.leadsman/.env"
                 )
         if self.LLM_PROVIDER == "azure":
             missing = [
@@ -924,7 +924,7 @@ class Settings(BaseSettings):
             if missing:
                 logging.warning(
                     f"LLM_PROVIDER=azure but missing: {', '.join(missing)}. "
-                    f"LLM calls will fail until these are set in ~/.kubeintellect/.env"
+                    f"LLM calls will fail until these are set in ~/.leadsman/.env"
                 )
         elif self.LLM_PROVIDER in ("openai", "qwen") and not self.OPENAI_API_KEY:
             where = (
@@ -934,7 +934,7 @@ class Settings(BaseSettings):
             )
             logging.warning(
                 f"LLM_PROVIDER={self.LLM_PROVIDER} but OPENAI_API_KEY is not set. "
-                f"Get your {where} and add OPENAI_API_KEY=... to ~/.kubeintellect/.env"
+                f"Get your {where} and add OPENAI_API_KEY=... to ~/.leadsman/.env"
             )
         valid_modes = {"off", "lenient", "strict"}
         if self.SNAPSHOT_SUFFICIENCY_MODE not in valid_modes:
@@ -965,7 +965,7 @@ def v2_provider_refusal(s: Settings) -> str | None:
             "no Anthropic backend: running it would send every coordinator and subagent "
             "prompt -- including the cluster data in it -- to OpenAI at "
             f"{s.OPENAI_BASE_URL or 'https://api.openai.com/v1'} using OPENAI_API_KEY, and "
-            "ANTHROPIC_API_KEY would be ignored. KubeIntellect refuses to start rather than "
+            "ANTHROPIC_API_KEY would be ignored. Leadsman refuses to start rather than "
             "send cluster data to a vendor you did not select.\n"
             "  Fix: set CORTEX_V4_ENABLED=true (and install langchain-anthropic) to use "
             "Anthropic, or set LLM_PROVIDER to the provider you actually want "
@@ -980,7 +980,7 @@ def _load_settings() -> Settings:
     try:
         return Settings()
     except Exception as exc:
-        cfg_file = Path.home() / ".kubeintellect" / ".env"
+        cfg_file = Path.home() / ".leadsman" / ".env"
         # Strip the raw Pydantic traceback and show something actionable
         raw = str(exc)
         print(f"\nConfiguration error: {raw.splitlines()[0]}", file=_sys.stderr)
@@ -999,7 +999,7 @@ def _load_settings() -> Settings:
         else:
             print(
                 f"  Config file: {cfg_file}\n"
-                f"  Run 'kubeintellect init' to reconfigure.",
+                f"  Run 'leadsman init' to reconfigure.",
                 file=_sys.stderr,
             )
         raise

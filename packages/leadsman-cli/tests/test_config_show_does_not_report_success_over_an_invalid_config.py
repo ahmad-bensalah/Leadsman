@@ -1,10 +1,10 @@
-"""`kq config show` must not report success while printing "⚠ Invalid values detected".
+"""`ld config show` must not report success while printing "⚠ Invalid values detected".
 
 Two defects in `config_cmd`, both measured 2026-08-24.
 
 1. `cmd_show` printed the invalid-values banner and returned **0**. The human-readable answer
    and the machine-readable answer disagreed, and only the exit code is read by
-   `kq config show || …` in an install script or a CI pre-flight. Its sibling `cmd_set` already
+   `ld config show || …` in an install script or a CI pre-flight. Its sibling `cmd_set` already
    returned 2 for a bad key, and `load_config(strict=True)` already exits 2 on exactly these
    errors, so the odd one out was `show`.
 
@@ -14,8 +14,8 @@ Two defects in `config_cmd`, both measured 2026-08-24.
    on lines 2 and 3. The user saw the complaint and never the remedy:
 
        Invalid URL: 'not-a-url' — must start with http:// or https:// …
-       [dropped]  Example: KUBE_Q_URL=https://api.kubeintellect.com
-       [dropped]  Fix: set KUBE_Q_URL in ~/.kube-q/.env or pass a valid value.
+       [dropped]  Example: LEADSMAN_CLI_URL=https://api.leadsman.com
+       [dropped]  Fix: set LEADSMAN_CLI_URL in ~/.leadsman-cli/.env or pass a valid value.
 """
 from __future__ import annotations
 
@@ -23,8 +23,8 @@ import inspect
 
 import pytest
 
-from kube_q.cli import config_cmd
-from kube_q.core.config import Config, validate_config
+from leadsman_cli.cli import config_cmd
+from leadsman_cli.core.config import Config, validate_config
 
 _BAD = dict(url="not-a-url", timeout=-5, output="yaml")
 
@@ -45,8 +45,8 @@ class TestTheExitCodeAgreesWithWhatWasPrinted:
         rc, out = show(capsys, **_BAD)
         assert "Invalid values detected" in out, "the banner is the premise of this test"
         assert rc != 0, (
-            "`kq config show` printed the invalid-values banner and reported success; "
-            "`kq config show || exit 1` in an install script never fires")
+            "`ld config show` printed the invalid-values banner and reported success; "
+            "`ld config show || exit 1` in an install script never fires")
 
     def test_a_valid_config_still_exits_zero(self, show, capsys):
         rc, out = show(capsys)
@@ -55,7 +55,7 @@ class TestTheExitCodeAgreesWithWhatWasPrinted:
 
     def test_the_code_is_the_one_the_project_already_uses_for_bad_config(self, show, capsys):
         """`load_config(strict=True)` exits 2 on these same errors — don't invent a second code."""
-        import kube_q.core.config as core_config
+        import leadsman_cli.core.config as core_config
         rc, _ = show(capsys, **_BAD)
         assert rc == 2, f"expected the established configuration-error code 2, got {rc}"
         assert "sys.exit(2)" in inspect.getsource(core_config.load_config), (
@@ -65,13 +65,13 @@ class TestTheExitCodeAgreesWithWhatWasPrinted:
     def test_the_table_is_still_printed_before_the_errors(self, show, capsys):
         """It is still a `show` command — failing must not cost the output."""
         rc, out = show(capsys, **_BAD)
-        assert "KUBE_Q_URL" in out and out.index("KUBE_Q_URL") < out.index("Invalid values")
+        assert "LEADSMAN_CLI_URL" in out and out.index("LEADSMAN_CLI_URL") < out.index("Invalid values")
 
 
 class TestTheRemedyIsNotDropped:
     def test_the_fix_line_survives(self, show, capsys):
         _, out = show(capsys, **_BAD)
-        assert "KUBE_Q_URL in ~/.kube-q/.env" in out.replace("\n", " "), (
+        assert "LEADSMAN_CLI_URL in ~/.leadsman-cli/.env" in out.replace("\n", " "), (
             "the message naming what to edit was truncated away")
 
     def test_the_example_line_survives(self, show, capsys):
@@ -81,7 +81,7 @@ class TestTheRemedyIsNotDropped:
     def test_every_error_that_has_a_hint_shows_it(self, show, capsys):
         _, out = show(capsys, **_BAD)
         flat = " ".join(out.split())
-        for field in ("KUBE_Q_URL", "KUBE_Q_TIMEOUT", "KUBE_Q_OUTPUT"):
+        for field in ("LEADSMAN_CLI_URL", "LEADSMAN_CLI_TIMEOUT", "LEADSMAN_CLI_OUTPUT"):
             assert field in flat, f"{field}'s remedy never reached the user"
 
     def test_the_premise_holds_the_messages_really_are_multi_line(self):
@@ -117,7 +117,7 @@ class TestTheWriteGuardKeepsItsRemedyToo:
         out = capsys.readouterr().out
         assert rc == 2
         assert "Refusing to write" in out
-        assert "KUBE_Q_URL" in out.replace("\n", " ")
+        assert "LEADSMAN_CLI_URL" in out.replace("\n", " ")
 
     def test_a_refused_write_still_returns_two(self, capsys):
         assert config_cmd.cmd_set("output=yaml") == 2

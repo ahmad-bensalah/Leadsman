@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Record the KubeIntellect chat interface answering a real fault on a real cluster.
+"""Record the Leadsman chat interface answering a real fault on a real cluster.
 
-The eight `kq` casts under `casts-kq/` show the CLI.  They do not show the surface most
+The eight `ld` casts under `casts-kq/` show the CLI.  They do not show the surface most
 people meet first — the browser chat UI in `deploy/huggingface-space/app.py`, which is what
 the public Hugging Face Space serves.  This records that surface, driving the *same*
 incident the CLI casts use (`payments-api` crash-looping in `shop`) so the demo follows one
@@ -21,7 +21,7 @@ to your own server.
 
 Prerequisites — the script does not provision any of them, but it refuses to leave a
 recording that misrepresents them, failing loudly if the answers come back wrong:
-  * the KubeIntellect server reachable and healthy,
+  * the Leadsman server reachable and healthy,
   * `deploy/huggingface-space/app.py` running against it,
   * a Kubernetes cluster carrying the injected faults (`scripts/demo/inject_faults.sh`).
 

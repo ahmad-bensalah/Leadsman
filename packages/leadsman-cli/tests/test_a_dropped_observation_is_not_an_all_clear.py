@@ -1,6 +1,6 @@
 """A queue that shed observations is a third way to be blind while looking connected.
 
-`kq findings` already refuses the reassuring green line for two failure modes: the watch stream
+`ld findings` already refuses the reassuring green line for two failure modes: the watch stream
 is not connected (`test_findings_not_watching.py`) and Prometheus could not be queried
 (`test_findings_predictive_blind.py`). It missed the sibling in between. `_enqueue` sheds the
 **oldest** observation rather than applying backpressure to `kubectl` — a deliberate choice, since
@@ -29,7 +29,7 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import findings_cmd
+from leadsman_cli.cli import findings_cmd
 
 GREEN = "No findings · 16 detectors watching\n"
 LOSSY = "Perception is lossy"
@@ -37,9 +37,9 @@ LOSSY = "Perception is lossy"
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     # Rich wraps at the terminal width, which would split one logical line across several and
     # make the per-line assertions below meaningless. Two lines here carry the same numbers, so
     # whole-output assertions cannot attribute them — that is exactly what M6/M10 exploited.

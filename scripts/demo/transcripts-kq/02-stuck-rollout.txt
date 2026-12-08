@@ -25,7 +25,7 @@ NAME                  ENDPOINTS                     AGE
 endpoints/inventory   <none>                        46m
 endpoints/web         10.244.1.7:80,10.244.1.8:80   46m
 
-$ kq
+$ ld
 
     __ __      __         ____      __       ____          __
    / //_/_  __/ /_  ___  /  _/___  / /____  / / /__  _____/ /_
@@ -84,7 +84,7 @@ Update the deployment to use a valid image tag. For example:
  kubectl set image deployment/checkout checkout=nginx:<valid-tag> -n shop
 
 Would you like me to apply this fix?
-kube-q  (5.9s · 10,371 tokens)
+leadsman-cli  (5.9s · 10,371 tokens)
 
   10,371 tok  ·  cost unknown
 You: why has the checkout rollout not finished?
@@ -139,7 +139,7 @@ Update the deployment to use a valid image tag. For example:
  kubectl set image deployment/checkout checkout=nginx:<valid-tag> -n shop
 
 Would you like me to apply this fix?
-kube-q  (8.3s · 11,131 tokens)
+leadsman-cli  (8.3s · 11,131 tokens)
 
   21,502 tok  ·  cost unknown
 You: which revision are the running pods actually on, and which one is failing?
@@ -176,7 +176,7 @@ Update the deployment to use a valid image tag for revision 1. For example:
  kubectl set image deployment/checkout checkout=nginx:<valid-tag> -n shop
 
 Would you like me to proceed with this fix?
-kube-q  (40.0s · 23,117 tokens)
+leadsman-cli  (40.0s · 23,117 tokens)
 
   44,619 tok  ·  cost unknown
 You:

@@ -1,7 +1,7 @@
 """Gate: the FAQ's SQLite answer accounts for every subsystem SQLite disables.
 
 Walked on 2026-08-29 by following `docs/configuration.md`'s "pip install — complete
-`.env` template" into a clean `HOME` and running `kubeintellect serve`. The documented
+`.env` template" into a clean `HOME` and running `leadsman serve`. The documented
 path works: auto-detection wrote `USE_SQLITE=true`, the server started, and `/healthz`
 returned 200. Three subsystems announced themselves disabled on the way up:
 
@@ -27,7 +27,7 @@ from pathlib import Path
 
 _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 _FAQ = _REPO_ROOT / "v4" / "docs" / "faq.md"
-_APP = _REPO_ROOT / "v4" / "packages" / "kubeintellect-server" / "app"
+_APP = _REPO_ROOT / "v4" / "packages" / "leadsman-server" / "app"
 
 # subsystem log-prefix → the phrase the FAQ must use for it
 _EXPECTED_PHRASE = {

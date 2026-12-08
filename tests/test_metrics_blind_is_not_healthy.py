@@ -139,7 +139,7 @@ class TestPredictiveDetectionSaysWhenItIsBlind:
 class TestTheFindingsEndpointReportsPredictiveBlindness:
     """Same rule as pass 71's `sensorium` field, one layer over.
 
-    `kq findings` renders an empty list as reassurance. It is only reassurance if the detectors
+    `ld findings` renders an empty list as reassurance. It is only reassurance if the detectors
     could see, and for the predictive ones that means Prometheus answered.
     """
 

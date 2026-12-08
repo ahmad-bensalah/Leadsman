@@ -4,7 +4,7 @@ An *additional* gate on autonomous writes, layered on top of the ADR-003 ladder 
 never a replacement. Three fail-closed brakes:
 
 - **Kill switch** — engaged ⇒ deny every autonomous write (settings flag OR an in-process runtime
-  toggle). ⚠️ The toggle has **no operator surface**: no API route, no `kq` command, no Helm value
+  toggle). ⚠️ The toggle has **no operator surface**: no API route, no `ld` command, no Helm value
   calls ``engage_kill_switch``, and ``_runtime_kill`` is a per-process global that N replicas would
   not share. Engaging a brake today means setting the env var and restarting — do not document it,
   or plan an incident around it, as a no-restart break-glass until both are fixed.
@@ -122,7 +122,7 @@ def auto_write_permitted() -> BudgetDecision:
     switch and a change freeze are not features to opt into — they are an operator saying *stop*.
     Until 2026-08-20 this function returned "allow" on the feature flag *before* consulting
     either, so with the flag at its default (`False`) an engaged kill switch did nothing while
-    ``GET /v1/v5/status`` reported ``kill_switch_engaged: true`` and ``kq v5-status`` printed it
+    ``GET /v1/v5/status`` reported ``kill_switch_engaged: true`` and ``ld v5-status`` printed it
     in red. An operator breaking glass mid-incident was told the agent had stopped writing while
     it went on auto-fixing.
 

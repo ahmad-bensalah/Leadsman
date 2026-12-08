@@ -29,7 +29,7 @@ pytestmark = pytest.mark.asyncio
 _SCHEMA = (
     Path(__file__).resolve().parents[1]
     / "packages"
-    / "kubeintellect-server"
+    / "leadsman-server"
     / "app"
     / "db"
     / "schema.sql"

@@ -202,7 +202,7 @@ def test_every_memory_slice_really_does_live_inside_the_hierarchy():
     import re
     from pathlib import Path
 
-    app_dir = Path(__file__).resolve().parents[1] / "packages/kubeintellect-server/app"
+    app_dir = Path(__file__).resolve().parents[1] / "packages/leadsman-server/app"
     allowed_prefixes = ("memory/", "autonomy/watchtower.py", "agent/nodes/memory_loader.py",
                         "core/config.py", "core/version.py")
     pattern = re.compile(r"settings\.(MEMORY_[A-Z0-9_]+)")

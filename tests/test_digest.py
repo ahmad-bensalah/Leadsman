@@ -110,7 +110,7 @@ class TestDigestBuilder:
             "summary": "1 finding(s), 1 autonomous investigation(s), 1 verified fix(es) in the last 24h.",
         }
         md = builder.render_markdown(digest)
-        assert "# KubeIntellect digest" in md
+        assert "# Leadsman digest" in md
         assert "OOMKilled" in md
         assert "rb-1" in md
         assert "2 user session(s)" in md
@@ -127,4 +127,4 @@ class TestDigestEndpoint:
             assert response.status_code == 200
             assert "summary" in response.json()
             response = await client.get("/v1/digest", params={"format": "markdown"})
-            assert "# KubeIntellect digest" in response.json()["markdown"]
+            assert "# Leadsman digest" in response.json()["markdown"]

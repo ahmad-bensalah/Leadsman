@@ -1,4 +1,4 @@
-"""`kubeintellect init` must not answer an interrupted prompt with a traceback.
+"""`leadsman init` must not answer an interrupted prompt with a traceback.
 
 The wizard prints "Press Ctrl+C at any time to cancel without saving", and for
 every release up to 2.4.0 nothing implemented that: the nine ``input()`` calls
@@ -7,7 +7,7 @@ KeyboardInterrupt and EOFError escaped as a raw stack trace.
 
 EOF is the one users actually hit — piping, CI, or ``< /dev/null`` reaches
 end-of-file on the first question. Measured on a clean Ubuntu 24.04 Azure VM on
-2026-08-29: `kubeintellect init < /dev/null` printed
+2026-08-29: `leadsman init < /dev/null` printed
 ``EOFError: EOF when reading a line`` over a traceback ending in ``cli.py`` line
 905, which reads as a crashed installer rather than a wizard that needs a
 terminal.

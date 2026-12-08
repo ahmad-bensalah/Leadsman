@@ -3,7 +3,7 @@
 Two defects this covers, both of which are invisible in a passing test suite:
 
 1. With no keys configured every unauthenticated caller is `admin`. Correct for a first-run
-   `kubeintellect serve`; in a data centre it is full HITL-gated cluster write access granted
+   `leadsman serve`; in a data centre it is full HITL-gated cluster write access granted
    silently, and nothing in the product looks wrong.
 2. Key comparison used `token in <set>`, so `==` exited early on the first differing byte. Response
    time then varies with how many leading bytes of a real key the caller guessed — an oracle for

@@ -22,9 +22,9 @@ import httpx
 import pytest
 import respx
 
-import kube_q.cli.repl as repl_mod
-import kube_q.cli.store as store_mod
-from kube_q.cli.repl import ReplConfig, run_repl
+import leadsman_cli.cli.repl as repl_mod
+import leadsman_cli.cli.store as store_mod
+from leadsman_cli.cli.repl import ReplConfig, run_repl
 
 BASE = "http://localhost:8000"
 SESSION_ID = "sess-repl-1"
@@ -64,8 +64,8 @@ def _run_repl_with_inputs(cfg: ReplConfig, inputs: list[str]) -> None:
     fake_session = _FakePromptSession(inputs)
     with (
         patch.object(repl_mod, "_make_prompt_session", return_value=fake_session),
-        patch("kube_q.transport.Live"),
-        patch("kube_q.cli.repl._print_logo"),
+        patch("leadsman_cli.transport.Live"),
+        patch("leadsman_cli.cli.repl._print_logo"),
     ):
         run_repl(cfg)
 
@@ -317,9 +317,9 @@ def test_repl_preserves_pending_message_on_failure() -> None:
     cfg = replace(_base_cfg(stream=True), startup_retry_timeout=0)
     with (
         patch.object(repl_mod, "_make_prompt_session", return_value=fake),
-        patch("kube_q.transport.Live"),
-        patch("kube_q.transport.time.sleep"),
-        patch("kube_q.cli.repl._print_logo"),
+        patch("leadsman_cli.transport.Live"),
+        patch("leadsman_cli.transport.time.sleep"),
+        patch("leadsman_cli.cli.repl._print_logo"),
     ):
         run_repl(cfg)
 

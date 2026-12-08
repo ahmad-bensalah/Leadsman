@@ -1,4 +1,4 @@
-"""Tests for `kq preference`."""
+"""Tests for `ld preference`."""
 from __future__ import annotations
 
 import os
@@ -7,18 +7,18 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import preference_cmd
+from leadsman_cli.cli import preference_cmd
 
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
 
 
 @respx.mock
 def test_preference_set(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     route = respx.put("http://test-server/v1/preferences").mock(
         return_value=Response(200, json={
             "user": "default", "key": "default_namespace",
@@ -33,7 +33,7 @@ def test_preference_set(monkeypatch, capsys):
 
 @respx.mock
 def test_preference_set_multiword_value(monkeypatch):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     route = respx.put("http://test-server/v1/preferences").mock(
         return_value=Response(200, json={"user": "default", "key": "remediation",
                                          "value": "dry run first", "source": "explicit"})
@@ -44,7 +44,7 @@ def test_preference_set_multiword_value(monkeypatch):
 
 @respx.mock
 def test_preference_list(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/preferences").mock(
         return_value=Response(200, json={"user": "default", "preferences": [
             {"key": "default_namespace", "value": "payments", "source": "inferred",
@@ -58,7 +58,7 @@ def test_preference_list(monkeypatch, capsys):
 
 @respx.mock
 def test_preference_forget(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.delete("http://test-server/v1/preferences/default_namespace").mock(
         return_value=Response(200, json={"user": "default", "key": "default_namespace",
                                          "forgotten": True})
@@ -69,7 +69,7 @@ def test_preference_forget(monkeypatch, capsys):
 
 @respx.mock
 def test_preference_user_flag(monkeypatch):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     route = respx.get("http://test-server/v1/preferences").mock(
         return_value=Response(200, json={"user": "alice", "preferences": []})
     )

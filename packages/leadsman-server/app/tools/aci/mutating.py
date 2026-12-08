@@ -226,7 +226,7 @@ class DryRunResult:
     ok: bool                       # the command validated server-side (would apply cleanly)
     admission_denied: bool         # rejected by admission (VAP/Kyverno/RBAC), not just a typo
     output: str
-    # False ⇒ the API server never saw the command (KubeIntellect refused it, or kubectl could not
+    # False ⇒ the API server never saw the command (Leadsman refused it, or kubectl could not
     # reach the cluster). `ok` and `admission_denied` are then statements about nothing.
     validated: bool = True
 
@@ -282,7 +282,7 @@ def validate_mutation(command: str, *, _runner=None) -> DryRunResult:
     except Exception as exc:
         return DryRunResult(False, False, f"dry-run error: {exc}", validated=False)
     if not _out.reached_cluster(out):
-        # KubeIntellect refused it, or kubectl never got to the API server. Nothing was validated,
+        # Leadsman refused it, or kubectl never got to the API server. Nothing was validated,
         # so this must not read as "would apply cleanly" — which is exactly what it used to do:
         # measured 2026-08-20, all five real refusal strings produced ok=True.
         first = next((ln.strip() for ln in out.splitlines() if ln.strip()), "(empty)")

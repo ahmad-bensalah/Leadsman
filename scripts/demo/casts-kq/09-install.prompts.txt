@@ -1,7 +1,7 @@
 # 09-install -- the no-cluster path: install the client, run the wizard, see what is configured.
 #
 # Format is `expect :: send`, driven by install_pty_driver.py. Unlike the eight diagnosis
-# scenarios (which are prompts for the kq REPL), these are answers to `kubeintellect init`, a
+# scenarios (which are prompts for the ld REPL), these are answers to `leadsman init`, a
 # wizard built on plain input(). The driver matches the prompt text and fails non-zero if one
 # never arrives -- a wizard that silently took a default for a question this file meant to answer
 # is exactly the failure that still records a demo that looks fine.
@@ -29,4 +29,4 @@ Create a local Kind cluster   :: n
 # Postgres is not running, so the wizard offers SQLite (1) or a Docker postgres (2).
 Choose [1/2] (default: 1)     :: 1
 Install as background service :: n
-Start server and open kq now  :: n
+Start server and open ld now  :: n

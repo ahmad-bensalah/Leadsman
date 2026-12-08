@@ -1,4 +1,4 @@
-/** Reading the KubeIntellect API. The key travels only in the Authorization header. */
+/** Reading the Leadsman API. The key travels only in the Authorization header. */
 
 export class ApiError extends Error {
   readonly status: number;

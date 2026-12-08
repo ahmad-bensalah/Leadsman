@@ -1,4 +1,4 @@
-"""Tests for `kq detector`."""
+"""Tests for `ld detector`."""
 from __future__ import annotations
 
 import json
@@ -8,18 +8,18 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import detector_cmd
+from leadsman_cli.cli import detector_cmd
 
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
 
 
 @respx.mock
 def test_detector_new_stages_shadow(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     route = respx.post("http://test-server/v1/detectors").mock(
         return_value=Response(200, json={
             "staged": True, "status": "shadow", "name": "nl:OOM",
@@ -35,7 +35,7 @@ def test_detector_new_stages_shadow(monkeypatch, capsys):
 
 @respx.mock
 def test_detector_promote(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.post("http://test-server/v1/detectors/nl:OOM/promote").mock(
         return_value=Response(200, json={"name": "nl:OOM", "status": "active"})
     )
@@ -45,7 +45,7 @@ def test_detector_promote(monkeypatch, capsys):
 
 @respx.mock
 def test_detector_list(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/detectors").mock(
         return_value=Response(200, json={"detectors": [
             {"name": "nl:OOM", "source": "nl", "status": "shadow",
@@ -63,14 +63,14 @@ def test_detector_usage():
 
 @respx.mock
 def test_a_rejected_description_does_not_exit_zero(monkeypatch, capsys):
-    """`kq detector new` on a description the compiler refuses must not report success.
+    """`ld detector new` on a description the compiler refuses must not report success.
 
     The server answers 200 with `staged: false` plus the compile errors — it is a valid response,
     not an HTTP failure — so `raise_for_status()` passes and the exit code is the only
     machine-readable signal that no detector was created. It used to be 0, which told
-    `kq detector new … && kq detector promote …` that something existed to promote.
+    `ld detector new … && ld detector promote …` that something existed to promote.
     """
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.post("http://test-server/v1/detectors").mock(
         return_value=Response(200, json={"staged": False, "compiled": {},
                                          "errors": ["unknown field 'foo'", "no predicate"]})
@@ -82,7 +82,7 @@ def test_a_rejected_description_does_not_exit_zero(monkeypatch, capsys):
 
 @respx.mock
 def test_a_staged_detector_still_exits_zero(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.post("http://test-server/v1/detectors").mock(
         return_value=Response(200, json={"staged": True, "name": "stuck-terminating",
                                          "compiled": {"detect": {}}})
@@ -95,7 +95,7 @@ def test_a_staged_detector_still_exits_zero(monkeypatch, capsys):
 def test_a_detector_refused_with_422_is_exit_three_with_the_reasons(monkeypatch, capsys):
     """The server now refuses a detector that cannot fire with 422 (zero predicates, a promql
     query nothing evaluates). That is a refusal on the merits, not a failed request: exit 3."""
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.post("http://test-server/v1/detectors").mock(
         return_value=Response(422, json={
             "staged": False, "stored": False, "compiled": {"promql": ["up == 0"]},
@@ -110,7 +110,7 @@ def test_a_detector_refused_with_422_is_exit_three_with_the_reasons(monkeypatch,
 @respx.mock
 def test_stored_but_not_loaded_is_not_success(monkeypatch, capsys):
     """202: the row exists, but no engine has loaded it — nothing is watching yet."""
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.post("http://test-server/v1/detectors").mock(
         return_value=Response(202, json={
             "staged": False, "stored": True, "name": "nl:oom", "compiled": {},
@@ -123,7 +123,7 @@ def test_stored_but_not_loaded_is_not_success(monkeypatch, capsys):
 
 @respx.mock
 def test_recompile_and_name_reach_the_server(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     route = respx.post("http://test-server/v1/detectors").mock(
         return_value=Response(200, json={"staged": True, "name": "nl:oom-v2", "compiled": {},
                                          "compilation": {"source": "fresh"}})

@@ -33,14 +33,14 @@ VERIFY_INCONCLUSIVE = "verify_inconclusive"
 # `rolled_back` for those said the cluster had been restored when it had not — the half-applied
 # state this module exists to prevent, with the status asserting the opposite. Mirrors the apply
 # side's own vocabulary, because the same three things can happen to either command.
-ROLLBACK_REFUSED = "rollback_refused"  # blocked by KubeIntellect; nothing was sent
+ROLLBACK_REFUSED = "rollback_refused"  # blocked by Leadsman; nothing was sent
 ROLLBACK_FAILED = "rollback_failed"  # kubectl rejected it
 ROLLBACK_UNCONFIRMED = "rollback_unconfirmed"  # nothing came back that confirms it ran
 
 # Outcome of reading the apply seam's output. The classifier lives in `kubectl_output` because
 # the verification side (`postcondition.py`) has to read the same strings, and the two must never
 # disagree about what a given `run_kubectl` result meant.
-REFUSED = _out.REFUSED  # KubeIntellect blocked it — nothing was sent to the cluster
+REFUSED = _out.REFUSED  # Leadsman blocked it — nothing was sent to the cluster
 FAILED = _out.FAILED  # kubectl itself reported an error
 APPLIED = "applied"  # nothing says it failed; the oracle is the authority from here
 
@@ -51,7 +51,7 @@ def classify_apply(output: str) -> str:
     Anything unrecognised is APPLIED — not because it certainly landed, but because the
     postcondition oracle is a better authority on that than a keyword, and this classifier
     exists only to catch the two cases where running the oracle would be wrong: a command
-    KubeIntellect refused (nothing to verify, nothing to roll back) and one kubectl rejected.
+    Leadsman refused (nothing to verify, nothing to roll back) and one kubectl rejected.
     """
     verdict = _out.classify_output(output)
     return APPLIED if verdict == _out.OK else verdict
@@ -80,7 +80,7 @@ def execute_transactional(
 ) -> ExecutionResult:
     """Apply ``command``, verify the ``postcondition`` oracle, roll back on failure.
 
-    - KubeIntellect refused the command ⇒ APPLY_REFUSED (nothing ran, nothing to roll back).
+    - Leadsman refused the command ⇒ APPLY_REFUSED (nothing ran, nothing to roll back).
     - kubectl reported an error ⇒ APPLY_FAILED (nothing to roll back).
     - the oracle could not evaluate ⇒ VERIFY_INCONCLUSIVE (escalate; **no rollback**).
     - postcondition holds ⇒ COMMITTED.

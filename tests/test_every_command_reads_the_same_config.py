@@ -1,8 +1,8 @@
 """`status` must not report a configuration the server will not run on.
 
-`kubeintellect status` is what `docs/troubleshooting.md` and `docs/quickstart.md` tell an operator
-to run to check their setup. It read `~/.kubeintellect/.env` **and** a directory-local `./.env`.
-`kubeintellect serve` and `kubeintellect db-init` read the user file alone — and `docs/index.md`
+`leadsman status` is what `docs/troubleshooting.md` and `docs/quickstart.md` tell an operator
+to run to check their setup. It read `~/.leadsman/.env` **and** a directory-local `./.env`.
+`leadsman serve` and `leadsman db-init` read the user file alone — and `docs/index.md`
 tells readers to `cp .env.example .env`, so the split was the normal case, not a corner.
 
 Measured before the fix, in one directory, at one moment:
@@ -30,12 +30,12 @@ _PROJECT_ENV = (
     "LLM_PROVIDER=azure\n"
     "AZURE_OPENAI_API_KEY=lives-only-in-project-env\n"
     "AZURE_OPENAI_ENDPOINT=https://r.openai.azure.com/\n"
-    "KUBEINTELLECT_ADMIN_KEYS=ki-admin-abc\n"
+    "LEADSMAN_ADMIN_KEYS=ki-admin-abc\n"
 )
 
 _VARS = (
     "LLM_PROVIDER", "OPENAI_API_KEY", "AZURE_OPENAI_API_KEY", "AZURE_OPENAI_ENDPOINT",
-    "KUBEINTELLECT_ADMIN_KEYS", "KUBEINTELLECT_OPERATOR_KEYS", "KUBEINTELLECT_READONLY_KEYS",
+    "LEADSMAN_ADMIN_KEYS", "LEADSMAN_OPERATOR_KEYS", "LEADSMAN_READONLY_KEYS",
 )
 
 
@@ -67,7 +67,7 @@ class TestTheLoaderIsOneCodePath:
     def test_the_admin_key_reaches_the_server(self, project_only):
         """The security-relevant half: 'Auth ✓ enabled' over an open-access server."""
         cli._load_effective_config()
-        assert os.environ["KUBEINTELLECT_ADMIN_KEYS"] == "ki-admin-abc"
+        assert os.environ["LEADSMAN_ADMIN_KEYS"] == "ki-admin-abc"
         assert not cli._validate_config(dict(os.environ)), "the board said this config was clean"
 
     @pytest.mark.parametrize("command", ["cmd_status", "cmd_serve", "cmd_db_init"])

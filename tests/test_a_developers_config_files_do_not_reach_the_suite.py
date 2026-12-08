@@ -1,9 +1,9 @@
 """A developer's own config files must not decide what the suite says (#300).
 
-`Settings` reads `~/.kubeintellect/.env` (written by `kubeintellect init`) and the
+`Settings` reads `~/.leadsman/.env` (written by `leadsman init`) and the
 project `.env` in the working directory. That is right for the product and wrong for
 the suite: the first outside contributor to run the tests on a machine where they had
-set KubeIntellect up got two red tests that CI never sees (discussion #274) —
+set Leadsman up got two red tests that CI never sees (discussion #274) —
 `USE_SQLITE=true` turned the digest's "Quiet watch" into "INCOMPLETE", and a reachable
 `PROMETHEUS_URL` turned the GPU collector's "could not ask" (`None`) into "asked, got
 nothing" (`0.0`). Both tests were right; the configuration they ran under was not theirs.
@@ -72,9 +72,9 @@ def answering_prometheus():
 @pytest.mark.parametrize("where", ["home", "project"])
 def test_a_hostile_env_file_does_not_change_a_test_result(where, tmp_path, answering_prometheus):
     home, cwd = tmp_path / "home", tmp_path / "cwd"
-    (home / ".kubeintellect").mkdir(parents=True)
+    (home / ".leadsman").mkdir(parents=True)
     cwd.mkdir()
-    target = home / ".kubeintellect" / ".env" if where == "home" else cwd / ".env"
+    target = home / ".leadsman" / ".env" if where == "home" else cwd / ".env"
     target.write_text(
         "USE_SQLITE=true\n"
         f"PROMETHEUS_URL={answering_prometheus}\n"

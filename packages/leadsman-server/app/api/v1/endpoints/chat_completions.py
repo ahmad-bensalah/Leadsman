@@ -1,7 +1,7 @@
 """
 POST /v1/chat/completions — OpenAI-compatible SSE streaming endpoint.
 
-Wire format (unchanged — kube_q consumes this without modification):
+Wire format (unchanged — leadsman_cli consumes this without modification):
   data: {"id":"...","object":"chat.completion.chunk","choices":[{"delta":{"content":"..."},"index":0}]}\n\n
   data: [DONE]\n\n
 
@@ -51,7 +51,7 @@ class ChatMessage(BaseModel):
 
 
 class ChatCompletionRequest(BaseModel):
-    model: str = "kubeintellect"
+    model: str = "leadsman"
     messages: list[ChatMessage]
     stream: bool = True
     user: str = "default"
@@ -81,7 +81,7 @@ def _make_chunk(
         "id": completion_id,
         "object": "chat.completion.chunk",
         "created": int(time.time()),
-        "model": "kubeintellect",
+        "model": "leadsman",
         "choices": [choice],
     }
     return f"data: {json.dumps(payload)}\n\n"
@@ -93,7 +93,7 @@ def _make_ki_event_chunk(completion_id: str, ki_event: dict) -> str:
         "id": completion_id,
         "object": "chat.completion.chunk",
         "created": int(time.time()),
-        "model": "kubeintellect",
+        "model": "leadsman",
         "ki_event": ki_event,
         "choices": [],
     }
@@ -128,7 +128,7 @@ def _serialise_event(completion_id: str, event: dict) -> str | None:
         })
 
     if event_type == "tool_result":
-        # New in Phase 2 — kube_q ignores unknown ki_event types
+        # New in Phase 2 — leadsman_cli ignores unknown ki_event types
         return _make_ki_event_chunk(completion_id, {
             "type": "tool_result",
             "tool": event["tool"],
@@ -307,7 +307,7 @@ async def _stream(
         # Machine-readable first. The terminal frames below are byte-identical to the ones a
         # successful answer sends — `finish_reason: "stop"` then `[DONE]` — so without this
         # side-channel event the only thing distinguishing a crash from an answer is prose
-        # inside `content`. A scripted consumer cannot read prose: `kq -q` scored the
+        # inside `content`. A scripted consumer cannot read prose: `ld -q` scored the
         # `[Error: …]` text as a non-empty answer and exited 0, which in CI is indistinguishable
         # from success. The content chunk is kept so OpenAI-compatible clients that ignore the
         # side channel still surface the reason rather than an unexplained empty completion.

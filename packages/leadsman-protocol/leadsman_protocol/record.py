@@ -1,14 +1,14 @@
 """One human summary per flight-recorder row, for every reader of the decision_log.
 
 The recorder (ADR-005) is one table with more than one reader: the server builds the
-incident postmortem over it, and `kq replay` streams it back to a terminal. Both have to
+incident postmortem over it, and `ld replay` streams it back to a terminal. Both have to
 turn `(kind, payload)` into a line of text, and until 2026-08-20 both did — separately.
 The server's version knew all eleven recorded kinds; the client's was a tuple of seven
 top-level field names, so every row whose content lives anywhere else rendered as an
 **empty summary cell**:
 
 * `finding` — `Finding.to_dict()` shares no key with that tuple, and a `findings:<cluster>`
-  episode contains *nothing but* findings. `kq replay findings:default` printed N rows of
+  episode contains *nothing but* findings. `ld replay findings:default` printed N rows of
   blank. The detector fired; the tool that exists to read the record back said nothing did.
 * `plan` — the investigation plan is entirely in `steps`.
 * `ki_otel_span` — entirely in `attributes`.

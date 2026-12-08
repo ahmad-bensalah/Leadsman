@@ -8,7 +8,7 @@ toggle (no restart)"*.
 Measured 2026-08-20 — every operator surface the product has:
 
     API routes (OpenAPI, all 19)      no path matching kill/stop/freeze/brake/pause/halt
-    kq commands                       v5-status *reports* the brakes; nothing sets one
+    ld commands                       v5-status *reports* the brakes; nothing sets one
     Helm values                       the ConfigMap is an explicit key allowlist; neither
                                       brake appears, and there is no extraEnv/range escape
     engage_kill_switch() callers      none in app/ outside budget.py (tests + one probe only)
@@ -48,9 +48,9 @@ from fastapi import FastAPI
 from starlette.testclient import TestClient
 
 _ROOT = Path(__file__).resolve().parents[1]
-_APP = _ROOT / "packages" / "kubeintellect-server" / "app"
+_APP = _ROOT / "packages" / "leadsman-server" / "app"
 _AUTONOMY_DOC = _ROOT / "docs" / "autonomy.md"
-_CHART = _ROOT / "deploy" / "helm" / "kubeintellect"
+_CHART = _ROOT / "deploy" / "helm" / "leadsman"
 
 #: Phrases that promise engaging a brake needs no process restart. Allowed back only when the
 #: runtime toggle actually has an operator surface — see `_runtime_toggle_is_exposed`.
@@ -110,7 +110,7 @@ class TestThePageClaimsOnlyWhatExists:
     def test_the_page_gives_a_recipe_that_works(self):
         section = _break_glass_section()
         assert "kubectl set env" in section and "KI_V5_KILL_SWITCH=true" in section
-        assert "kq v5-status" in section, "an operator must be told how to confirm it took"
+        assert "ld v5-status" in section, "an operator must be told how to confirm it took"
 
     def test_the_recipe_names_the_deployment_the_chart_actually_creates(self):
         """`fullname` defaults to `.Chart.Name`, so the recipe is only right if it matches it."""
@@ -124,7 +124,7 @@ class TestThePageClaimsOnlyWhatExists:
 
     def test_the_page_states_the_missing_surfaces(self):
         section = _break_glass_section()
-        for missing in ("no API route", "`kq` command"):
+        for missing in ("no API route", "`ld` command"):
             assert missing in section, f"the page does not say {missing!r} is absent"
 
     def test_the_module_docstring_records_the_missing_surface(self):

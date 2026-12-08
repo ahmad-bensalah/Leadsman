@@ -188,7 +188,7 @@ class TestItFires:
 
 class TestAQueryThatCouldNotRunIsBlindNotQuiet:
     @pytest.mark.parametrize("error", [
-        "Prometheus is not configured. Set PROMETHEUS_URL in ~/.kubeintellect/.env and restart.",
+        "Prometheus is not configured. Set PROMETHEUS_URL in ~/.leadsman/.env and restart.",
         "Cannot reach Prometheus at http://prometheus.test:9090.",
         "Prometheus query timed out (15s).",
         "Prometheus error: parse error: unexpected end of input",

@@ -1,12 +1,12 @@
-"""KubeIntellect CLI — manage and run the server on your local machine.
+"""Leadsman CLI — manage and run the server on your local machine.
 
 Commands:
-  kubeintellect init          Interactive setup wizard; writes ~/.kubeintellect/.env
-  kubeintellect serve         Start the API server (default: http://localhost:8000)
-  kubeintellect db-init       Initialize the database schema
-  kubeintellect status        Show current configuration and connectivity status
-  kubeintellect kind-setup    Create a local Kind cluster for testing
-  kubeintellect service <action>  Manage the background systemd service
+  leadsman init          Interactive setup wizard; writes ~/.leadsman/.env
+  leadsman serve         Start the API server (default: http://localhost:8000)
+  leadsman db-init       Initialize the database schema
+  leadsman status        Show current configuration and connectivity status
+  leadsman kind-setup    Create a local Kind cluster for testing
+  leadsman service <action>  Manage the background systemd service
 """
 from __future__ import annotations
 
@@ -23,11 +23,11 @@ from importlib.metadata import version as _pkg_version
 from pathlib import Path
 from typing import Any, NamedTuple
 
-_CONFIG_DIR = Path.home() / ".kubeintellect"
+_CONFIG_DIR = Path.home() / ".leadsman"
 _CONFIG_FILE = _CONFIG_DIR / ".env"
 
 try:
-    __version__ = _pkg_version("kubeintellect")
+    __version__ = _pkg_version("leadsman")
 except PackageNotFoundError:  # running from a source tree without an install
     __version__ = "unknown"
 
@@ -54,8 +54,8 @@ _Issue = namedtuple("_Issue", ["field", "level", "message", "fix"])
 # Keys whose values are masked in displayed output
 _MASK_KEYS = frozenset({
     "OPENAI_API_KEY", "AZURE_OPENAI_API_KEY", "POSTGRES_PASSWORD",
-    "KUBEINTELLECT_ADMIN_KEYS", "KUBEINTELLECT_OPERATOR_KEYS",
-    "KUBEINTELLECT_READONLY_KEYS", "KUBEINTELLECT_DASHBOARD_KEYS",
+    "LEADSMAN_ADMIN_KEYS", "LEADSMAN_OPERATOR_KEYS",
+    "LEADSMAN_READONLY_KEYS", "LEADSMAN_DASHBOARD_KEYS",
     "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY", "DATABASE_URL",
 })
 
@@ -80,7 +80,7 @@ def _validate_config(cfg: dict) -> list[_Issue]:
             "LLM_PROVIDER", "error",
             f"Invalid value {provider!r} — must be 'openai' or 'azure' "
             "(or 'local' for a self-hosted endpoint).",
-            "Edit ~/.kubeintellect/.env:\n"
+            "Edit ~/.leadsman/.env:\n"
             "         LLM_PROVIDER=openai    # or: LLM_PROVIDER=azure / LLM_PROVIDER=local",
         ))
     # `local` has no key to check -- a self-hosted endpoint usually has none. Reachability and
@@ -91,7 +91,7 @@ def _validate_config(cfg: dict) -> list[_Issue]:
                 "OPENAI_API_KEY", "error",
                 "LLM_PROVIDER=openai but OPENAI_API_KEY is not set.",
                 "Get your key at: https://platform.openai.com/api-keys\n"
-                "         Then add to ~/.kubeintellect/.env:\n"
+                "         Then add to ~/.leadsman/.env:\n"
                 "           OPENAI_API_KEY=sk-proj-...",
             ))
     elif provider == "azure":
@@ -100,7 +100,7 @@ def _validate_config(cfg: dict) -> list[_Issue]:
                 "AZURE_OPENAI_API_KEY", "error",
                 "LLM_PROVIDER=azure but AZURE_OPENAI_API_KEY is not set.",
                 "Azure Portal → your OpenAI resource → Keys and Endpoint → KEY 1\n"
-                "         Then add to ~/.kubeintellect/.env:\n"
+                "         Then add to ~/.leadsman/.env:\n"
                 "           AZURE_OPENAI_API_KEY=<your-key>",
             ))
         ep = cfg.get("AZURE_OPENAI_ENDPOINT", "").strip()
@@ -153,18 +153,18 @@ def _validate_config(cfg: dict) -> list[_Issue]:
             "KUBECONFIG_PATH", "warn",
             f"Kubeconfig not found at {Path(kube_path).expanduser()}",
             "If you don't have a cluster yet:\n"
-            "         kubeintellect kind-setup       # creates a local Kind cluster\n"
+            "         leadsman kind-setup       # creates a local Kind cluster\n"
             "         kubectl config view --minify   # verify your current context",
         ))
 
     # Auth disabled ─────────────────────────────────────────────────────────────
-    if not cfg.get("KUBEINTELLECT_ADMIN_KEYS", "").strip():
+    if not cfg.get("LEADSMAN_ADMIN_KEYS", "").strip():
         issues.append(_Issue(
-            "KUBEINTELLECT_ADMIN_KEYS", "warn",
+            "LEADSMAN_ADMIN_KEYS", "warn",
             "No admin API key configured — server runs in open-access mode.",
-            "To enable authentication add to ~/.kubeintellect/.env:\n"
-            "         KUBEINTELLECT_ADMIN_KEYS=ki-admin-<your-key>\n"
-            "         Run 'kubeintellect init' to generate a key automatically.",
+            "To enable authentication add to ~/.leadsman/.env:\n"
+            "         LEADSMAN_ADMIN_KEYS=ki-admin-<your-key>\n"
+            "         Run 'leadsman init' to generate a key automatically.",
         ))
 
     return issues
@@ -197,10 +197,10 @@ def _print_config_summary(cfg: dict) -> None:
         ]),
         ("Kubernetes", ["KUBECONFIG_PATH"]),
         ("Auth", [
-            "KUBEINTELLECT_ADMIN_KEYS",
-            "KUBEINTELLECT_OPERATOR_KEYS",
-            "KUBEINTELLECT_READONLY_KEYS",
-            "KUBEINTELLECT_DASHBOARD_KEYS",
+            "LEADSMAN_ADMIN_KEYS",
+            "LEADSMAN_OPERATOR_KEYS",
+            "LEADSMAN_READONLY_KEYS",
+            "LEADSMAN_DASHBOARD_KEYS",
         ]),
         ("Observability", [
             "PROMETHEUS_URL", "LOKI_URL",
@@ -500,7 +500,7 @@ def _setup_observability() -> None:
     if prom_ok:
         print(f"  {_ok('✓')}  Prometheus + Grafana installed.")
     else:
-        print(_warn("  ⚠  Prometheus/Grafana install failed — KubeIntellect still works without it."))
+        print(_warn("  ⚠  Prometheus/Grafana install failed — Leadsman still works without it."))
         print(_dim("     To retry: helm upgrade --install kube-prometheus-stack "
                    "prometheus-community/kube-prometheus-stack --namespace monitoring"))
         print(_dim("     Docs: https://github.com/prometheus-community/helm-charts"))
@@ -531,7 +531,7 @@ def _setup_observability() -> None:
         ], capture_output=True, check=False)
         print(f"  {_ok('✓')}  Loki installed.")
     else:
-        print(_warn("  ⚠  Loki install failed — KubeIntellect still works without it."))
+        print(_warn("  ⚠  Loki install failed — Leadsman still works without it."))
         print(_dim("     To retry: helm upgrade --install loki grafana/loki --namespace monitoring"))
         print(_dim("     Docs: https://grafana.com/docs/loki/latest/setup/install/helm/"))
 
@@ -597,7 +597,7 @@ def _setup_demo_rca() -> None:
             print(_warn("  ⚠  kubectl would not apply the RCA scenarios — none were created."))
             if detail:
                 print(_dim(f"     kubectl: {detail}"))
-            print(_dim("     Run 'kubeintellect kind-setup' later to retry."))
+            print(_dim("     Run 'leadsman kind-setup' later to retry."))
             return
 
         print(f"  {_ok('✓')}  5 RCA scenarios deployed to namespace 'demo-rca':\n")
@@ -611,27 +611,27 @@ def _setup_demo_rca() -> None:
         for name, state, reason in rows:
             print(f"    {name:<16} {_warn(state):<22} {_dim(reason)}")
         print()
-        print(f"  {_dim('Try asking KubeIntellect:')}")
+        print(f"  {_dim('Try asking Leadsman:')}")
         print(f"  {_dim('  → \"what pods are broken in the demo-rca namespace?\"')}")
         print(f"  {_dim('  → \"why is crash-loop crashing and how do I fix it?\"')}")
         print(f"  {_dim('  → \"why is resource-hog pending?\"')}")
         print(f"  {_dim('  → \"why does the api-server service have no endpoints?\"')}")
     except Exception as exc:
         print(_warn(f"  ⚠  Could not create RCA demo scenarios: {exc}"))
-        print(_dim("     Run 'kubeintellect kind-setup' later to retry."))
+        print(_dim("     Run 'leadsman kind-setup' later to retry."))
 
 
 def _setup_kind_with_samples() -> None:
     _ensure_tool("kind", _install_kind)
     _ensure_tool("kubectl", _install_kubectl)
 
-    print("\n  Creating 1-node Kind cluster 'kubeintellect' ...")
+    print("\n  Creating 1-node Kind cluster 'leadsman' ...")
     result = subprocess.run(
-        ["kind", "create", "cluster", "--name", "kubeintellect"],
+        ["kind", "create", "cluster", "--name", "leadsman"],
         check=False,
     )
     if result.returncode != 0:
-        print(_err("  Failed to create Kind cluster — run 'kubeintellect kind-setup' manually."))
+        print(_err("  Failed to create Kind cluster — run 'leadsman kind-setup' manually."))
         return
     print(f"  {_ok('✓')}  Cluster created.")
 
@@ -661,7 +661,7 @@ def _setup_kind_with_samples() -> None:
 
 # ── systemd user service ──────────────────────────────────────────────────────
 
-_SERVICE_NAME = "kubeintellect"
+_SERVICE_NAME = "leadsman"
 _SERVICE_DIR  = Path.home() / ".config" / "systemd" / "user"
 _SERVICE_FILE = _SERVICE_DIR / f"{_SERVICE_NAME}.service"
 
@@ -670,7 +670,7 @@ def _systemd_available() -> bool:
     """Third of a family: a predicate named "available" must not raise because the thing is
     absent. `systemctl` does not exist in a container, on macOS, or on a non-systemd Linux,
     and the exec raised `FileNotFoundError` before any return code existed — which escaped
-    out of `kubeintellect init` *after* it had printed "Setup complete" and written both
+    out of `leadsman init` *after* it had printed "Setup complete" and written both
     `.env` files. Measured on a clean `python:3.12-slim` container, 2026-08-29, and
     identical in shape to `_docker_available()` below. A wedged systemd trips the timeout
     instead; every one of these means "no service manager here".
@@ -704,21 +704,21 @@ def _install_service() -> _ServiceInstall:
     session, `systemctl --user` answers "Failed to connect to bus" and enables nothing. The user
     is told the server starts on login; it does not, and the message that said so is gone.
     """
-    kubeintellect_bin = subprocess.run(
-        ["which", "kubeintellect"], capture_output=True, text=True, encoding="utf-8",
-    ).stdout.strip() or str(Path(sys.executable).parent / "kubeintellect")
+    leadsman_bin = subprocess.run(
+        ["which", "leadsman"], capture_output=True, text=True, encoding="utf-8",
+    ).stdout.strip() or str(Path(sys.executable).parent / "leadsman")
 
     _SERVICE_DIR.mkdir(parents=True, exist_ok=True)
     # `EnvironmentFile=-` — the leading dash makes a missing file non-fatal. Without it a
-    # `kubeintellect service install` run before `kubeintellect init` produces a unit that can
+    # `leadsman service install` run before `leadsman init` produces a unit that can
     # never start ("Failed to load environment files"), and `serve` reads this same file itself.
     _SERVICE_FILE.write_text(f"""\
 [Unit]
-Description=KubeIntellect AI Server
+Description=Leadsman AI Server
 After=network.target
 
 [Service]
-ExecStart={kubeintellect_bin} serve
+ExecStart={leadsman_bin} serve
 Restart=on-failure
 RestartSec=5
 EnvironmentFile=-{_CONFIG_FILE}
@@ -747,7 +747,7 @@ def _print_service_failure(result: _ServiceInstall) -> None:
     print(_dim(f"     unit: {_SERVICE_FILE}"))
     print(_dim("     Over SSH this usually means there is no user session bus. Either run"))
     print(_dim(f"       loginctl enable-linger {os.environ.get('USER', '$USER')}"))
-    print(_dim("     and retry, or skip the service and run: kubeintellect serve"))
+    print(_dim("     and retry, or skip the service and run: leadsman serve"))
 
 
 def _uninstall_service() -> _ServiceInstall:
@@ -766,7 +766,7 @@ def _uninstall_service() -> _ServiceInstall:
 
 
 def cmd_service(args: argparse.Namespace) -> None:
-    """Manage the kubeintellect background service."""
+    """Manage the leadsman background service."""
     action = args.action
     if action == "install":
         result = _install_service()
@@ -798,7 +798,7 @@ def cmd_service(args: argparse.Namespace) -> None:
         subprocess.run(["journalctl", "--user", "-u", _SERVICE_NAME, "-f", "--no-pager"])
 
 
-# ── start server in background + hand off to kq ──────────────────────────────
+# ── start server in background + hand off to ld ──────────────────────────────
 
 def _open_kq() -> None:
     import socket
@@ -814,14 +814,14 @@ def _open_kq() -> None:
             time.sleep(1)
     else:
         print(f"\n  {_warn('Server did not start in time.')}")
-        print("  Check logs: kubeintellect service logs")
+        print("  Check logs: leadsman service logs")
         return
     print(f"\n  {_ok('✓')}  Server is ready at http://localhost:8000\n")
-    kq_bin = Path(sys.executable).parent / "kq"
+    kq_bin = Path(sys.executable).parent / "ld"
     if kq_bin.exists():
         os.execv(str(kq_bin), [str(kq_bin)])
     else:
-        print(f"  {_warn('kq not found.')} Run: pip install kube-q")
+        print(f"  {_warn('ld not found.')} Run: pip install leadsman-cli")
 
 
 def _start_server_and_open_kq() -> None:
@@ -857,7 +857,7 @@ _HELP = {
 
 
 def cmd_init(_args: argparse.Namespace) -> None:
-    """Interactively create or update ~/.kubeintellect/.env."""
+    """Interactively create or update ~/.leadsman/.env."""
     _CONFIG_DIR.mkdir(parents=True, exist_ok=True)
 
     existing: dict[str, str] = {}
@@ -872,9 +872,9 @@ def cmd_init(_args: argparse.Namespace) -> None:
         "DATABASE_URL", "POSTGRES_HOST", "POSTGRES_PASSWORD",
         "KUBECONFIG_PATH",
         "PROMETHEUS_URL", "LOKI_URL", "LANGFUSE_HOST", "LANGFUSE_ENABLED",
-        "KUBEINTELLECT_ADMIN_KEYS", "KUBEINTELLECT_OPERATOR_KEYS", "KUBEINTELLECT_READONLY_KEYS",
+        "LEADSMAN_ADMIN_KEYS", "LEADSMAN_OPERATOR_KEYS", "LEADSMAN_READONLY_KEYS",
     )
-    # 1. existing kubeintellect config (highest priority)
+    # 1. existing leadsman config (highest priority)
     if _CONFIG_FILE.exists():
         _load_dotenv_dict(_CONFIG_FILE, existing)
     # 2. local .env in cwd
@@ -899,11 +899,11 @@ def cmd_init(_args: argparse.Namespace) -> None:
         else:
             print(_ok("  ✓  Configuration looks healthy. Press Enter to keep current values.\n"))
     else:
-        print(_bold("\n  KubeIntellect — first-time setup\n"))
+        print(_bold("\n  Leadsman — first-time setup\n"))
         if any(existing.get(k) for k in ("OPENAI_API_KEY", "AZURE_OPENAI_API_KEY")):
             print(_dim("  Found API keys in your environment — press Enter to use them.\n"))
         else:
-            print("  This wizard creates ~/.kubeintellect/.env with your settings.")
+            print("  This wizard creates ~/.leadsman/.env with your settings.")
             print("  Press Ctrl+C at any time to cancel without saving.\n")
 
     def _ask(prompt: str, key: str, default: str = "", help_text: str = "") -> str:
@@ -973,11 +973,11 @@ def cmd_init(_args: argparse.Namespace) -> None:
     if kind_created or not kube_path.exists():
         # Local test cluster — full access is safe
         access_level = "admin"
-    elif existing.get("KUBEINTELLECT_ADMIN_KEYS"):
+    elif existing.get("LEADSMAN_ADMIN_KEYS"):
         access_level = "admin"
-    elif existing.get("KUBEINTELLECT_OPERATOR_KEYS"):
+    elif existing.get("LEADSMAN_OPERATOR_KEYS"):
         access_level = "operator"
-    elif existing.get("KUBEINTELLECT_READONLY_KEYS"):
+    elif existing.get("LEADSMAN_READONLY_KEYS"):
         access_level = "readonly"
     else:
         print(f"\n  {_bold('Access level for this cluster:')}")
@@ -988,15 +988,15 @@ def cmd_init(_args: argparse.Namespace) -> None:
         access_level = {"1": "admin", "2": "operator"}.get(lvl, "readonly")
 
     existing_key = (
-        existing.get("KUBEINTELLECT_ADMIN_KEYS") or
-        existing.get("KUBEINTELLECT_OPERATOR_KEYS") or
-        existing.get("KUBEINTELLECT_READONLY_KEYS") or ""
+        existing.get("LEADSMAN_ADMIN_KEYS") or
+        existing.get("LEADSMAN_OPERATOR_KEYS") or
+        existing.get("LEADSMAN_READONLY_KEYS") or ""
     )
     prefix = {"admin": "ki-admin", "operator": "ki-op", "readonly": "ki-ro"}[access_level]
     user_key = existing_key or f"{prefix}-{secrets.token_hex(10)}"
-    env_var  = {"admin": "KUBEINTELLECT_ADMIN_KEYS",
-                "operator": "KUBEINTELLECT_OPERATOR_KEYS",
-                "readonly": "KUBEINTELLECT_READONLY_KEYS"}[access_level]
+    env_var  = {"admin": "LEADSMAN_ADMIN_KEYS",
+                "operator": "LEADSMAN_OPERATOR_KEYS",
+                "readonly": "LEADSMAN_READONLY_KEYS"}[access_level]
     lines.append(f"{env_var}={user_key}\n")
 
     # Kubeconfig — use default silently, only keep existing override ───────────
@@ -1050,15 +1050,15 @@ def cmd_init(_args: argparse.Namespace) -> None:
         return f"# {key}={hint or default or comment or ''}\n"
 
     env_content = f"""\
-# KubeIntellect configuration
+# Leadsman configuration
 # ──────────────────────────────────────────────────────────────────────────────
-# Docs & support:  https://kubeintellect.com
-# GitHub:          https://github.com/mskazemi/kubeintellect
+# Docs & support:  https://leadsman.com
+# GitHub:          https://github.com/ahmad-bensalah/Leadsman
 # Contact:         mohsen.seyedkazemi@gmail.com
 # ──────────────────────────────────────────────────────────────────────────────
-# Edit values directly or use:  kubeintellect set KEY=VALUE
-# Re-run wizard:                kubeintellect init
-# Check status:                 kubeintellect status
+# Edit values directly or use:  leadsman set KEY=VALUE
+# Re-run wizard:                leadsman init
+# Check status:                 leadsman status
 
 # ── LLM Provider ──────────────────────────────────────────────────────────────
 # Choose your AI provider: openai or azure
@@ -1081,11 +1081,11 @@ def cmd_init(_args: argparse.Namespace) -> None:
 # Set to false (or remove) to use PostgreSQL instead
 {_line("USE_SQLITE", "true")}
 # PostgreSQL — only needed when USE_SQLITE is not set
-{_line("DATABASE_URL", "postgresql://user:pass@localhost:5432/kubeintellect")}
+{_line("DATABASE_URL", "postgresql://user:pass@localhost:5432/leadsman")}
 {_line("POSTGRES_HOST", "localhost")}
 {_line("POSTGRES_PORT", "5432")}
-{_line("POSTGRES_DB", "kubeintellect")}
-{_line("POSTGRES_USER", "kubeintellect")}
+{_line("POSTGRES_DB", "leadsman")}
+{_line("POSTGRES_USER", "leadsman")}
 {_line("POSTGRES_PASSWORD", "")}
 
 # ── Kubernetes ────────────────────────────────────────────────────────────────
@@ -1096,16 +1096,16 @@ def cmd_init(_args: argparse.Namespace) -> None:
 # Comma-separated API keys per role. Leave unset for open access (dev only).
 # Generate a key:  openssl rand -hex 20
 # Full access — create, delete, scale, drain
-{_line("KUBEINTELLECT_ADMIN_KEYS", "ki-admin-...")}
+{_line("LEADSMAN_ADMIN_KEYS", "ki-admin-...")}
 # Write access — create, scale, apply; no deletes or drains
-{_line("KUBEINTELLECT_OPERATOR_KEYS", "ki-op-...")}
+{_line("LEADSMAN_OPERATOR_KEYS", "ki-op-...")}
 # Read-only — queries and describe only, no changes
-{_line("KUBEINTELLECT_READONLY_KEYS", "ki-ro-...")}
+{_line("LEADSMAN_READONLY_KEYS", "ki-ro-...")}
 # For a dashboard — can only read findings, digest, status and its own role
-{_line("KUBEINTELLECT_DASHBOARD_KEYS", "ki-dash-...")}
+{_line("LEADSMAN_DASHBOARD_KEYS", "ki-dash-...")}
 
 # ── Observability (optional) ──────────────────────────────────────────────────
-# Set automatically by 'kubeintellect init' when observability stack is installed
+# Set automatically by 'leadsman init' when observability stack is installed
 {_line("PROMETHEUS_URL", hint="http://<kind-node-ip>:30090")}
 {_line("LOKI_URL", hint="http://<kind-node-ip>:30100")}
 {_line("GRAFANA_URL", hint="http://<kind-node-ip>:30080")}
@@ -1119,21 +1119,21 @@ def cmd_init(_args: argparse.Namespace) -> None:
 """
     _CONFIG_FILE.write_text(env_content, encoding="utf-8")
 
-    # Configure kube-q with the user key + local URL ───────────────────────────
-    _kube_q_dir = Path.home() / ".kube-q"
+    # Configure leadsman-cli with the user key + local URL ───────────────────────────
+    _kube_q_dir = Path.home() / ".leadsman-cli"
     _kube_q_env = _kube_q_dir / ".env"
     _kube_q_dir.mkdir(parents=True, exist_ok=True)
     _kube_q_existing = _kube_q_env.read_text(encoding="utf-8") if _kube_q_env.exists() else ""
     _kube_q_lines = list(_kube_q_existing.splitlines(keepends=True))
-    _kube_q_lines = [l for l in _kube_q_lines if not l.startswith(("KUBE_Q_URL=", "KUBE_Q_API_KEY="))]
-    _kube_q_lines += ["KUBE_Q_URL=http://localhost:8000\n", f"KUBE_Q_API_KEY={user_key}\n"]
+    _kube_q_lines = [l for l in _kube_q_lines if not l.startswith(("LEADSMAN_CLI_URL=", "LEADSMAN_CLI_API_KEY="))]
+    _kube_q_lines += ["LEADSMAN_CLI_URL=http://localhost:8000\n", f"LEADSMAN_CLI_API_KEY={user_key}\n"]
     _kube_q_env.write_text("".join(_kube_q_lines), encoding="utf-8")
 
     _level_label = {"admin": _err("admin  (full access)"),
                     "operator": _warn("operator  (no deletes/drains)"),
                     "readonly": _ok("readonly  (queries only)")}[access_level]
-    print(f"\n  {_ok('✓')}  kubeintellect  {_CONFIG_FILE}")
-    print(f"  {_ok('✓')}  kube-q         {_kube_q_env}")
+    print(f"\n  {_ok('✓')}  leadsman  {_CONFIG_FILE}")
+    print(f"  {_ok('✓')}  leadsman-cli         {_kube_q_env}")
     print(f"  {_ok('✓')}  Access level:  {_level_label}")
     # The key itself is printed once, in the closing banner, and only when this run created it.
     key_is_new = not existing_key
@@ -1150,30 +1150,30 @@ def cmd_init(_args: argparse.Namespace) -> None:
     if issues:
         print(_warn("\n  Issues detected in the saved configuration:\n"))
         _print_issues(issues)
-        print(_dim(f"  Edit {_CONFIG_FILE} or re-run 'kubeintellect init' to fix them.\n"))
+        print(_dim(f"  Edit {_CONFIG_FILE} or re-run 'leadsman init' to fix them.\n"))
     else:
         print(f"  {_ok('✓')}  All required settings are present.\n")
 
-    # An `error` here means the file just written cannot run KubeIntellect: no LLM key,
+    # An `error` here means the file just written cannot run Leadsman: no LLM key,
     # an endpoint that is not a URL, a DSN that is not a DSN. Printing "Setup complete"
-    # under that, and then offering to install a login service and open `kq`, is the
+    # under that, and then offering to install a login service and open `ld`, is the
     # wizard contradicting itself two lines apart — and `init && serve` proceeds, because
-    # the exit code said 0. `kubeintellect status` has classified the *same* issue list
+    # the exit code said 0. `leadsman status` has classified the *same* issue list
     # as an exit-1 failure since 2026-08-24; this reads the same classifier and must not
     # disagree with it about the same file.
     blocking = [issue for issue in issues if issue.level == "error"]
     if blocking:
         print(f"""
   {_err('── Setup INCOMPLETE ─────────────────────────────────────────────────────')}
-  {_bold(str(len(blocking)))} setting(s) must be fixed before KubeIntellect can run:
+  {_bold(str(len(blocking)))} setting(s) must be fixed before Leadsman can run:
   {', '.join(_bold(issue.field) for issue in blocking)}
 
   Your API key and config file were still written, so nothing is lost:
   API key:     {shown_key}
   Config file: {_CONFIG_FILE}
 
-  {_dim("Edit the file (or re-run 'kubeintellect init'), then check with:")}
-  {_dim('  kubeintellect status')}
+  {_dim("Edit the file (or re-run 'leadsman init'), then check with:")}
+  {_dim('  leadsman status')}
   {_err('─────────────────────────────────────────────────────────────────────────')}
 """)
         # Deliberately not offering to start anything. A server with no usable LLM
@@ -1191,7 +1191,7 @@ def cmd_init(_args: argparse.Namespace) -> None:
     # Resolve database mode now so the systemd service starts without prompting ──
     _ensure_database()
 
-    # Offer systemd service so kq works on every new terminal automatically ────
+    # Offer systemd service so ld works on every new terminal automatically ────
     if _systemd_available():
         if _service_installed():
             print(f"  {_ok('✓')}  Background service already installed — server starts automatically on login.")
@@ -1200,16 +1200,16 @@ def cmd_init(_args: argparse.Namespace) -> None:
             if ans not in ("n", "no"):
                 result = _install_service()
                 if result.ok:
-                    print(f"  {_ok('✓')}  Service installed. After this, just open a terminal and run: kq\n")
+                    print(f"  {_ok('✓')}  Service installed. After this, just open a terminal and run: ld\n")
                     _open_kq()
                     return
-                # Falling through matters: the old code printed ✓ and opened kq against a
+                # Falling through matters: the old code printed ✓ and opened ld against a
                 # server that was never started, having skipped the fallback below.
                 _print_service_failure(result)
                 print(_dim("     Starting the server for this session instead.\n"))
 
     # Fallback: start server in background for this session only ───────────────
-    ans = input("  Start server and open kq now? [Y/n]: ").strip().lower()
+    ans = input("  Start server and open ld now? [Y/n]: ").strip().lower()
     if ans not in ("n", "no"):
         _start_server_and_open_kq()
 
@@ -1218,19 +1218,19 @@ def _print_compose_help() -> None:
     print(f"""
   {_bold('── Docker Compose quick start ───────────────────────────────────────────')}
 
-  Core only (KubeIntellect + postgres):
+  Core only (Leadsman + postgres):
     docker compose up -d
 
   With Prometheus + Grafana + Loki:
     docker compose --profile monitoring up -d
-    # Then set in ~/.kubeintellect/.env:
+    # Then set in ~/.leadsman/.env:
     #   PROMETHEUS_URL=http://localhost:9090
     #   LOKI_URL=http://localhost:3100
 
   With Langfuse LLM tracing:
     docker compose --profile tracing up -d
     # Visit http://localhost:3001 → create account → copy API keys
-    # Then set in ~/.kubeintellect/.env:
+    # Then set in ~/.leadsman/.env:
     #   LANGFUSE_ENABLED=true
     #   LANGFUSE_HOST=http://localhost:3001
     #   LANGFUSE_PUBLIC_KEY=pk-lf-...
@@ -1253,12 +1253,12 @@ def _print_manual_help(admin_key: str) -> None:
         print("       chmod +x kubectl && sudo mv kubectl /usr/local/bin/kubectl")
         print("       # macOS: brew install kubectl\n")
     print("  1. Initialize the database schema:")
-    print("       kubeintellect db-init\n")
+    print("       leadsman db-init\n")
     print("  2. Start the server:")
-    print("       kubeintellect serve\n")
-    print("  3. Connect with kube-q:")
-    print("       pipx install kube-q   # or: pip install kube-q")
-    print(f"       KUBE_Q_API_KEY={admin_key} kq\n")
+    print("       leadsman serve\n")
+    print("  3. Connect with leadsman-cli:")
+    print("       pipx install leadsman-cli   # or: pip install leadsman-cli")
+    print(f"       LEADSMAN_CLI_API_KEY={admin_key} ld\n")
     print(f"  {_bold('─────────────────────────────────────────────────────────────────────────')}\n")
 
 
@@ -1279,7 +1279,7 @@ def _docker_available() -> bool:
     # A predicate named "available" must not raise because the thing is
     # unavailable. On a machine with no Docker at all, `subprocess.run` raises
     # FileNotFoundError before it can report a return code, and that escaped
-    # all the way out of `kubeintellect init` — after the wizard had already
+    # all the way out of `leadsman init` — after the wizard had already
     # printed "Setup complete". Measured on a clean Ubuntu 24.04 VM, 2026-08-29.
     # A hung daemon trips the timeout instead; both mean "no usable Docker".
     try:
@@ -1294,11 +1294,11 @@ def _start_postgres_container() -> None:
     pg_pass = os.environ.get("POSTGRES_PASSWORD", secrets.token_hex(16))
     os.environ["POSTGRES_PASSWORD"] = pg_pass
     subprocess.run([
-        "docker", "run", "-d", "--name", "kubeintellect-postgres",
+        "docker", "run", "-d", "--name", "leadsman-postgres",
         "--restart", "unless-stopped",
-        "-e", f"POSTGRES_USER={os.environ.get('POSTGRES_USER', 'kubeintellect')}",
+        "-e", f"POSTGRES_USER={os.environ.get('POSTGRES_USER', 'leadsman')}",
         "-e", f"POSTGRES_PASSWORD={pg_pass}",
-        "-e", f"POSTGRES_DB={os.environ.get('POSTGRES_DB', 'kubeintellect')}",
+        "-e", f"POSTGRES_DB={os.environ.get('POSTGRES_DB', 'leadsman')}",
         "-p", f"{os.environ.get('POSTGRES_PORT', '5432')}:5432",
         "postgres:16",
     ], check=True)
@@ -1330,7 +1330,7 @@ def _ensure_database() -> None:
 
     if _docker_available():
         result = subprocess.run(
-            ["docker", "start", "kubeintellect-postgres"],
+            ["docker", "start", "leadsman-postgres"],
             capture_output=True,
         )
         if result.returncode == 0:
@@ -1348,7 +1348,7 @@ def _ensure_database() -> None:
                 try:
                     _start_postgres_container()
                     print(_ok("  ✓  Postgres started."))
-                    print(_dim("  Run 'kubeintellect db-init' if this is a fresh install.\n"))
+                    print(_dim("  Run 'leadsman db-init' if this is a fresh install.\n"))
                     return
                 except Exception as exc:
                     print(_err(f"  Could not start postgres container: {exc}"), file=sys.stderr)
@@ -1364,7 +1364,7 @@ def _ensure_database() -> None:
         with _CONFIG_FILE.open("a", encoding="utf-8") as f:
             f.write("USE_SQLITE=true\n")
     if interactive:
-        print(_ok("  ✓  SQLite mode enabled.") + " Data stored at ~/.kubeintellect/kubeintellect.db\n")
+        print(_ok("  ✓  SQLite mode enabled.") + " Data stored at ~/.leadsman/leadsman.db\n")
 
 
 # ── serve ─────────────────────────────────────────────────────────────────────
@@ -1374,7 +1374,7 @@ def cmd_serve(args: argparse.Namespace) -> None:
     _load_effective_config()
     if not _CONFIG_FILE.exists():
         print(_warn(f"\n  No config file found at {_CONFIG_FILE}"))
-        print(f"  Run {_bold('kubeintellect init')} to create one.")
+        print(f"  Run {_bold('leadsman init')} to create one.")
         print(_dim("  Continuing with environment variables and defaults...\n"))
     if _CONFIG_FILE.exists() or Path(".env").exists():
         # Validate what the server will actually run on — the same effective config `status`
@@ -1386,17 +1386,17 @@ def cmd_serve(args: argparse.Namespace) -> None:
             _print_issues(issues)
             if errors:
                 print(_warn("  The server may not function correctly until these are resolved."))
-                print(_dim(f"  Edit {_CONFIG_FILE} or run: kubeintellect init\n"))
+                print(_dim(f"  Edit {_CONFIG_FILE} or run: leadsman init\n"))
 
     _ensure_database()
 
     try:
         import uvicorn  # type: ignore[import-untyped]
     except ImportError:
-        print(_err("  uvicorn not found") + " — install with: pip install kubeintellect", file=sys.stderr)
+        print(_err("  uvicorn not found") + " — install with: pip install leadsman", file=sys.stderr)
         sys.exit(1)
 
-    print(f"\n  Starting KubeIntellect on http://{args.host}:{args.port}")
+    print(f"\n  Starting Leadsman on http://{args.host}:{args.port}")
     print(_dim("  Press Ctrl+C to stop.\n"))
     uvicorn.run(
         "app.main:app",
@@ -1414,14 +1414,14 @@ def _db_error_hint(exc: Exception) -> str:
     msg = str(exc).lower()
     host = os.environ.get("POSTGRES_HOST", "localhost")
     port = os.environ.get("POSTGRES_PORT", "5432")
-    user = os.environ.get("POSTGRES_USER", "kubeintellect")
-    db   = os.environ.get("POSTGRES_DB", "kubeintellect")
+    user = os.environ.get("POSTGRES_USER", "leadsman")
+    db   = os.environ.get("POSTGRES_DB", "leadsman")
 
     if "password authentication failed" in msg:
         return (
             f"The password in your config does not match the postgres user '{user}'.\n"
             f"  Check POSTGRES_PASSWORD in {_CONFIG_FILE}\n"
-            "  Then re-run: kubeintellect db-init"
+            "  Then re-run: leadsman db-init"
         )
     if "connection refused" in msg or "connection failed" in msg or "nodename nor servname" in msg:
         return (
@@ -1432,14 +1432,14 @@ def _db_error_hint(exc: Exception) -> str:
             f"      -e POSTGRES_PASSWORD=<your-password> \\\n"
             f"      -e POSTGRES_DB={db} \\\n"
             f"      -p {port}:5432 postgres:16\n"
-            "  Or let the server auto-detect: kubeintellect serve"
+            "  Or let the server auto-detect: leadsman serve"
         )
     if "does not exist" in msg and "database" in msg:
         return (
             f"Database '{db}' does not exist.\n"
             "  Create it first:\n"
             f"    createdb -h {host} -U {user} {db}\n"
-            "  Then re-run: kubeintellect db-init"
+            "  Then re-run: leadsman db-init"
         )
     if "role" in msg and "does not exist" in msg:
         return (
@@ -1455,7 +1455,7 @@ def _db_error_hint(exc: Exception) -> str:
         )
     return (
         f"Check your database configuration in {_CONFIG_FILE}\n"
-        "  Run 'kubeintellect status' to verify connectivity."
+        "  Run 'leadsman status' to verify connectivity."
     )
 
 
@@ -1467,7 +1467,7 @@ def cmd_db_init(_args: argparse.Namespace) -> None:
 
     if os.environ.get("USE_SQLITE", "").lower() == "true":
         print("  SQLite mode — schema is created automatically on first start.")
-        print("  Nothing to do. Run: kubeintellect serve")
+        print("  Nothing to do. Run: leadsman serve")
         return
 
     try:
@@ -1477,7 +1477,7 @@ def cmd_db_init(_args: argparse.Namespace) -> None:
         schema_path = Path(__file__).parent / "db" / "schema.sql"
         if not schema_path.exists():
             print(_err("  schema.sql not found."), file=sys.stderr)
-            print("  Reinstall KubeIntellect: pip install --upgrade kubeintellect", file=sys.stderr)
+            print("  Reinstall Leadsman: pip install --upgrade leadsman", file=sys.stderr)
             sys.exit(1)
         sql_text = schema_path.read_text(encoding="utf-8")
 
@@ -1487,7 +1487,7 @@ def cmd_db_init(_args: argparse.Namespace) -> None:
     try:
         import psycopg  # type: ignore[import-untyped]
     except ImportError:
-        print(_err("  psycopg not found") + " — install with: pip install 'kubeintellect'", file=sys.stderr)
+        print(_err("  psycopg not found") + " — install with: pip install 'leadsman'", file=sys.stderr)
         sys.exit(1)
 
     try:
@@ -1498,7 +1498,7 @@ def cmd_db_init(_args: argparse.Namespace) -> None:
             from app.db.schema_version import RECORD_SQL, SCHEMA_VERSION, record_args
             conn.execute(RECORD_SQL, record_args("db-init"))
         print(_ok(f"  ✓  Database schema initialized successfully (v{SCHEMA_VERSION})."))
-        print(_dim("  Next: kubeintellect serve"))
+        print(_dim("  Next: leadsman serve"))
     except Exception as exc:
         print(_err(f"\n  Database error: {exc}\n"), file=sys.stderr)
         print(f"  {_bold('How to fix:')}\n  {_db_error_hint(exc)}\n", file=sys.stderr)
@@ -1546,7 +1546,7 @@ def cmd_backup_manifest(args: argparse.Namespace) -> None:
         # file holds the LangGraph checkpointer; the recorder, audit and memory writers all
         # report state "sqlite" and write nothing), so there is genuinely no manifest to build.
         # Reporting that as SUCCESS was the defect. `--out` is a request for a file, and
-        #     kubeintellect backup-manifest --out m.json && cp kubeintellect.db backups/
+        #     leadsman backup-manifest --out m.json && cp leadsman.db backups/
         # printed advice, wrote nothing, exited 0 — so the `&&` fired and the backup was
         # recorded as having proof beside it. The missing manifest then surfaces at restore
         # time, which is exactly when it can no longer be taken.
@@ -1769,7 +1769,7 @@ def cmd_provenance(args: argparse.Namespace) -> None:
     from app.core.supply_chain import NOT_ATTESTED, OIDC_ISSUER, verify_commands
 
     tag = args.tag if args.tag.startswith("v") else f"v{args.tag}"
-    print(f"\n  {_bold('Verifying a KubeIntellect release')} — {tag}\n")
+    print(f"\n  {_bold('Verifying a Leadsman release')} — {tag}\n")
     if _sc.attestation_expected(tag):
         print(_dim("  Each artifact carries a keyless sigstore attestation minted by the workflow"))
         print(_dim(f"  that built it, under {OIDC_ISSUER}."))
@@ -1817,7 +1817,7 @@ def cmd_status(_args: argparse.Namespace) -> None:
 
     # Every ✗ is remembered so the *exit code* can say what the board says. `status` is
     # documented as a "health dashboard" and is the obvious thing to put in a Makefile, a
-    # container healthcheck or `kubeintellect status && kubeintellect serve` — and until
+    # container healthcheck or `leadsman status && leadsman serve` — and until
     # 2026-08-24 it exited 0 with an unreachable database, a dead API server and a missing LLM
     # key on screen, so none of those uses could ever fail. A `-` row is not counted: it means
     # "not configured", which is a choice, not a fault.
@@ -1829,17 +1829,17 @@ def cmd_status(_args: argparse.Namespace) -> None:
         failures.append(component)
         return fail_
 
-    print(f"\n  {_bold('KubeIntellect status')}\n")
+    print(f"\n  {_bold('Leadsman status')}\n")
 
     # Config file(s)
     #
-    # BOTH files are read — `_load_effective_config` loads ~/.kubeintellect/.env and then a
+    # BOTH files are read — `_load_effective_config` loads ~/.leadsman/.env and then a
     # ./.env from the working directory — and until 2026-08-28 this row named only the home
     # one. Run `status` from a directory that happens to hold a .env and every row below
     # described a configuration assembled partly from a file this line never mentioned.
     #
     # Naming both is the minimum honest report, because the two loaders do not agree on which
-    # of them wins. Measured, same two files, one key: `kubeintellect serve` resolves the HOME
+    # of them wins. Measured, same two files, one key: `leadsman serve` resolves the HOME
     # value (its loader exports the home file into the environment first, and a real
     # environment variable outranks any .env), while a directly-launched server — uvicorn,
     # the container image, the Helm chart — resolves the WORKING-DIRECTORY value, because
@@ -1856,9 +1856,9 @@ def cmd_status(_args: argparse.Namespace) -> None:
         # A container, a Compose stack and a checkout following `cp .env.example .env` all have
         # configuration and no user file. Reporting ✗ there called a configured install broken.
         print(f"  Config:    {cfg_status}  {local_env.resolve()}  {_dim('(working directory)')}")
-        print(f"             {_dim(f'no user config at {_CONFIG_FILE} — run: kubeintellect init')}")
+        print(f"             {_dim(f'no user config at {_CONFIG_FILE} — run: leadsman init')}")
     else:
-        print(f"  Config:    {cfg_status}  {_CONFIG_FILE}  {_dim('→ run: kubeintellect init')}")
+        print(f"  Config:    {cfg_status}  {_CONFIG_FILE}  {_dim('→ run: leadsman init')}")
     if local_used and _CONFIG_FILE.exists():
         home_keys: dict[str, str] = {}
         local_keys: dict[str, str] = {}
@@ -1914,7 +1914,7 @@ def cmd_status(_args: argparse.Namespace) -> None:
     # Database
     use_sqlite = os.environ.get("USE_SQLITE", "").lower() == "true"
     if use_sqlite:
-        sqlite_path = os.path.expanduser(os.environ.get("SQLITE_PATH", "~/.kubeintellect/kubeintellect.db"))
+        sqlite_path = os.path.expanduser(os.environ.get("SQLITE_PATH", "~/.leadsman/leadsman.db"))
         sqlite_exists = Path(sqlite_path).exists()
         db_status = ok_ if sqlite_exists else warn_
         db_note = "" if sqlite_exists else f"  {_dim('(will be created on first start)')}"
@@ -1923,7 +1923,7 @@ def cmd_status(_args: argparse.Namespace) -> None:
         dsn = _build_dsn()
         db_reachable = _check_db(dsn)
         db_host = os.environ.get("POSTGRES_HOST", "localhost")
-        db_name = os.environ.get("POSTGRES_DB",   "kubeintellect")
+        db_name = os.environ.get("POSTGRES_DB",   "leadsman")
         db_status = _mark(db_reachable, "DB")
         db_note = (
             "" if db_reachable
@@ -1934,7 +1934,7 @@ def cmd_status(_args: argparse.Namespace) -> None:
     # kubectl
     kubectl_found = subprocess.run(["which", "kubectl"], capture_output=True).returncode == 0
     kubectl_status = _mark(kubectl_found, "kubectl")
-    kubectl_note = "" if kubectl_found else f"  {_dim('→ run: kubeintellect kind-setup')}"
+    kubectl_note = "" if kubectl_found else f"  {_dim('→ run: leadsman kind-setup')}"
     print(f"  kubectl:   {kubectl_status}  {'found' if kubectl_found else 'not found'}{kubectl_note}")
 
     # Kubeconfig
@@ -1960,22 +1960,22 @@ def cmd_status(_args: argparse.Namespace) -> None:
 
     # Auth — masked: `status` goes into Makefiles, healthchecks and bug reports, so it must not
     # carry a credential. `init` shows a new key once; after that it lives in the config file.
-    admin_keys = os.environ.get("KUBEINTELLECT_ADMIN_KEYS", "").strip()
-    op_keys    = os.environ.get("KUBEINTELLECT_OPERATOR_KEYS", "").strip()
-    ro_keys    = os.environ.get("KUBEINTELLECT_READONLY_KEYS", "").strip()
-    dash_keys  = os.environ.get("KUBEINTELLECT_DASHBOARD_KEYS", "").strip()
+    admin_keys = os.environ.get("LEADSMAN_ADMIN_KEYS", "").strip()
+    op_keys    = os.environ.get("LEADSMAN_OPERATOR_KEYS", "").strip()
+    ro_keys    = os.environ.get("LEADSMAN_READONLY_KEYS", "").strip()
+    dash_keys  = os.environ.get("LEADSMAN_DASHBOARD_KEYS", "").strip()
     if any([admin_keys, op_keys, ro_keys, dash_keys]):
         print(f"  Auth:      {ok_}  enabled")
         for label, env_var, keys_str in (
-            ("admin   ", "KUBEINTELLECT_ADMIN_KEYS", admin_keys),
-            ("operator", "KUBEINTELLECT_OPERATOR_KEYS", op_keys),
-            ("readonly", "KUBEINTELLECT_READONLY_KEYS", ro_keys),
-            ("dashboard", "KUBEINTELLECT_DASHBOARD_KEYS", dash_keys),
+            ("admin   ", "LEADSMAN_ADMIN_KEYS", admin_keys),
+            ("operator", "LEADSMAN_OPERATOR_KEYS", op_keys),
+            ("readonly", "LEADSMAN_READONLY_KEYS", ro_keys),
+            ("dashboard", "LEADSMAN_DASHBOARD_KEYS", dash_keys),
         ):
             for key in keys_str.split(","):
                 if key.strip():
                     print(f"    {_dim(label)}  {_mask(env_var, key.strip())}")
-        print(f"  {_dim('  → keys are in ' + str(_CONFIG_FILE) + '; kq reads its own from ~/.kube-q/.env')}")
+        print(f"  {_dim('  → keys are in ' + str(_CONFIG_FILE) + '; ld reads its own from ~/.leadsman-cli/.env')}")
     else:
         print(f"  Auth:      {warn_}  {_warn('open access')} {_dim('(no API keys set)')}")
 
@@ -2016,23 +2016,23 @@ def cmd_status(_args: argparse.Namespace) -> None:
     else:
         print(f"  Langfuse:  {warn_}  {_dim('disabled')}")
 
-    # kube-q CLI — check venv-local bin first, then system PATH
-    _kq_bin = Path(sys.executable).parent / "kq"
-    kq_found = _kq_bin.exists() or subprocess.run(["which", "kq"], capture_output=True).returncode == 0
+    # leadsman-cli CLI — check venv-local bin first, then system PATH
+    _kq_bin = Path(sys.executable).parent / "ld"
+    kq_found = _kq_bin.exists() or subprocess.run(["which", "ld"], capture_output=True).returncode == 0
     if kq_found:
-        print(f"  kube-q:    {ok_}  found")
+        print(f"  leadsman-cli:    {ok_}  found")
     else:
-        print(f"  kube-q:    {warn_}  {_dim('not installed → pipx install kube-q')}")
+        print(f"  leadsman-cli:    {warn_}  {_dim('not installed → pipx install leadsman-cli')}")
 
     # Config issue summary
     #
     # Validate the *effective* configuration — the merge of the shell environment,
-    # ~/.kubeintellect/.env and ./.env, in that precedence, which is what every row above reads
+    # ~/.leadsman/.env and ./.env, in that precedence, which is what every row above reads
     # and what the server will see. `os.environ` already holds exactly that merge: this function
     # loaded both files into it at the top, and `_load_dotenv` never overwrites a variable that
     # is already set.
     #
-    # Until 2026-08-24 this validated ~/.kubeintellect/.env *alone*, so the summary contradicted
+    # Until 2026-08-24 this validated ~/.leadsman/.env *alone*, so the summary contradicted
     # the rows printed three lines above it, in both directions: "[error] AZURE_OPENAI_API_KEY is
     # not set" underneath an "LLM: ✓ configured" row when the key lived in ./.env, and — the
     # dangerous one — "✓ No configuration issues found." underneath an "LLM: ✗ OPENAI_API_KEY
@@ -2062,7 +2062,7 @@ def cmd_status(_args: argparse.Namespace) -> None:
 # ── set ───────────────────────────────────────────────────────────────────────
 
 def cmd_set(args: argparse.Namespace) -> None:
-    """Set one or more config values in ~/.kubeintellect/.env."""
+    """Set one or more config values in ~/.leadsman/.env."""
     _CONFIG_DIR.mkdir(parents=True, exist_ok=True)
     existing = _CONFIG_FILE.read_text(encoding="utf-8") if _CONFIG_FILE.exists() else ""
     lines = list(existing.splitlines(keepends=True))
@@ -2132,7 +2132,7 @@ def _ensure_tool(name: str, installer: Callable[[], None], *, required: bool = T
     """Install *name* if it is missing.
 
     `required=False` warns and returns instead of exiting. A convenience install is not
-    allowed to end the caller: `kubeintellect init` auto-installs kubectl, and on a machine
+    allowed to end the caller: `leadsman init` auto-installs kubectl, and on a machine
     with no `sudo` the exec raised `FileNotFoundError` before anything could report a return
     code, so `_ensure_tool` exited 1 and the wizard died before its first question. Measured
     on a clean `python:3.12-slim` container, 2026-08-29, against the published 2.4.1 — the
@@ -2167,7 +2167,7 @@ def _privileged_mv(src: str, dst: str) -> None:
     """Move *src* to *dst*, elevating only when we are not already root.
 
     Unconditional `sudo` raises `FileNotFoundError` wherever it is not installed — which is
-    every slim container image, and the reason `kubeintellect init` could not finish on one.
+    every slim container image, and the reason `leadsman init` could not finish on one.
     Root does not need it; a non-root machine without it gets a sentence naming the manual
     command rather than a traceback.
     """
@@ -2256,7 +2256,7 @@ def _get_kube_dns_ip() -> str:
 
 
 def cmd_kind_setup(args: argparse.Namespace) -> None:
-    """Create a local Kind cluster for testing KubeIntellect without a real cluster."""
+    """Create a local Kind cluster for testing Leadsman without a real cluster."""
     cluster_name = args.cluster_name
 
     _ensure_tool("kind",    _install_kind)
@@ -2306,8 +2306,8 @@ def cmd_kind_setup(args: argparse.Namespace) -> None:
   Kubeconfig: {kube_path}
 
   Next:
-    kubeintellect status   # verify everything is ready
-    kubeintellect serve    # start the API server
+    leadsman status   # verify everything is ready
+    leadsman serve    # start the API server
   {_bold('─────────────────────────────────────────────────────────────────────────')}
 """)
 
@@ -2348,7 +2348,7 @@ def _load_effective_config() -> None:
     """Load the configuration every command runs on — one path, so they cannot disagree.
 
     Precedence, highest first: variables already exported in the environment, then
-    ``~/.kubeintellect/.env``, then a directory-local ``./.env``. `_load_dotenv` never
+    ``~/.leadsman/.env``, then a directory-local ``./.env``. `_load_dotenv` never
     overwrites a variable that is already set, so loading in that order *is* that precedence,
     and it is the same order `cmd_init` uses to pre-fill the wizard.
 
@@ -2391,7 +2391,7 @@ def _build_dsn() -> str:
         return db_url
     host     = os.environ.get("POSTGRES_HOST",     "localhost")
     port     = os.environ.get("POSTGRES_PORT",     "5432")
-    db       = os.environ.get("POSTGRES_DB",       "kubeintellectdb")
+    db       = os.environ.get("POSTGRES_DB",       "leadsmandb")
     user     = os.environ.get("POSTGRES_USER",     "kubeuser")
     password = os.environ.get("POSTGRES_PASSWORD", "")
     return f"postgresql://{user}:{password}@{host}:{port}/{db}"
@@ -2451,30 +2451,30 @@ def _get_kube_context(kube_path: str) -> str:
 def main(argv: list[str] | None = None) -> int | None:
     """Return an exit status, or None for the ordinary success path.
 
-    The console-script wrapper generated for `kubeintellect` calls
+    The console-script wrapper generated for `leadsman` calls
     ``sys.exit(main())``, so a returned int becomes the process status;
     ``sys.exit(None)`` is 0. `init` uses this to report a cancelled or
     non-interactive wizard without raising through `input()`.
     """
     parser = argparse.ArgumentParser(
-        prog="kubeintellect",
-        description="KubeIntellect — AI-powered Kubernetes management platform",
+        prog="leadsman",
+        description="Leadsman — AI-powered Kubernetes management platform",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 examples:
-  kubeintellect init                             # first-time setup wizard
-  kubeintellect serve                            # start server on :8000
-  kubeintellect serve --port 9000                # custom port
-  kubeintellect status                           # check all connectivity
-  kubeintellect set OPENAI_API_KEY=sk-proj-...  # update a single config value
-  kubeintellect set USE_SQLITE=true              # switch to SQLite database
-  kubeintellect service install                  # install as background service
-  kubeintellect service logs                     # tail live service logs
-  kubeintellect kind-setup                       # create a local test cluster
+  leadsman init                             # first-time setup wizard
+  leadsman serve                            # start server on :8000
+  leadsman serve --port 9000                # custom port
+  leadsman status                           # check all connectivity
+  leadsman set OPENAI_API_KEY=sk-proj-...  # update a single config value
+  leadsman set USE_SQLITE=true              # switch to SQLite database
+  leadsman service install                  # install as background service
+  leadsman service logs                     # tail live service logs
+  leadsman kind-setup                       # create a local test cluster
 
-config file:  ~/.kubeintellect/.env
-  All options are written with comments when you run 'kubeintellect init'.
-  Edit the file directly or use 'kubeintellect set KEY=VALUE'.
+config file:  ~/.leadsman/.env
+  All options are written with comments when you run 'leadsman init'.
+  Edit the file directly or use 'leadsman set KEY=VALUE'.
 
   Key options:
     LLM_PROVIDER                openai, azure or local (self-hosted, e.g. Ollama)
@@ -2482,28 +2482,28 @@ config file:  ~/.kubeintellect/.env
     AZURE_OPENAI_API_KEY        Azure OpenAI API key
     AZURE_OPENAI_ENDPOINT       Azure endpoint URL
     USE_SQLITE                  true = SQLite (default), unset = PostgreSQL
-    KUBEINTELLECT_ADMIN_KEYS    comma-separated admin API keys
+    LEADSMAN_ADMIN_KEYS    comma-separated admin API keys
     PROMETHEUS_URL              Prometheus endpoint for metrics queries
     LOKI_URL                    Loki endpoint for log queries
 
-docs:         https://kubeintellect.com
-github:       https://github.com/mskazemi/kubeintellect
+docs:         https://leadsman.com
+github:       https://github.com/ahmad-bensalah/Leadsman
 support:      mohsen.seyedkazemi@gmail.com
 """,
     )
     parser.add_argument(
         "--version",
         action="version",
-        version=f"kubeintellect {__version__}",
+        version=f"leadsman {__version__}",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
     # init
     sub.add_parser(
         "init",
-        help="Interactive setup wizard (writes ~/.kubeintellect/.env)",
+        help="Interactive setup wizard (writes ~/.leadsman/.env)",
         description=(
-            "Create or update ~/.kubeintellect/.env interactively.\n"
+            "Create or update ~/.leadsman/.env interactively.\n"
             "Detects any existing configuration and offers to reuse each value.\n"
             "Validates the result and prints actionable hints for any issues found."
         ),
@@ -2515,16 +2515,16 @@ support:      mohsen.seyedkazemi@gmail.com
         "serve",
         help="Start the API server",
         description=(
-            "Start the KubeIntellect FastAPI server via uvicorn.\n"
-            "Loads ~/.kubeintellect/.env, validates config, then starts.\n"
+            "Start the Leadsman FastAPI server via uvicorn.\n"
+            "Loads ~/.leadsman/.env, validates config, then starts.\n"
             "Misconfigurations are shown as warnings — the server still starts."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "examples:\n"
-            "  kubeintellect serve\n"
-            "  kubeintellect serve --port 9000\n"
-            "  kubeintellect serve --host 127.0.0.1 --port 8080 --reload\n"
+            "  leadsman serve\n"
+            "  leadsman serve --port 9000\n"
+            "  leadsman serve --host 127.0.0.1 --port 8080 --reload\n"
         ),
     )
     serve_p.add_argument("--host",   default="0.0.0.0", help="Bind host (default: 0.0.0.0)")
@@ -2536,8 +2536,8 @@ support:      mohsen.seyedkazemi@gmail.com
         "db-init",
         help="Initialize the database schema",
         description=(
-            "Apply the KubeIntellect schema to your PostgreSQL database.\n"
-            "Uses DATABASE_URL (if set) or POSTGRES_* vars from ~/.kubeintellect/.env.\n"
+            "Apply the Leadsman schema to your PostgreSQL database.\n"
+            "Uses DATABASE_URL (if set) or POSTGRES_* vars from ~/.leadsman/.env.\n"
             "In SQLite mode (USE_SQLITE=true) the schema is created automatically on first start."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -2617,7 +2617,7 @@ support:      mohsen.seyedkazemi@gmail.com
         help="Show how to verify a released artifact came from this project's build",
         description=(
             "Print the exact commands that check the signed build attestation on the image,\n"
-            "the PyPI wheels, the Helm chart and the kq binaries — and the signer identity each\n"
+            "the PyPI wheels, the Helm chart and the ld binaries — and the signer identity each\n"
             "one must pin to. Omitting that identity makes the check accept an attestation from\n"
             "ANY workflow in the repository, so the commands are generated, not remembered."
         ),
@@ -2641,15 +2641,15 @@ support:      mohsen.seyedkazemi@gmail.com
     # set
     set_p = sub.add_parser(
         "set",
-        help="Set config values in ~/.kubeintellect/.env",
+        help="Set config values in ~/.leadsman/.env",
         description="Set one or more configuration values without running the full wizard.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "examples:\n"
-            "  kubeintellect set AZURE_OPENAI_API_KEY=sk-...\n"
-            "  kubeintellect set AZURE_OPENAI_ENDPOINT=https://my.openai.azure.com/\n"
-            "  kubeintellect set USE_SQLITE=true\n"
-            "  kubeintellect set PROMETHEUS_URL=http://localhost:9090\n"
+            "  leadsman set AZURE_OPENAI_API_KEY=sk-...\n"
+            "  leadsman set AZURE_OPENAI_ENDPOINT=https://my.openai.azure.com/\n"
+            "  leadsman set USE_SQLITE=true\n"
+            "  leadsman set PROMETHEUS_URL=http://localhost:9090\n"
         ),
     )
     set_p.add_argument(
@@ -2662,20 +2662,20 @@ support:      mohsen.seyedkazemi@gmail.com
     # service
     service_p = sub.add_parser(
         "service",
-        help="Manage the background kubeintellect server service",
+        help="Manage the background leadsman server service",
         description=(
             "Install, remove, or control the systemd user service that runs\n"
-            "kubeintellect serve automatically on login.\n"
+            "leadsman serve automatically on login.\n"
             "Requires systemd (Linux only)."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=(
             "examples:\n"
-            "  kubeintellect service install    # enable and start the service\n"
-            "  kubeintellect service status     # show current service state\n"
-            "  kubeintellect service logs       # tail live service logs\n"
-            "  kubeintellect service stop       # stop without uninstalling\n"
-            "  kubeintellect service uninstall  # remove the service entirely\n"
+            "  leadsman service install    # enable and start the service\n"
+            "  leadsman service status     # show current service state\n"
+            "  leadsman service logs       # tail live service logs\n"
+            "  leadsman service stop       # stop without uninstalling\n"
+            "  leadsman service uninstall  # remove the service entirely\n"
         ),
     )
     service_p.add_argument(
@@ -2696,8 +2696,8 @@ support:      mohsen.seyedkazemi@gmail.com
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     kind_p.add_argument(
-        "--cluster-name", default="kubeintellect",
-        help="Kind cluster name (default: kubeintellect)",
+        "--cluster-name", default="leadsman",
+        help="Kind cluster name (default: leadsman)",
     )
     kind_p.add_argument(
         "--skip-ingress", action="store_true",
@@ -2719,9 +2719,9 @@ support:      mohsen.seyedkazemi@gmail.com
             return 130
         except EOFError:
             print(
-                "\n\n  `kubeintellect init` is an interactive wizard and stdin "
+                "\n\n  `leadsman init` is an interactive wizard and stdin "
                 "reached end-of-file.\n"
-                "  Run it in a terminal, or write ~/.kubeintellect/.env "
+                "  Run it in a terminal, or write ~/.leadsman/.env "
                 "yourself.\n"
             )
             return 1

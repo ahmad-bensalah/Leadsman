@@ -80,7 +80,7 @@ class TestEveryWayKubectlNamesANamespace:
         "kubectl delete ns/shop ns/kube-public",
         "kubectl delete ns shop --now kube-node-lease",
         "kubectl -n default delete ns/ingress-nginx",
-        "kubectl delete --ignore-not-found ns/kubeintellect",
+        "kubectl delete --ignore-not-found ns/leadsman",
     ])
     def test_a_protected_namespace_is_refused_however_it_is_written(self, command):
         out, ran, hitl = _invoke(command)

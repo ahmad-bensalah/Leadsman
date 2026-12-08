@@ -1,5 +1,5 @@
 """
-backends.py — Backend selection: kube-q server, direct OpenAI, or Azure OpenAI.
+backends.py — Backend selection: leadsman-cli server, direct OpenAI, or Azure OpenAI.
 
 A ``BackendSpec`` captures everything the transport layer needs to dispatch a
 request to the right place: base URL, chat path, auth scheme, health path, and
@@ -11,13 +11,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from kube_q.core.config import Config
+from leadsman_cli.core.config import Config
 
 
 @dataclass(frozen=True)
 class BackendSpec:
     """Routing information for a single backend target."""
-    kind:         str          # "kube-q" | "openai" | "azure"
+    kind:         str          # "leadsman-cli" | "openai" | "azure"
     url:          str          # base URL (no trailing slash)
     api_key:      str | None
     chat_path:    str          # path (with query string if needed) for chat completions
@@ -33,7 +33,7 @@ def resolve_backend(cfg: Config) -> BackendSpec:
     The transport layer uses the spec exclusively — it does not read
     backend-specific fields from Config itself.
     """
-    backend = (cfg.backend or "kube-q").lower()
+    backend = (cfg.backend or "leadsman-cli").lower()
 
     if backend == "openai":
         return BackendSpec(
@@ -43,7 +43,7 @@ def resolve_backend(cfg: Config) -> BackendSpec:
             chat_path="/v1/chat/completions",
             auth_scheme="bearer",
             # If user explicitly set --model, honour it; otherwise use openai_model.
-            model=cfg.model if cfg.model != "kubeintellect-v2" else cfg.openai_model,
+            model=cfg.model if cfg.model != "leadsman-v2" else cfg.openai_model,
             health_path=None,
             label="OpenAI",
         )
@@ -60,19 +60,19 @@ def resolve_backend(cfg: Config) -> BackendSpec:
             auth_scheme="api-key",
             # Azure ignores `model` in the body (the deployment selects the model),
             # but we still send it for cost-estimation + logging.
-            model=cfg.model if cfg.model != "kubeintellect-v2" else deployment,
+            model=cfg.model if cfg.model != "leadsman-v2" else deployment,
             health_path=None,
             label="Azure OpenAI",
         )
 
-    # default: kube-q server
+    # default: leadsman-cli server
     return BackendSpec(
-        kind="kube-q",
+        kind="leadsman-cli",
         url=cfg.url.rstrip("/"),
         api_key=cfg.api_key,
         chat_path="/v1/chat/completions",
         auth_scheme="bearer",
         model=cfg.model,
         health_path="/healthz",
-        label="kube-q",
+        label="leadsman-cli",
     )

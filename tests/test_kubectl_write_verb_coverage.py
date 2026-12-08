@@ -101,8 +101,8 @@ class TestWritesStillReachTheApprovalGateForAnAdmin:
         assert not ran
 
     def test_cp_is_refused_outright_not_offered_for_approval(self):
-        """`cp` moves files between the KubeIntellect server's own disk and a pod, so since 2026-11-15 no approval
-        makes it runnable (test_commands_that_act_on_the_kubeintellect_host_are_refused.py)."""
+        """`cp` moves files between the Leadsman server's own disk and a pod, so since 2026-11-15 no approval
+        makes it runnable (test_commands_that_act_on_the_leadsman_host_are_refused.py)."""
         out, ran, hitl = _invoke("kubectl cp prod/api-1:/etc/creds /tmp/creds", _ADMIN)
         assert not hitl and not ran and out.startswith("[Protected]")
 

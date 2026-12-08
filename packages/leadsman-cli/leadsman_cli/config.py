@@ -1,5 +1,5 @@
-# Re-export shim — real implementation is in kube_q.core.config
-from kube_q.core.config import (  # noqa: F401
+# Re-export shim — real implementation is in leadsman_cli.core.config
+from leadsman_cli.core.config import (  # noqa: F401
     CONFIG_DIR,
     LOG_FILE,
     Config,

@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
 
 
 def _watchtower_env(*sets: str) -> str:

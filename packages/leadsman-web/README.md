@@ -1,7 +1,7 @@
-# KubeIntellect web console
+# Leadsman web console
 
-Read-only browser screens for KubeIntellect. The build is written into the server package
-(`../kubeintellect-server/app/web_dist/`, not committed) and served under `/ui/` when
+Read-only browser screens for Leadsman. The build is written into the server package
+(`../leadsman-server/app/web_dist/`, not committed) and served under `/ui/` when
 `WEB_CONSOLE_ENABLED=true`. See [the user page](../../docs/web-console.md).
 
 ```bash

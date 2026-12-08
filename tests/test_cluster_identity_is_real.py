@@ -125,9 +125,9 @@ class TestTheExistingStrategiesStillWork:
 
     def test_context_and_server_compose(self):
         with patch("subprocess.run", side_effect=_fake_kubectl(
-                context=_ok("kind-kubeintellect"), view=_ok("https://127.0.0.1:6443"))):
+                context=_ok("kind-leadsman"), view=_ok("https://127.0.0.1:6443"))):
             cid = get_cluster_id()
-        assert cid.startswith("kind-kubeintellect:") and len(cid.split(":")[1]) == 8
+        assert cid.startswith("kind-leadsman:") and len(cid.split(":")[1]) == 8
 
     def test_context_alone(self):
         with patch("subprocess.run", side_effect=_fake_kubectl(context=_ok("ctx-only"))):
@@ -182,7 +182,7 @@ class TestTheChartLetsAnOperatorSetIt:
 
     def test_the_configmap_exposes_cluster_id(self):
         from pathlib import Path
-        cm = (Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+        cm = (Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
               / "templates" / "configmap.yaml").read_text(encoding="utf-8")
         assert "CLUSTER_ID:" in cm and ".Values.config.clusterId" in cm
 
@@ -190,7 +190,7 @@ class TestTheChartLetsAnOperatorSetIt:
         import yaml
         from pathlib import Path
         v = yaml.safe_load((Path(__file__).resolve().parents[1] / "deploy" / "helm"
-                            / "kubeintellect" / "values.yaml").read_text(encoding="utf-8"))
+                            / "leadsman" / "values.yaml").read_text(encoding="utf-8"))
         assert v["config"]["clusterId"] == ""
 
 
@@ -211,7 +211,7 @@ class TestTheSentinelIsAWildcardNotAnInertPlaceholder:
 
     def _memory_store(self) -> str:
         from pathlib import Path
-        return (Path(__file__).resolve().parents[1] / "packages" / "kubeintellect-server" / "app"
+        return (Path(__file__).resolve().parents[1] / "packages" / "leadsman-server" / "app"
                 / "db" / "memory_store.py").read_text(encoding="utf-8")
 
     def test_recall_reads_sentinel_rows_from_any_cluster(self):

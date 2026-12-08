@@ -1,9 +1,9 @@
-r"""When the server explains a failure, `kq` must print the explanation.
+r"""When the server explains a failure, `ld` must print the explanation.
 
 The server does not answer errors with bare status codes. `GET /v1/detectors` returns **503**
 with "no memory pool — the detector store is not configured" rather than an empty 200, so an
 operator cannot mistake *unqueryable* for *unmonitored*; `POST /v1/detectors/{name}/promote`
-returns **409** naming the reason a detector can never fire. Every `kq` command called
+returns **409** naming the reason a detector can never fire. Every `ld` command called
 `raise_for_status()` and printed the resulting exception, whose message is the status line plus
 a link to MDN, so none of that reached the terminal:
 
@@ -22,7 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
-from kube_q.core.transport import explain
+from leadsman_cli.core.transport import explain
 
 _DETAIL_409 = ("detector 'nl:dead' can never fire: reason_regex '^(A | B)$' can only be "
                "satisfied by 'A ', which is not a legal Kubernetes reason")
@@ -54,8 +54,8 @@ def server(monkeypatch):
         _Handler.cases = cases
         srv = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
         threading.Thread(target=srv.serve_forever, daemon=True).start()
-        monkeypatch.setenv("KUBE_Q_URL", f"http://127.0.0.1:{srv.server_address[1]}")
-        monkeypatch.setenv("KUBE_Q_API_KEY", "test-key")
+        monkeypatch.setenv("LEADSMAN_CLI_URL", f"http://127.0.0.1:{srv.server_address[1]}")
+        monkeypatch.setenv("LEADSMAN_CLI_API_KEY", "test-key")
         return srv
     started: list = []
     yield lambda cases: started.append(_start(cases)) or started[-1]
@@ -65,7 +65,7 @@ def server(monkeypatch):
 
 def test_a_409_reaches_the_operator_with_its_reason(server, capsys):
     server({"/v1/detectors/nl:dead/promote": (409, {"detail": _DETAIL_409})})
-    from kube_q.cli import detector_cmd
+    from leadsman_cli.cli import detector_cmd
 
     # 3, not 1, since 2026-08-24: this file decides that the server's *reason* must reach the
     # terminal, and the exit code was only whatever it happened to be when that was written.
@@ -79,7 +79,7 @@ def test_a_409_reaches_the_operator_with_its_reason(server, capsys):
 
 def test_a_503_says_why_the_store_could_not_be_read(server, capsys):
     server({"/v1/detectors": (503, {"detail": _DETAIL_503})})
-    from kube_q.cli import detector_cmd
+    from leadsman_cli.cli import detector_cmd
 
     assert detector_cmd.run(["list"]) == 1
     out = capsys.readouterr().out.replace("\n", " ")
@@ -89,7 +89,7 @@ def test_a_503_says_why_the_store_could_not_be_read(server, capsys):
 def test_findings_also_surfaces_the_reason(server, capsys):
     """One command proving it is a coincidence; the helper is shared, so check a second."""
     server({"/v1/findings": (503, {"detail": "sensorium: disabled"})})
-    from kube_q.cli import findings_cmd
+    from leadsman_cli.cli import findings_cmd
 
     assert findings_cmd.run([]) == 1
     assert "sensorium: disabled" in capsys.readouterr().out.replace("\n", " ")

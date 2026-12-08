@@ -1,73 +1,73 @@
 #!/usr/bin/env python3
 """
-kube-q — interactive terminal interface for the kube-q API.
+leadsman-cli — interactive terminal interface for the leadsman-cli API.
 
 Usage:
-  kq                          # interactive REPL
-  kq --query "get all pods"   # single query and exit
-  kq --url https://kubeintellect.example.com   # your server (default: http://localhost:8000)
-  kq --backend openai         # talk directly to OpenAI (bypass kube-q server)
-  kq --backend azure          # talk directly to Azure OpenAI
-  kq --profile prod           # load ~/.kube-q/profiles/prod.env on top of defaults
-  kq --context prod-cluster   # kubectl context prepended to every query
-  kq help                     # list all `kq <command>` subcommands
-  kq config show              # list effective config keys with their source
-  kq config set KEY=VAL       # persist a value to ~/.kube-q/.env
-  kq config reset [KEY]       # remove KEY (or wipe ~/.kube-q/.env when no KEY)
-  kq config profile list      # list profiles in ~/.kube-q/profiles/
-  kq config profile new NAME  # create a new profile template
-  kq findings                 # detector findings (zero-token detection feed)
-  kq digest                   # what the watchtower did while you were away
-  kq replay <session-id>      # replay a recorded session (flight recorder)
-  kq postmortem <session-id>  # grounded incident postmortem for a session
-  kq detector new "..."       # author a natural-language detector
-  kq preference               # view/set remembered user preferences
-  kq v5-status                # v5 trust-plane status (flags, kill switch, spend cap)
-  kq completion bash          # print a shell completion script (bash|zsh|fish)
-  kq --no-stream              # disable streaming
-  kq --user-id myuser         # set persistent user ID
-  kq --no-banner              # suppress logo (screen recording)
-  kq --api-key <key>          # authenticate with an API key
-  kq --ca-cert /path/cert.pem # custom CA cert for TLS
-  kq --output plain           # plain text output (no markdown)
-  kq --debug                  # show raw HTTP requests/responses
-  kq --version                # print version and exit
-  kq --user-name Alice        # your display name in the prompt (default: You)
-  kq --agent-name MyBot       # assistant name in saved conversations (default: kube-q)
-  kq --list                   # list recent sessions and exit
-  kq --search "pod crash"     # full-text search across session history and exit
-  kq --session-id <id>        # resume a previous session by ID (replays stored transcript)
-  kq --model gpt-4o           # override model name sent in requests
-  kq --no-health-check        # skip startup health check (useful for web/scripted contexts)
+  ld                          # interactive REPL
+  ld --query "get all pods"   # single query and exit
+  ld --url https://leadsman.example.com   # your server (default: http://localhost:8000)
+  ld --backend openai         # talk directly to OpenAI (bypass leadsman-cli server)
+  ld --backend azure          # talk directly to Azure OpenAI
+  ld --profile prod           # load ~/.leadsman-cli/profiles/prod.env on top of defaults
+  ld --context prod-cluster   # kubectl context prepended to every query
+  ld help                     # list all `ld <command>` subcommands
+  ld config show              # list effective config keys with their source
+  ld config set KEY=VAL       # persist a value to ~/.leadsman-cli/.env
+  ld config reset [KEY]       # remove KEY (or wipe ~/.leadsman-cli/.env when no KEY)
+  ld config profile list      # list profiles in ~/.leadsman-cli/profiles/
+  ld config profile new NAME  # create a new profile template
+  ld findings                 # detector findings (zero-token detection feed)
+  ld digest                   # what the watchtower did while you were away
+  ld replay <session-id>      # replay a recorded session (flight recorder)
+  ld postmortem <session-id>  # grounded incident postmortem for a session
+  ld detector new "..."       # author a natural-language detector
+  ld preference               # view/set remembered user preferences
+  ld v5-status                # v5 trust-plane status (flags, kill switch, spend cap)
+  ld completion bash          # print a shell completion script (bash|zsh|fish)
+  ld --no-stream              # disable streaming
+  ld --user-id myuser         # set persistent user ID
+  ld --no-banner              # suppress logo (screen recording)
+  ld --api-key <key>          # authenticate with an API key
+  ld --ca-cert /path/cert.pem # custom CA cert for TLS
+  ld --output plain           # plain text output (no markdown)
+  ld --debug                  # show raw HTTP requests/responses
+  ld --version                # print version and exit
+  ld --user-name Alice        # your display name in the prompt (default: You)
+  ld --agent-name MyBot       # assistant name in saved conversations (default: leadsman-cli)
+  ld --list                   # list recent sessions and exit
+  ld --search "pod crash"     # full-text search across session history and exit
+  ld --session-id <id>        # resume a previous session by ID (replays stored transcript)
+  ld --model gpt-4o           # override model name sent in requests
+  ld --no-health-check        # skip startup health check (useful for web/scripted contexts)
 
 Environment variables:
-  KUBE_Q_URL=http://...                 # set API URL
-  KUBE_Q_API_KEY=...                    # set API key (required when server auth is enabled)
-  KUBE_Q_MODEL=kubeintellect-v2         # model name sent in requests
-  KUBE_Q_SKIP_HEALTH_CHECK=true         # skip startup health check
-  KUBE_Q_BACKEND=kube-q|openai|azure    # select backend
-  KUBE_Q_OPENAI_API_KEY=sk-...          # used when backend=openai
-  KUBE_Q_AZURE_OPENAI_API_KEY=...       # used when backend=azure
-  KUBE_Q_AZURE_OPENAI_ENDPOINT=https://my-resource.openai.azure.com
-  KUBE_Q_AZURE_OPENAI_DEPLOYMENT=my-deployment
-  KUBE_Q_CONTEXT=prod-cluster           # initial kubectl context
-  KUBE_Q_PROFILE=prod                   # load ~/.kube-q/profiles/prod.env
-  KUBE_Q_PLUGIN_DIR=~/.kube-q/plugins   # override plugin directory
+  LEADSMAN_CLI_URL=http://...                 # set API URL
+  LEADSMAN_CLI_API_KEY=...                    # set API key (required when server auth is enabled)
+  LEADSMAN_CLI_MODEL=leadsman-v2         # model name sent in requests
+  LEADSMAN_CLI_SKIP_HEALTH_CHECK=true         # skip startup health check
+  LEADSMAN_CLI_BACKEND=leadsman-cli|openai|azure    # select backend
+  LEADSMAN_CLI_OPENAI_API_KEY=sk-...          # used when backend=openai
+  LEADSMAN_CLI_AZURE_OPENAI_API_KEY=...       # used when backend=azure
+  LEADSMAN_CLI_AZURE_OPENAI_ENDPOINT=https://my-resource.openai.azure.com
+  LEADSMAN_CLI_AZURE_OPENAI_DEPLOYMENT=my-deployment
+  LEADSMAN_CLI_CONTEXT=prod-cluster           # initial kubectl context
+  LEADSMAN_CLI_PROFILE=prod                   # load ~/.leadsman-cli/profiles/prod.env
+  LEADSMAN_CLI_PLUGIN_DIR=~/.leadsman-cli/plugins   # override plugin directory
 
-Config (~/.kube-q/.env or ./.env):
-  KUBE_Q_URL=http://localhost:8000
-  KUBE_Q_API_KEY=                  # required only when server auth is enabled
-  KUBE_Q_MODEL=kubeintellect-v2
-  KUBE_Q_TIMEOUT=120
-  KUBE_Q_STREAM=true
-  KUBE_Q_OUTPUT=rich               # rich | plain
-  KUBE_Q_LOG_LEVEL=INFO            # DEBUG | INFO | WARNING | ERROR
-  KUBE_Q_USER_NAME=You
-  KUBE_Q_AGENT_NAME=kube-q
-  KUBE_Q_COST_PER_1K_PROMPT=0.003      # override cost rate for /tokens
-  KUBE_Q_COST_PER_1K_COMPLETION=0.006  # override cost rate for /tokens
-  KUBE_Q_LOGO=KubeIntellect            # custom banner logo (use \\n for newlines)
-  KUBE_Q_TAGLINE=© 2025 Acme Corp     # custom tagline / copyright line
+Config (~/.leadsman-cli/.env or ./.env):
+  LEADSMAN_CLI_URL=http://localhost:8000
+  LEADSMAN_CLI_API_KEY=                  # required only when server auth is enabled
+  LEADSMAN_CLI_MODEL=leadsman-v2
+  LEADSMAN_CLI_TIMEOUT=120
+  LEADSMAN_CLI_STREAM=true
+  LEADSMAN_CLI_OUTPUT=rich               # rich | plain
+  LEADSMAN_CLI_LOG_LEVEL=INFO            # DEBUG | INFO | WARNING | ERROR
+  LEADSMAN_CLI_USER_NAME=You
+  LEADSMAN_CLI_AGENT_NAME=leadsman-cli
+  LEADSMAN_CLI_COST_PER_1K_PROMPT=0.003      # override cost rate for /tokens
+  LEADSMAN_CLI_COST_PER_1K_COMPLETION=0.006  # override cost rate for /tokens
+  LEADSMAN_CLI_LOGO=Leadsman            # custom banner logo (use \\n for newlines)
+  LEADSMAN_CLI_TAGLINE=© 2025 Acme Corp     # custom tagline / copyright line
 
 In-REPL commands:
   /new                    — start a new conversation (new conversation ID)
@@ -83,7 +83,7 @@ In-REPL commands:
   /profile delete <n>     — delete a profile file
   /profile <n>            — show restart command to activate profile <n>
   /config                 — show effective config with each value's source
-  /config set KEY=VAL     — persist KEY=VAL to ~/.kube-q/.env
+  /config set KEY=VAL     — persist KEY=VAL to ~/.leadsman-cli/.env
   /config reset [KEY]     — remove KEY (or wipe the whole file when no KEY)
   /plugins                — list loaded plugin commands
   /sessions               — interactive picker: ↑/↓ + Enter to resume a past session
@@ -96,8 +96,8 @@ In-REPL commands:
   /branch                 — fork this conversation at the current point
   /branches               — list all forks of this session
   /title <text>           — rename the current session
-  /config set url=<URL>   — change the backend URL (saves to ~/.kube-q/.env)
-  /version                — print the installed kube-q version
+  /config set url=<URL>   — change the backend URL (saves to ~/.leadsman-cli/.env)
+  /version                — print the installed leadsman-cli version
   /approve                — approve a pending HITL action
   /deny                   — deny a pending HITL action
   /help [topic]           — help overview, or drill into a topic (e.g. /help sessions)
@@ -126,8 +126,8 @@ from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version as _pkg_version
 from urllib.parse import urlparse
 
-from kube_q.cli import subcommands as _subcommands
-from kube_q.cli.renderer import (
+from leadsman_cli.cli import subcommands as _subcommands
+from leadsman_cli.cli.renderer import (
     _print_sessions_table,
     console,
     format_search_results,
@@ -136,18 +136,18 @@ from kube_q.cli.renderer import (
     set_custom_tagline,
     set_output_plain,
 )
-from kube_q.cli.repl import ReplConfig, run_repl
-from kube_q.cli.store import list_sessions as _list_sessions
-from kube_q.cli.store import search_sessions as _search_sessions
-from kube_q.core.backends import BackendSpec, resolve_backend
-from kube_q.core.config import DEFAULT_URL, load_config, setup_logging
-from kube_q.core.session import load_or_create_user_id as _load_or_create_user_id
-from kube_q.core.transport import set_debug
-from kube_q.invocation import as_invoked, command_name
-from kube_q.transport import non_stream_query, stream_query
+from leadsman_cli.cli.repl import ReplConfig, run_repl
+from leadsman_cli.cli.store import list_sessions as _list_sessions
+from leadsman_cli.cli.store import search_sessions as _search_sessions
+from leadsman_cli.core.backends import BackendSpec, resolve_backend
+from leadsman_cli.core.config import DEFAULT_URL, load_config, setup_logging
+from leadsman_cli.core.session import load_or_create_user_id as _load_or_create_user_id
+from leadsman_cli.core.transport import set_debug
+from leadsman_cli.invocation import as_invoked, command_name
+from leadsman_cli.transport import non_stream_query, stream_query
 
 try:
-    __version__ = _pkg_version("kube-q")
+    __version__ = _pkg_version("leadsman-cli")
 except PackageNotFoundError:
     __version__ = "unknown"
 
@@ -176,12 +176,12 @@ def run_single_query(
     api_key: str | None = None,
     ca_cert: str | None = None,
     timeout: float = 120.0,
-    model: str = "kubeintellect-v2",
+    model: str = "leadsman-v2",
     *,
     chat_path: str = "/v1/chat/completions",
     auth_scheme: str = "bearer",
     auto_approve: bool = False,
-    agent_name: str = "kube-q",
+    agent_name: str = "leadsman-cli",
 ) -> bool:
     """Run one non-interactive query.
 
@@ -192,7 +192,7 @@ def run_single_query(
     "this did not work" signal. That last one was the exception until 2026-08-19:
     a crashed stream delivers its reason as ordinary content, so it arrived here
     as a non-empty answer and this returned ``True``. The
-    caller turns that into a non-zero exit status: ``kq -q`` is used in scripts
+    caller turns that into a non-zero exit status: ``ld -q`` is used in scripts
     and CI, where a failure that exits 0 is indistinguishable from an answer.
     """
     conversation_id = str(uuid.uuid4())
@@ -218,15 +218,15 @@ def run_single_query(
 # ── Entry point ───────────────────────────────────────────────────────────────
 
 def _print_commands() -> None:
-    """Print the ``kq <command>`` listing (for ``kq help`` / ``kq commands``)."""
+    """Print the ``ld <command>`` listing (for ``ld help`` / ``ld commands``)."""
     console.print(as_invoked(
-        "[bold]kube-q commands[/bold]  —  run [cyan]kq <command> -h[/cyan] for details\n"
+        "[bold]leadsman-cli commands[/bold]  —  run [cyan]ld <command> -h[/cyan] for details\n"
     ))
     for name, desc in _subcommands.describe():
         console.print(f"  [cyan]{name:<11}[/cyan] {desc}")
     console.print(as_invoked(
-        "\nRun [cyan]kq[/cyan] with no command for the interactive REPL, "
-        "or [cyan]kq -q \"...\"[/cyan] for a one-shot query."
+        "\nRun [cyan]ld[/cyan] with no command for the interactive REPL, "
+        "or [cyan]ld -q \"...\"[/cyan] for a one-shot query."
     ))
 
 
@@ -244,9 +244,9 @@ def _unknown_command(name: str) -> None:
 
 
 def main() -> None:
-    # Subcommands (`kq config ...`, `kq findings ...`, ...) are dispatched from a
+    # Subcommands (`ld config ...`, `ld findings ...`, ...) are dispatched from a
     # central registry before argparse, so we don't thread every flag through the
-    # subcommand parsers. The registry also feeds `kq --help` and `kq help`.
+    # subcommand parsers. The registry also feeds `ld --help` and `ld help`.
     argv = sys.argv[1:]
     if argv and not argv[0].startswith("-"):
         first = argv[0]
@@ -266,7 +266,7 @@ def main() -> None:
     _peek_profile = _peek_flag(sys.argv[1:], "--profile")
     if _peek_profile:
         import os as _os
-        _os.environ["KUBE_Q_PROFILE"] = _peek_profile
+        _os.environ["LEADSMAN_CLI_PROFILE"] = _peek_profile
 
     # Load config file first so CLI args can override it
     cfg = load_config()
@@ -274,10 +274,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         prog=command_name(),
         description=as_invoked(
-            "kube-q — chat with your Kubernetes cluster.\n\n"
-            "Commands (run `kq <command> -h` for details):\n"
+            "leadsman-cli — chat with your Kubernetes cluster.\n\n"
+            "Commands (run `ld <command> -h` for details):\n"
             f"{_subcommands.help_block()}\n\n"
-            "With no command, kq opens the interactive REPL; the options below "
+            "With no command, ld opens the interactive REPL; the options below "
             "apply to the REPL and to `-q` one-shot queries."
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
@@ -286,14 +286,14 @@ def main() -> None:
     parser.add_argument(
         "--version",
         action="version",
-        version=f"kube-q {__version__}",
+        version=f"leadsman-cli {__version__}",
     )
     parser.add_argument(
         "--url",
         default=cfg.url,
         help=(
-            "kube-q API base URL "
-            f"(env: KUBE_Q_URL, config: url, default: {DEFAULT_URL})"
+            "leadsman-cli API base URL "
+            f"(env: LEADSMAN_CLI_URL, config: url, default: {DEFAULT_URL})"
         ),
     )
     parser.add_argument(
@@ -338,8 +338,8 @@ def main() -> None:
         default=None,
         metavar="ID",
         help=(
-            "User ID to send with requests (persisted to ~/.kube-q/user-id). "
-            "Reads from ~/.kube-q/user-id if not supplied."
+            "User ID to send with requests (persisted to ~/.leadsman-cli/user-id). "
+            "Reads from ~/.leadsman-cli/user-id if not supplied."
         ),
     )
     parser.add_argument(
@@ -353,7 +353,7 @@ def main() -> None:
         "--api-key",
         default=cfg.api_key,
         metavar="KEY",
-        help="API key for authentication (env: KUBE_Q_API_KEY, config: api_key)",
+        help="API key for authentication (env: LEADSMAN_CLI_API_KEY, config: api_key)",
     )
     parser.add_argument(
         "--ca-cert",
@@ -373,7 +373,7 @@ def main() -> None:
         metavar="NAME",
         help=(
             "Display name for you in the prompt and saved conversations "
-            "(env: KUBE_Q_USER_NAME, config: user_name, default: You)"
+            "(env: LEADSMAN_CLI_USER_NAME, config: user_name, default: You)"
         ),
     )
     parser.add_argument(
@@ -382,7 +382,7 @@ def main() -> None:
         metavar="NAME",
         help=(
             "Display name for the assistant in saved conversations "
-            "(env: KUBE_Q_AGENT_NAME, config: agent_name, default: kube-q)"
+            "(env: LEADSMAN_CLI_AGENT_NAME, config: agent_name, default: leadsman-cli)"
         ),
     )
     parser.add_argument(
@@ -390,7 +390,7 @@ def main() -> None:
         default=cfg.model,
         help=(
             "Model name to send in requests "
-            "(env: KUBE_Q_MODEL, config: model, default: kubeintellect-v2)"
+            "(env: LEADSMAN_CLI_MODEL, config: model, default: leadsman-v2)"
         ),
     )
     parser.add_argument(
@@ -400,7 +400,7 @@ def main() -> None:
         default=cfg.skip_health_check,
         help=(
             "Skip the startup health check and retry loop — go straight to the prompt. "
-            "(env: KUBE_Q_SKIP_HEALTH_CHECK)"
+            "(env: LEADSMAN_CLI_SKIP_HEALTH_CHECK)"
         ),
     )
     parser.add_argument(
@@ -410,31 +410,31 @@ def main() -> None:
         default=False,
         help=(
             "Enable debug mode: log raw HTTP requests/responses to stderr "
-            "and ~/.kube-q/kube-q.log"
+            "and ~/.leadsman-cli/leadsman-cli.log"
         ),
     )
     parser.add_argument(
         "--backend",
-        choices=["kube-q", "openai", "azure"],
+        choices=["leadsman-cli", "openai", "azure"],
         default=cfg.backend,
         help=(
-            "Select the backend: 'kube-q' (default, uses --url), "
+            "Select the backend: 'leadsman-cli' (default, uses --url), "
             "'openai' (direct OpenAI), or 'azure' (Azure OpenAI). "
-            "(env: KUBE_Q_BACKEND)"
+            "(env: LEADSMAN_CLI_BACKEND)"
         ),
     )
     parser.add_argument(
         "--openai-api-key",
         default=cfg.openai_api_key,
         metavar="KEY",
-        help="OpenAI API key (env: KUBE_Q_OPENAI_API_KEY). Used when --backend=openai.",
+        help="OpenAI API key (env: LEADSMAN_CLI_OPENAI_API_KEY). Used when --backend=openai.",
     )
     parser.add_argument(
         "--openai-endpoint",
         default=cfg.openai_endpoint,
         metavar="URL",
         help=(
-            "OpenAI-compatible endpoint (env: KUBE_Q_OPENAI_ENDPOINT, "
+            "OpenAI-compatible endpoint (env: LEADSMAN_CLI_OPENAI_ENDPOINT, "
             "default: https://api.openai.com). Used when --backend=openai."
         ),
     )
@@ -442,7 +442,7 @@ def main() -> None:
         "--azure-openai-api-key",
         default=cfg.azure_openai_api_key,
         metavar="KEY",
-        help="Azure OpenAI key (env: KUBE_Q_AZURE_OPENAI_API_KEY).",
+        help="Azure OpenAI key (env: LEADSMAN_CLI_AZURE_OPENAI_API_KEY).",
     )
     parser.add_argument(
         "--azure-openai-endpoint",
@@ -450,7 +450,7 @@ def main() -> None:
         metavar="URL",
         help=(
             "Azure OpenAI resource endpoint, e.g. https://my-res.openai.azure.com "
-            "(env: KUBE_Q_AZURE_OPENAI_ENDPOINT)."
+            "(env: LEADSMAN_CLI_AZURE_OPENAI_ENDPOINT)."
         ),
     )
     parser.add_argument(
@@ -459,7 +459,7 @@ def main() -> None:
         metavar="NAME",
         help=(
             "Azure OpenAI deployment name — NOT the model name "
-            "(env: KUBE_Q_AZURE_OPENAI_DEPLOYMENT)."
+            "(env: LEADSMAN_CLI_AZURE_OPENAI_DEPLOYMENT)."
         ),
     )
     parser.add_argument(
@@ -467,8 +467,8 @@ def main() -> None:
         default=None,
         metavar="NAME",
         help=(
-            "Load ~/.kube-q/profiles/<NAME>.env on top of the normal config "
-            f"(env: KUBE_Q_PROFILE). Use '{command_name()} config profile list' "
+            "Load ~/.leadsman-cli/profiles/<NAME>.env on top of the normal config "
+            f"(env: LEADSMAN_CLI_PROFILE). Use '{command_name()} config profile list' "
             "to see available profiles."
         ),
     )
@@ -478,7 +478,7 @@ def main() -> None:
         metavar="NAME",
         help=(
             "kubectl context to target — prepended to every query as "
-            "[context: kube_context=...] (env: KUBE_Q_CONTEXT)."
+            "[context: kube_context=...] (env: LEADSMAN_CLI_CONTEXT)."
         ),
     )
     parser.add_argument(
@@ -523,9 +523,9 @@ def main() -> None:
 
     backend: BackendSpec = resolve_backend(cfg)
 
-    # Warn on plain-HTTP connections to non-local hosts (only for kube-q backend;
+    # Warn on plain-HTTP connections to non-local hosts (only for leadsman-cli backend;
     # OpenAI/Azure are https and the user owns the endpoint choice).
-    if backend.kind == "kube-q":
+    if backend.kind == "leadsman-cli":
         parsed_url = urlparse(backend.url)
         if parsed_url.scheme == "http":
             host = parsed_url.hostname or ""
@@ -547,7 +547,7 @@ def main() -> None:
             console.print(f"[dim]No sessions matched '{args.search}'.[/dim]")
         return
 
-    # For non-kube-q backends, there's no /healthz endpoint — skip by default
+    # For non-leadsman-cli backends, there's no /healthz endpoint — skip by default
     skip_health = args.skip_health_check or backend.health_path is None
 
     if args.query:
@@ -586,7 +586,7 @@ def main() -> None:
             health_path=backend.health_path,
             backend_label=backend.label,
             kube_context=args.context,
-            profile=os.environ.get("KUBE_Q_PROFILE"),
+            profile=os.environ.get("LEADSMAN_CLI_PROFILE"),
             auto_approve=args.auto_approve,
         ))
 

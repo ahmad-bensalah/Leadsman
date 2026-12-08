@@ -1,6 +1,6 @@
 """A quiet watch and an unrecorded one must not share a sentence.
 
-`kq digest` is the operator's morning check — *what did the agent do while I was away*. An empty
+`ld digest` is the operator's morning check — *what did the agent do while I was away*. An empty
 digest is only reassuring if the sources were actually readable. Measured 2026-08-20, four
 materially different states produced the identical, confident line:
 
@@ -13,7 +13,7 @@ materially different states produced the identical, confident line:
      structurally cannot have data;
   4. `FLIGHT_RECORDER_ENABLED=false` — nothing is ever written.
 
-Only a missing connection pool was reported honestly. `kq digest` renders the sentence and exits
+Only a missing connection pool was reported honestly. `ld digest` renders the sentence and exits
 0 in every case, so a night during which recording was off reads exactly like a night on which
 nothing went wrong.
 

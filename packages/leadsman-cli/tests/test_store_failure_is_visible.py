@@ -1,17 +1,17 @@
 """An unreadable history store must not be rendered as an empty one.
 
-`kube_q.cli.store` swallows every `sqlite3.Error` on purpose — a broken local cache must never
+`leadsman_cli.cli.store` swallows every `sqlite3.Error` on purpose — a broken local cache must never
 crash the REPL, and its module docstring promises exactly that. But each read then returns `[]`,
 and `[]` is also what a fresh install returns. Measured before this was fixed, against a
-`~/.kube-q/history.db` containing one line of text:
+`~/.leadsman-cli/history.db` containing one line of text:
 
-    $ kq --list
+    $ ld --list
     No sessions found.
     $ echo $?
     0
 
 Nothing on stderr either: the `_logger.warning` that was supposed to say otherwise goes to a
-`kube_q` logger with no stderr handler outside `--debug`. A user with a hundred sessions was told
+`leadsman_cli` logger with no stderr handler outside `--debug`. A user with a hundred sessions was told
 they had none, with no hint that deleting one corrupt file would bring them all back.
 
 The rule these tests hold: an empty result is only reported as empty when the read succeeded.
@@ -27,8 +27,8 @@ import sqlite3
 
 import pytest
 
-from kube_q.cli import renderer, sessions_ui
-from kube_q.cli import store as store_mod
+from leadsman_cli.cli import renderer, sessions_ui
+from leadsman_cli.cli import store as store_mod
 
 _NOT_A_DATABASE = "this file is text, not a sqlite database\n"
 
@@ -162,9 +162,9 @@ class TestTheUserSeesIt:
         assert "could not be read" in out
         assert "No sessions found" not in out
 
-    @pytest.mark.parametrize("module_name", ["kube_q.cli.main", "kube_q.cli.repl"])
+    @pytest.mark.parametrize("module_name", ["leadsman_cli.cli.main", "leadsman_cli.cli.repl"])
     def test_the_search_paths_ask_before_saying_no_match(self, module_name):
-        """Both `kq --search` and the REPL's `/search` render their own empty line, so neither
+        """Both `ld --search` and the REPL's `/search` render their own empty line, so neither
         goes through `_print_sessions_table`."""
         import importlib
         src = inspect.getsource(importlib.import_module(module_name))

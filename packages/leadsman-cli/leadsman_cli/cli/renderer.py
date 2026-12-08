@@ -13,8 +13,8 @@ from rich.panel import Panel
 from rich.spinner import Spinner
 from rich.text import Text
 
-from kube_q.cli.theme import PLAN_ICONS, get_theme
-from kube_q.invocation import command_name
+from leadsman_cli.cli.theme import PLAN_ICONS, get_theme
+from leadsman_cli.invocation import command_name
 
 
 def error_timestamp() -> str:
@@ -22,7 +22,7 @@ def error_timestamp() -> str:
     return f"[dim][{datetime.datetime.now().strftime('%H:%M:%S')}][/dim] "
 
 # ── Rich console ──────────────────────────────────────────────────────────────
-# Themed once here (see kube_q.cli.theme). Tests and other modules import this
+# Themed once here (see leadsman_cli.cli.theme). Tests and other modules import this
 # singleton, so the theme applies everywhere markup is printed.
 
 console = Console(highlight=False, theme=get_theme())
@@ -56,8 +56,8 @@ _DEFAULT_LOGO_ART = (
 )
 _DEFAULT_TAGLINE = "Your AI co-pilot for Kubernetes."
 
-# Small watermark shown below a custom logo when KUBE_Q_LOGO is set.
-_KUBE_Q_WATERMARK = "\033[2m  powered by kube-q\033[0m"
+# Small watermark shown below a custom logo when LEADSMAN_CLI_LOGO is set.
+_LEADSMAN_CLI_WATERMARK = "\033[2m  powered by leadsman-cli\033[0m"
 
 _custom_logo: str | None = None
 _custom_tagline: str | None = None
@@ -80,13 +80,13 @@ def _print_logo(connected: bool = True) -> None:
         return
     print()
     if _custom_logo:
-        # Big custom logo + small kube-q watermark
+        # Big custom logo + small leadsman-cli watermark
         print(_custom_logo)
         tagline = _custom_tagline or _DEFAULT_TAGLINE
         print(f"\033[2m  {tagline}\033[0m")
-        print(_KUBE_Q_WATERMARK)
+        print(_LEADSMAN_CLI_WATERMARK)
     else:
-        # Default kube-q ASCII art
+        # Default leadsman-cli ASCII art
         colour = "\033[1;36m" if connected else "\033[1;31m"
         art = _DEFAULT_LOGO_ART.replace("\033[1;36m", colour)
         tagline = _custom_tagline or _DEFAULT_TAGLINE
@@ -95,8 +95,8 @@ def _print_logo(connected: bool = True) -> None:
     print()
 
 
-# kq is only a client. Printed wherever it gives up on reaching a server.
-NEW_SERVER_HINT = "No server yet? Run: pip install kubeintellect && kubeintellect init"
+# ld is only a client. Printed wherever it gives up on reaching a server.
+NEW_SERVER_HINT = "No server yet? Run: pip install leadsman && leadsman init"
 
 
 def _print_not_connected_panel(url: str, reason: str) -> None:
@@ -109,7 +109,7 @@ def _print_not_connected_panel(url: str, reason: str) -> None:
         "[bold]To configure the backend URL:[/bold]\n"
         f"  [yellow]{command_name()} --url http://HOST:8000[/yellow]"
         "          One-time launch flag\n"
-        "  [yellow]export KUBE_Q_URL=http://HOST:8000[/yellow]"
+        "  [yellow]export LEADSMAN_CLI_URL=http://HOST:8000[/yellow]"
         "   Current shell session\n"
         "  [yellow]/config set url=http://HOST:8000[/yellow]"
         "   Persist permanently  [dim](takes effect immediately)[/dim]\n\n"
@@ -369,12 +369,12 @@ def format_branches(branches: list[dict], current_id: str) -> None:
 def print_store_failure() -> bool:
     """Print why the local history store could not be read. True if there was a failure.
 
-    An empty list from `kube_q.cli.store` means "nothing to show" *or* "the read failed" —
+    An empty list from `leadsman_cli.cli.store` means "nothing to show" *or* "the read failed" —
     the module swallows every `sqlite3.Error` on purpose so a broken cache cannot crash the
     REPL. Printing "No sessions found." over a corrupt `history.db` tells the user their
     history is gone when it is only unreachable, so every empty result asks first.
     """
-    from kube_q.cli import store
+    from leadsman_cli.cli import store
 
     note = store.empty_result_note()
     if not note:
@@ -426,8 +426,8 @@ def _print_token_panel(
     override_completion: float | None = None,
 ) -> None:
     """Print a Rich panel showing token usage and estimated cost for a session."""
-    from kube_q.cli.store import get_last_usage, get_session_tokens
-    from kube_q.core import costs
+    from leadsman_cli.cli.store import get_last_usage, get_session_tokens
+    from leadsman_cli.core import costs
 
     tok = get_session_tokens(session_id)
     last = get_last_usage(session_id)
@@ -473,9 +473,9 @@ def _print_token_panel(
 def _fmt_help() -> None:
     """Print the full help overview.
 
-    Back-compat shim: the help content now lives in :mod:`kube_q.cli.help_text`.
+    Back-compat shim: the help content now lives in :mod:`leadsman_cli.cli.help_text`.
     Imported lazily to avoid a circular import (help_text imports this module's
     ``console``).
     """
-    from kube_q.cli.help_text import render_help
+    from leadsman_cli.cli.help_text import render_help
     render_help("")

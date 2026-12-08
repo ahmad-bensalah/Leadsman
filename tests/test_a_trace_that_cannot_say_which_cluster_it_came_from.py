@@ -32,15 +32,15 @@ def _attrs() -> dict[str, str]:
 def test_the_service_name_is_no_longer_unknown(monkeypatch):
     llm_mod._stamp_otel_identity()
     import os
-    assert os.environ["OTEL_SERVICE_NAME"] == "kubeintellect"
-    assert _attrs()["service.name"] == "kubeintellect"
+    assert os.environ["OTEL_SERVICE_NAME"] == "leadsman"
+    assert _attrs()["service.name"] == "leadsman"
     assert _attrs()["service.name"] != "unknown_service"
 
 
 def test_the_cluster_id_is_stamped_so_a_shared_project_can_attribute_a_trace(monkeypatch):
     monkeypatch.setattr(settings, "CLUSTER_ID", "ki-soak-c1", raising=False)
     llm_mod._stamp_otel_identity()
-    assert _attrs()["kubeintellect.cluster_id"] == "ki-soak-c1"
+    assert _attrs()["leadsman.cluster_id"] == "ki-soak-c1"
 
 
 def test_two_clusters_writing_to_one_project_are_distinguishable(monkeypatch):
@@ -50,7 +50,7 @@ def test_two_clusters_writing_to_one_project_are_distinguishable(monkeypatch):
         monkeypatch.delenv("OTEL_RESOURCE_ATTRIBUTES", raising=False)
         monkeypatch.setattr(settings, "CLUSTER_ID", cluster, raising=False)
         llm_mod._stamp_otel_identity()
-        seen.append(_attrs()["kubeintellect.cluster_id"])
+        seen.append(_attrs()["leadsman.cluster_id"])
     assert seen == ["ki-chaos-c1", "ki-soak-c1"]
     assert len(set(seen)) == 2
 
@@ -65,7 +65,7 @@ def test_an_unset_cluster_id_is_omitted_rather_than_stamped_empty(monkeypatch):
     """An empty attribute is worse than an absent one — it reads as a cluster literally named ''."""
     monkeypatch.setattr(settings, "CLUSTER_ID", "", raising=False)
     llm_mod._stamp_otel_identity()
-    assert "kubeintellect.cluster_id" not in _attrs()
+    assert "leadsman.cluster_id" not in _attrs()
 
 
 def test_an_operator_who_set_their_own_values_keeps_them(monkeypatch):

@@ -1,13 +1,13 @@
-"""Central registry of ``kq <command>`` subcommands.
+"""Central registry of ``ld <command>`` subcommands.
 
 Single source of truth for both **dispatch** (``main.py``) and **discovery**
-(the ``Commands:`` section in ``kq --help`` and the ``kq help`` listing). Each
-entry lazily imports its command module so ``kq`` startup stays fast — the module
+(the ``Commands:`` section in ``ld --help`` and the ``ld help`` listing). Each
+entry lazily imports its command module so ``ld`` startup stays fast — the module
 is only loaded when its command actually runs.
 
 To add a subcommand: implement ``def run(argv: list[str]) -> int`` in a module
-under ``kube_q/cli/`` and add one line here. It then appears in ``kq --help``,
-``kq help``, and is dispatched automatically — no edits to ``main.py`` needed.
+under ``leadsman_cli/cli/`` and add one line here. It then appears in ``ld --help``,
+``ld help``, and is dispatched automatically — no edits to ``main.py`` needed.
 """
 
 from __future__ import annotations
@@ -19,49 +19,49 @@ from importlib import import_module
 # name -> (module path, one-line description). Order is the display order.
 _SUBCOMMANDS: dict[str, tuple[str, str]] = {
     "config": (
-        "kube_q.cli.config_cmd",
+        "leadsman_cli.cli.config_cmd",
         "Show, set, or reset config and manage profiles",
     ),
     "findings": (
-        "kube_q.cli.findings_cmd",
+        "leadsman_cli.cli.findings_cmd",
         "List detector findings (zero-token detection feed)",
     ),
     "digest": (
-        "kube_q.cli.digest_cmd",
+        "leadsman_cli.cli.digest_cmd",
         "Show what the watchtower did while you were away",
     ),
     "replay": (
-        "kube_q.cli.replay_cmd",
+        "leadsman_cli.cli.replay_cmd",
         "Replay a recorded session from the flight recorder",
     ),
     "postmortem": (
-        "kube_q.cli.postmortem_cmd",
+        "leadsman_cli.cli.postmortem_cmd",
         "Generate a grounded incident postmortem for a session",
     ),
     "export": (
-        "kube_q.cli.export_cmd",
+        "leadsman_cli.cli.export_cmd",
         "Export a session's diagnosis report to JSON or YAML",
     ),
     "detector": (
-        "kube_q.cli.detector_cmd",
+        "leadsman_cli.cli.detector_cmd",
         "Author, list, or promote natural-language detectors",
     ),
     "preference": (
-        "kube_q.cli.preference_cmd",
+        "leadsman_cli.cli.preference_cmd",
         "View or set remembered user preferences",
     ),
     "v5-status": (
-        "kube_q.cli.v5_status_cmd",
+        "leadsman_cli.cli.v5_status_cmd",
         "Show v5 trust-plane status (flags, kill switch, spend cap)",
     ),
     "completion": (
-        "kube_q.cli.completion_cmd",
+        "leadsman_cli.cli.completion_cmd",
         "Print a shell completion script (bash, zsh, or fish)",
     ),
 }
 
 # Per-command completion hints — second-level verbs and notable flags, used to
-# generate shell completion (`kq completion`). Global flags are handled
+# generate shell completion (`ld completion`). Global flags are handled
 # separately (see completion_cmd.GLOBAL_FLAGS). Keep in sync with each command's
 # own argparse; `-h/--help` is implied everywhere and need not be listed.
 _COMPLETION_HINTS: dict[str, dict[str, list[str]]] = {

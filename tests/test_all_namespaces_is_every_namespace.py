@@ -8,14 +8,14 @@ protect" rather than "everything, including the protected ones".
 Measured 2026-08-20 against the real tool:
 
     kubectl get pods -n kube-system          refused
-    kubectl get pods -A                      RAN — returned kube-system, kubeintellect, monitoring
+    kubectl get pods -A                      RAN — returned kube-system, leadsman, monitoring
     kubectl get events -A                    RAN
     kubectl get configmaps -A -o yaml        RAN
     kubectl delete pods -n kube-system       refused
     kubectl delete pods --all-namespaces     reached the approval prompt
 
 The mutation half is the worse one: approved, it would have deleted pods in `kube-system`,
-`monitoring` and `kubeintellect` — the namespace KubeIntellect itself runs in. It also composes
+`monitoring` and `leadsman` — the namespace Leadsman itself runs in. It also composes
 badly with the fail-open approval gate fixed the same day: before that fix, any unrecognised
 reply resumed as approval.
 
@@ -40,20 +40,20 @@ TABLE = (
     "NAMESPACE      NAME                   READY   STATUS\n"
     "prod           web-1                  1/1     Running\n"
     "kube-system    kube-apiserver-cp      1/1     Running\n"
-    "kubeintellect  kubeintellect-api-abc  1/1     Running\n"
+    "leadsman  leadsman-api-abc  1/1     Running\n"
     "monitoring     langfuse-web-xyz       1/1     Running\n"
 )
 LISTING = {"apiVersion": "v1", "kind": "List", "items": [
     {"metadata": {"name": "web-1", "namespace": "prod"}, "data": {"LOG": "info"}},
     {"metadata": {"name": "kube-root-ca", "namespace": "kube-system"}, "data": {"ca.crt": "PEM"}},
-    {"metadata": {"name": "ki-config", "namespace": "kubeintellect"},
+    {"metadata": {"name": "ki-config", "namespace": "leadsman"},
      "data": {"AZURE_OPENAI_ENDPOINT": "https://x.openai.azure.com"}},
 ]}
 DESCRIBE = (
     "Name:         web-1\nNamespace:    prod\nStatus:       Running\n\n"
     "Name:         kube-apiserver\nNamespace:    kube-system\nStatus:       Running\n"
 )
-PROTECTED = ("kube-system", "kubeintellect", "monitoring", "kube-apiserver",
+PROTECTED = ("kube-system", "leadsman", "monitoring", "kube-apiserver",
              "kube-root-ca", "openai.azure.com", "langfuse")
 
 

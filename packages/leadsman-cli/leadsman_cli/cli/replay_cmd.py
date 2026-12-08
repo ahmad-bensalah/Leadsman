@@ -1,13 +1,13 @@
-"""`kq replay <episode_id>` — replay a recorded episode from the flight recorder.
+"""`ld replay <episode_id>` — replay a recorded episode from the flight recorder.
 
-Fetches GET /v1/episodes/{id}/replay (KubeIntellect's durable, hash-chained
+Fetches GET /v1/episodes/{id}/replay (Leadsman's durable, hash-chained
 decision log) and renders the event sequence with a chain-integrity verdict.
 
 Usage:
-  kq replay <episode_id>          # episode_id == session_id (see /id in the REPL)
+  ld replay <episode_id>          # episode_id == session_id (see /id in the REPL)
 
 Exit codes:
-  0  rendered; chain intact and complete (also `kq replay --help`)
+  0  rendered; chain intact and complete (also `ld replay --help`)
   1  no such episode, or the request failed
   2  usage error — exactly one episode ID is required. This block was printed to
      explain a usage error long before it named the code that a usage error returns
@@ -29,17 +29,17 @@ from leadsman_protocol.record import GAP_KIND, summarise_record
 from rich.console import Console
 from rich.table import Table
 
-from kube_q.core.config import load_config
-from kube_q.core.transport import (
+from leadsman_cli.core.config import load_config
+from leadsman_cli.core.transport import (
     build_headers,
     explain,
     iter_sse,
     make_client,
     server_detail,
 )
-from kube_q.invocation import as_invoked
+from leadsman_cli.invocation import as_invoked
 
-# `ki_protocol.record.GAP_KIND` — the recorder's own record of what it lost.
+# `leadsman_protocol.record.GAP_KIND` — the recorder's own record of what it lost.
 _GAP_TYPE = GAP_KIND
 
 
@@ -47,7 +47,7 @@ def _summarise(event: dict) -> str:
     """One line for one recorded row, using the *shared* summariser.
 
     This used to be a list of seven top-level field names. A `finding` payload shares none
-    of them, and a `findings:<cluster>` episode is nothing but findings — so `kq replay`
+    of them, and a `findings:<cluster>` episode is nothing but findings — so `ld replay`
     rendered a table of blank summaries for detector firings that had certainly fired.
     """
     return summarise_record(str(event.get("type", "")), event).replace("\n", " ")
@@ -83,7 +83,7 @@ def run(argv: list[str]) -> int:
                         f"{_detail(response)}\n"
                         f"[dim]This is NOT a statement that episode '{episode_id}' has no "
                         f"records. Check that the flight recorder is enabled and its database "
-                        f"is reachable: [bold]kubeintellect status[/bold][/dim]"
+                        f"is reachable: [bold]leadsman status[/bold][/dim]"
                     )
                     return 1
                 if response.status_code == 404:
@@ -94,7 +94,7 @@ def run(argv: list[str]) -> int:
                     # separates it from 404 on purpose: the chain anchor says the episode had
                     # records and not one of them survives. Reporting that as exit 1 put it in
                     # the same bucket as a typo in the episode id and a DNS failure, so the
-                    # documented `kq replay X; [ $? -eq 3 ]` tamper branch could never fire on
+                    # documented `ld replay X; [ $? -eq 3 ]` tamper branch could never fire on
                     # the one case where every record is gone.
                     response.read()
                     console.print(

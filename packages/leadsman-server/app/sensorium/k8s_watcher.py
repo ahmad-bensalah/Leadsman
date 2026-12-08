@@ -30,7 +30,7 @@ _READ_CHUNK = 65536
 # It said nothing about whether anything was being watched. Measured 2026-08-20:
 # with kubectl absent, both watch tasks hit FileNotFoundError and **return
 # permanently**, and `GET /v1/findings` still answered
-# {"sensorium": "active", "detectors": 20, "findings": []} — so `kq findings`
+# {"sensorium": "active", "detectors": 20, "findings": []} — so `ld findings`
 # printed the green line "No findings · 20 detectors watching" while nothing was
 # watching at all. An RBAC denial produces the same silence: kubectl exits
 # non-zero, the loop retries every 60s forever, and (with stderr sent to

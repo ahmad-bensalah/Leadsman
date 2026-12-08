@@ -204,6 +204,6 @@ class TestTheSchemaCarriesTheAnchor:
 
     def test_the_helm_chart_ships_the_same_schema(self):
         from pathlib import Path
-        text = Path("deploy/helm/kubeintellect/templates/configmap-schema.yaml").read_text(
+        text = Path("deploy/helm/leadsman/templates/configmap-schema.yaml").read_text(
             encoding="utf-8")
         assert "CREATE TABLE IF NOT EXISTS effect_log_head" in text

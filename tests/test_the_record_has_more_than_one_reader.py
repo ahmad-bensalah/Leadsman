@@ -1,10 +1,10 @@
 """The decision_log has two readers, and only one of them knew what a `finding` looks like.
 
-`app.digest.postmortem` and `kq replay` both turn a flight-recorder row into a line of
-text. The postmortem handled eleven kinds; `kq replay` matched seven *top-level field
+`app.digest.postmortem` and `ld replay` both turn a flight-recorder row into a line of
+text. The postmortem handled eleven kinds; `ld replay` matched seven *top-level field
 names* — so every row whose content lives elsewhere rendered as an **empty summary**:
 
-    kq replay findings:default
+    ld replay findings:default
     #   type      summary
     0   finding
     1   finding          <- three detectors fired; the log says so; the reader says nothing
@@ -15,7 +15,7 @@ of silently rendering as an empty cell.
 
 Two separate bugs are pinned:
 
-1. **The summariser was written twice.** `ki_protocol.record.summarise_record` is now the
+1. **The summariser was written twice.** `leadsman_protocol.record.summarise_record` is now the
    only copy; both readers call it.
 2. **The replay stream dropped `kind`.** The endpoint yielded the payload alone, so the
    client's `type` column depended on each payload happening to echo its own kind. Every
@@ -32,7 +32,7 @@ from leadsman_protocol.record import CARRIES_NO_CONTENT, GAP_KIND, SPAN_KIND, su
 from app.db import flight_recorder, otel_spans
 from app.detectors.models import Finding
 from app.digest import postmortem
-from kube_q.cli import replay_cmd
+from leadsman_cli.cli import replay_cmd
 
 # ── The kinds that actually reach the recorder ────────────────────────────────────────
 # Wire events (via `emitter.emit`) plus the four kinds recorded by hand elsewhere.
@@ -109,7 +109,7 @@ class TestEveryRecordedKindSummarises:
     @pytest.mark.parametrize("kind", [k for k in RECORDED_KINDS if k not in CARRIES_NO_CONTENT])
     def test_the_cli_reader_is_never_empty(self, kind):
         event = {**_payload_for(kind), "type": kind}
-        assert replay_cmd._summarise(event).strip(), f"kq replay renders {kind!r} blank"
+        assert replay_cmd._summarise(event).strip(), f"ld replay renders {kind!r} blank"
 
     @pytest.mark.parametrize("kind", [k for k in RECORDED_KINDS if k not in CARRIES_NO_CONTENT])
     def test_the_server_reader_is_never_empty(self, kind):
@@ -253,12 +253,12 @@ class TestTheStreamCarriesTheKind:
 
     @pytest.mark.asyncio
     async def test_no_replayed_row_renders_blank_in_the_cli(self):
-        """End to end: what the endpoint yields is what `kq replay` puts in the table."""
+        """End to end: what the endpoint yields is what `ld replay` puts in the table."""
         blank = [
             f.get("type", "?") for f in await self._frames(self.rows)
             if f.get("type") not in CARRIES_NO_CONTENT and not replay_cmd._summarise(f).strip()
         ]
-        assert not blank, f"kq replay would print an empty summary for: {blank}"
+        assert not blank, f"ld replay would print an empty summary for: {blank}"
 
     @pytest.mark.asyncio
     async def test_a_span_is_not_rendered_as_unknown(self):

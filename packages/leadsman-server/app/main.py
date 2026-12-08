@@ -1,4 +1,4 @@
-"""KubeIntellect V2 — FastAPI application entry point."""
+"""Leadsman V2 — FastAPI application entry point."""
 from __future__ import annotations
 
 import asyncio
@@ -21,7 +21,7 @@ setup_logging()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import sys
-    logger.info("KubeIntellect V2 starting up")
+    logger.info("Leadsman V2 starting up")
     # Surface the full version identity + active v5 experimental flags at boot (ADR-019).
     try:
         from app.core.version import version_line
@@ -68,7 +68,7 @@ async def lifespan(app: FastAPI):
             "Startup failed: REQUIRE_AUTH=true but no API keys are configured.\n\n"
             "  Without keys every unauthenticated caller is treated as `admin` — full "
             "HITL-gated write access to the cluster.\n"
-            "  Fix: set KUBEINTELLECT_ADMIN_KEYS / _OPERATOR_KEYS / _READONLY_KEYS "
+            "  Fix: set LEADSMAN_ADMIN_KEYS / _OPERATOR_KEYS / _READONLY_KEYS "
             "(or DEMO_KEY_HMAC_SECRET), or unset REQUIRE_AUTH for local development.\n"
             "  Helm: --set secrets.adminApiKeys=<key>, or --set config.requireAuth=false on a "
             "throwaway local cluster."
@@ -77,7 +77,7 @@ async def lifespan(app: FastAPI):
     if not settings.auth_enabled:
         logger.warning(
             "No API keys are configured: every caller that can reach this server is treated as "
-            "`admin`. On anything but your own machine, set KUBEINTELLECT_ADMIN_KEYS / "
+            "`admin`. On anything but your own machine, set LEADSMAN_ADMIN_KEYS / "
             "_OPERATOR_KEYS / _READONLY_KEYS and REQUIRE_AUTH=true."
         )
     from app.agent.workflow import init_graph
@@ -160,7 +160,7 @@ async def lifespan(app: FastAPI):
     # observe the 503 and this cannot drain a rolling update. The chart's preStop sleep
     # (`drainSeconds`) is the mechanism that does. See app/core/readiness.py.
     set_ready(False)
-    logger.info("KubeIntellect V2 shutting down (readiness now failing — draining)")
+    logger.info("Leadsman V2 shutting down (readiness now failing — draining)")
     from app.agent.workflow import close_graph
     await close_graph()
     # Workers FIRST, lock second. Releasing the lock first would let a standby acquire it and
@@ -185,8 +185,8 @@ def _startup_hint(exc: Exception) -> str:
     # Database errors
     if "password authentication failed" in msg:
         return (
-            "Fix: POSTGRES_PASSWORD in ~/.kubeintellect/.env does not match your postgres user.\n"
-            "     Check the password, then run: kubeintellect status"
+            "Fix: POSTGRES_PASSWORD in ~/.leadsman/.env does not match your postgres user.\n"
+            "     Check the password, then run: leadsman status"
         )
     if "connection refused" in msg or "connection failed" in msg or "nodename nor servname" in msg:
         return (
@@ -194,19 +194,19 @@ def _startup_hint(exc: Exception) -> str:
             "     Option 1 — start with Docker:\n"
             "       docker run -d --name ki-pg \\\n"
             "         -e POSTGRES_USER=kubeuser -e POSTGRES_PASSWORD=<pass> \\\n"
-            "         -e POSTGRES_DB=kubeintellectdb -p 5432:5432 postgres:16\n"
-            "     Option 2 — use SQLite: add USE_SQLITE=true to ~/.kubeintellect/.env\n"
-            "     Then re-run: kubeintellect db-init && kubeintellect serve"
+            "         -e POSTGRES_DB=leadsmandb -p 5432:5432 postgres:16\n"
+            "     Option 2 — use SQLite: add USE_SQLITE=true to ~/.leadsman/.env\n"
+            "     Then re-run: leadsman db-init && leadsman serve"
         )
     if "does not exist" in msg and "database" in msg:
         return (
             "Fix: database has not been initialised yet.\n"
-            "     Run: kubeintellect db-init"
+            "     Run: leadsman db-init"
         )
     if "role" in msg and "does not exist" in msg:
         return (
             "Fix: the postgres user/role does not exist.\n"
-            "     Check POSTGRES_USER in ~/.kubeintellect/.env, or create the role:\n"
+            "     Check POSTGRES_USER in ~/.leadsman/.env, or create the role:\n"
             "       createuser -h localhost -s kubeuser"
         )
     if "ssl" in msg:
@@ -223,35 +223,35 @@ def _startup_hint(exc: Exception) -> str:
             return (
                 "Fix: OPENAI_API_KEY is invalid or expired.\n"
                 "     Get a new key at https://platform.openai.com/api-keys\n"
-                "     Update OPENAI_API_KEY in ~/.kubeintellect/.env"
+                "     Update OPENAI_API_KEY in ~/.leadsman/.env"
             )
         return (
             "Fix: AZURE_OPENAI_API_KEY is invalid or expired.\n"
             "     Azure Portal → your OpenAI resource → Keys and Endpoint → regenerate KEY 1\n"
-            "     Update AZURE_OPENAI_API_KEY in ~/.kubeintellect/.env"
+            "     Update AZURE_OPENAI_API_KEY in ~/.leadsman/.env"
         )
     if "deploymentnotfound" in msg or "the api deployment" in msg:
         return (
             "Fix: the Azure deployment name does not exist in your resource.\n"
             "     Check AZURE_COORDINATOR_DEPLOYMENT and AZURE_SUBAGENT_DEPLOYMENT in\n"
-            "     ~/.kubeintellect/.env — must match names in Azure AI Foundry → Deployments"
+            "     ~/.leadsman/.env — must match names in Azure AI Foundry → Deployments"
         )
     if "ratelimit" in msg or "rate limit" in msg or "429" in msg:
         return (
             "The LLM API rate limit was hit at startup.\n"
-            "     Wait a moment and restart: kubeintellect serve\n"
+            "     Wait a moment and restart: leadsman serve\n"
             "     Check your quota at platform.openai.com or Azure Portal."
         )
     if "resourcenotfound" in msg or "404" in msg:
         return (
             "Fix: AZURE_OPENAI_ENDPOINT may be wrong — resource not found.\n"
-            "     Check AZURE_OPENAI_ENDPOINT in ~/.kubeintellect/.env\n"
+            "     Check AZURE_OPENAI_ENDPOINT in ~/.leadsman/.env\n"
             "     Format: https://<resource-name>.openai.azure.com/"
         )
 
     return (
-        "Run 'kubeintellect status' to check your configuration.\n"
-        "    Config file: ~/.kubeintellect/.env"
+        "Run 'leadsman status' to check your configuration.\n"
+        "    Config file: ~/.leadsman/.env"
     )
 
 
@@ -270,7 +270,7 @@ def api_docs_urls(disabled: bool) -> tuple[str | None, str | None, str | None]:
 _docs_url, _redoc_url, _openapi_url = api_docs_urls(settings.DISABLE_API_DOCS)
 
 app = FastAPI(
-    title="KubeIntellect V2",
+    title="Leadsman V2",
     version="2.0.0",
     lifespan=lifespan,
     docs_url=_docs_url,
@@ -302,7 +302,7 @@ app.add_middleware(RequestLoggingMiddleware)
 # ever mounted it: there was no /metrics endpoint, and app/api/middleware.py already excluded
 # /metrics from request logging as though one existed. The control plane that watches everyone
 # else's workloads was the one workload nobody could see — no request rate, no latency
-# histogram, no error ratio, so an operator could not answer "is KubeIntellect itself healthy?"
+# histogram, no error ratio, so an operator could not answer "is Leadsman itself healthy?"
 # with anything better than a liveness probe that checks nothing by design.
 #
 # Unauthenticated on purpose: Prometheus scrapes it, and a scrape target that needs a bearer
@@ -311,8 +311,8 @@ app.add_middleware(RequestLoggingMiddleware)
 # NetworkPolicy, which is the layer that can actually express "only the monitoring namespace".
 # The import is guarded because it was NOT guarded, and that cost a release: 2.4.0 shipped
 # with `prometheus-fastapi-instrumentator` declared only under the `metrics` extra while
-# METRICS_ENABLED defaults to True, so `pip install kubeintellect` followed by
-# `kubeintellect serve` died here with ModuleNotFoundError before uvicorn ever bound a port.
+# METRICS_ENABLED defaults to True, so `pip install leadsman` followed by
+# `leadsman serve` died here with ModuleNotFoundError before uvicorn ever bound a port.
 # It is now a core dependency as well, but the guard stays: a control plane must not refuse
 # to boot because a telemetry package is absent. Missing metrics is a degradation; missing
 # server is an outage.
@@ -322,7 +322,7 @@ if settings.METRICS_ENABLED:
     except ImportError:
         logger.warning(
             "metrics: prometheus-fastapi-instrumentator is not installed — /metrics will not "
-            "be served. Install it (pip install 'kubeintellect[metrics]'), or set "
+            "be served. Install it (pip install 'leadsman[metrics]'), or set "
             "METRICS_ENABLED=false to stop asking for it."
         )
     else:

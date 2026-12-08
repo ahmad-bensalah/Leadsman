@@ -1,7 +1,7 @@
-"""`kubeintellect status` must say in its exit code what it says on screen.
+"""`leadsman status` must say in its exit code what it says on screen.
 
 The command is documented as a "Health dashboard for every component" and is the obvious thing
-to put in a Makefile, a container healthcheck, or `kubeintellect status && kubeintellect serve`.
+to put in a Makefile, a container healthcheck, or `leadsman status && leadsman serve`.
 Until 2026-08-24 it returned 0 unconditionally: measured in a clean HOME it printed four ✗ rows —
 missing config file, no LLM key, an unreachable PostgreSQL and a missing kubeconfig — and exited
 **0**, so none of those uses could ever fail.
@@ -36,9 +36,9 @@ def board(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("OPENAI_API_KEY", "sk-test-key")
     monkeypatch.setenv("USE_SQLITE", "true")
     monkeypatch.setenv("LANGFUSE_ENABLED", "false")
-    monkeypatch.setenv("KUBEINTELLECT_ADMIN_KEYS", "ki-admin-abc")
+    monkeypatch.setenv("LEADSMAN_ADMIN_KEYS", "ki-admin-abc")
 
-    sqlite_path = tmp_path / "kubeintellect.db"
+    sqlite_path = tmp_path / "leadsman.db"
     sqlite_path.write_text("", encoding="utf-8")
     monkeypatch.setenv("SQLITE_PATH", str(sqlite_path))
 
@@ -48,7 +48,7 @@ def board(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(cli, "_cluster_reachable", lambda _p: True)
     monkeypatch.setattr(cli, "_get_kube_context", lambda _p: "test-ctx")
 
-    # `which kubectl` / `which kq` must not depend on the machine running the suite.
+    # `which kubectl` / `which ld` must not depend on the machine running the suite.
     monkeypatch.setattr(
         cli.subprocess, "run",
         lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "/usr/bin/x\n", ""),
@@ -123,7 +123,7 @@ class TestAWarningIsNotAFailure:
 
     def test_a_warn_level_config_issue_does_not_fail(self, board, monkeypatch):
         """`Auth: - open access` is a warn-level issue, and running open is a choice."""
-        monkeypatch.delenv("KUBEINTELLECT_ADMIN_KEYS", raising=False)
+        monkeypatch.delenv("LEADSMAN_ADMIN_KEYS", raising=False)
         code, out = board()
         assert "open access" in out, out
         assert code == 0, out

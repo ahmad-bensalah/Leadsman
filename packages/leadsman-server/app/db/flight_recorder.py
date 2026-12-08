@@ -192,7 +192,7 @@ class ChainVerdict(NamedTuple):
 
     ``valid`` keeps its meaning when ``verified`` is False: nothing contradicted the records —
     but nothing could have, so it is not evidence. Both renderers already own a three-state
-    vocabulary for this (`kq replay` exit ``4``, the postmortem banner's `chain_verified`);
+    vocabulary for this (`ld replay` exit ``4``, the postmortem banner's `chain_verified`);
     only the function producing the verdict did not.
     """
 
@@ -678,7 +678,7 @@ async def _flush(items: list[tuple[str, str, dict]]) -> None:
         _carry_loss(batch, reason)
         if "the decision_log table was missing" == reason:
             logger.warning(
-                "flight_recorder: 'decision_log' table missing — run: kubeintellect db-init. "
+                "flight_recorder: 'decision_log' table missing — run: leadsman db-init. "
                 f"{len(batch)} event(s) lost; the gap will be recorded in the chain."
             )
         else:

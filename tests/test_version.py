@@ -56,7 +56,7 @@ class TestVersionInfoAndLine:
         mocker.patch.object(settings, "KI_V5_RUNBOOK_SKILLS", False)
         # (other MEMORY_* may default on; only assert format, not emptiness)
         line = ver.version_line()
-        assert line.startswith("KubeIntellect ") and "(" in line and "flags:" in line
+        assert line.startswith("Leadsman ") and "(" in line and "flags:" in line
 
 
 def test_healthz_reports_version_identity():
@@ -76,7 +76,7 @@ class TestVersionInAContainer:
     """The published container could not say which release it was.
 
     The image installs dependencies only (`uv sync --no-install-workspace`) and copies the three
-    module trees in flat, so there is no dist-info for `kubeintellect` anywhere in it. That is a
+    module trees in flat, so there is no dist-info for `leadsman` anywhere in it. That is a
     deliberate design — modules resolve from the working directory — but it means
     `importlib.metadata.version()` raises and `code_version()` fell back to the constant
     `"0+unknown"`. `/healthz` therefore reported `0+unknown` on every published image, while this

@@ -58,7 +58,7 @@ REAL_CONNECTION_REFUSED = (
 REAL_UNAUTHORIZED = "error: You must be logged in to the server (Unauthorized)"
 REAL_FORBIDDEN = (
     'Error from server (Forbidden): pods is forbidden: User '
-    '"system:serviceaccount:kubeintellect:kubeintellect" cannot list resource "pods" '
+    '"system:serviceaccount:leadsman:leadsman" cannot list resource "pods" '
     'in API group "" at the cluster scope'
 )
 REAL_POD_TABLE = (

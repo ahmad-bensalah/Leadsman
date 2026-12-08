@@ -3,7 +3,7 @@
 scripts/check-event-parity.py — CI guard for TS/Python event type parity.
 
 Verifies that every event type and every data field defined in
-kube_q/core/events.py is also present in web/lib/eventTypes.ts.
+leadsman_cli/core/events.py is also present in web/lib/eventTypes.ts.
 
 Exits non-zero (and prints a diff) if shapes diverge.
 
@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent.parent
 
-PY_EVENTS  = ROOT / "kube_q" / "core" / "events.py"
+PY_EVENTS  = ROOT / "leadsman_cli" / "core" / "events.py"
 TS_EVENTS  = ROOT / "web" / "lib" / "eventTypes.ts"
 
 
@@ -160,7 +160,7 @@ def main() -> int:
             print(f"  • {e}")
         print(f"\n  Python source: {PY_EVENTS}")
         print(f"  TS source:     {TS_EVENTS}")
-        print("\n  Update web/lib/eventTypes.ts to match kube_q/core/events.py.")
+        print("\n  Update web/lib/eventTypes.ts to match leadsman_cli/core/events.py.")
         return 1
 
     py_count = len(PY_TO_TS)

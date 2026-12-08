@@ -1,11 +1,11 @@
 /**
- * pty-server.mjs — WebSocket server that spawns a kq PTY session per connection.
+ * pty-server.mjs — WebSocket server that spawns a ld PTY session per connection.
  *
- * Each WebSocket connection gets its own `kq` process running in a pseudo-terminal.
+ * Each WebSocket connection gets its own `ld` process running in a pseudo-terminal.
  * Raw bytes flow in both directions: browser keystrokes → PTY stdin, PTY stdout → browser.
  *
  * Usage:
- *   node pty-server.mjs [--port 3001] [--cmd kq] [--args "arg1,arg2"]
+ *   node pty-server.mjs [--port 3001] [--cmd ld] [--args "arg1,arg2"]
  *
  * Run alongside `next dev`:
  *   npm run dev:pty
@@ -52,22 +52,22 @@ function parseEnvFile(filePath) {
   }
 }
 
-// Load KUBE_Q_* config from .env files (project root → ~/.kube-q/.env).
+// Load LEADSMAN_CLI_* config from .env files (project root → ~/.leadsman-cli/.env).
 // Shell environment variables take precedence over both files.
 const dotEnv = {
   ...parseEnvFile(join(__dirname, "..", ".env")),    // project root .env
-  ...parseEnvFile(resolve(process.env.HOME ?? "/root", ".kube-q", ".env")),
+  ...parseEnvFile(resolve(process.env.HOME ?? "/root", ".leadsman-cli", ".env")),
 };
 
 // Merge: .env files supply defaults; shell env overrides them
 const kqEnv = { ...dotEnv, ...process.env };
 
-if (dotEnv.KUBE_Q_URL) console.log(`[pty] KUBE_Q_URL from .env: ${dotEnv.KUBE_Q_URL}`);
+if (dotEnv.LEADSMAN_CLI_URL) console.log(`[pty] LEADSMAN_CLI_URL from .env: ${dotEnv.LEADSMAN_CLI_URL}`);
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
 const PORT       = Number(process.env.PTY_PORT ?? 3001);
-const CMD        = process.env.PTY_CMD         ?? "kq";
+const CMD        = process.env.PTY_CMD         ?? "ld";
 const ARGS       = process.env.PTY_ARGS ? process.env.PTY_ARGS.split(",") : [];
 const AUTH_TOKEN = process.env.PTY_AUTH_TOKEN ?? kqEnv.PTY_AUTH_TOKEN ?? "";
 
@@ -112,7 +112,7 @@ wss.on("connection", (ws, req) => {
     }
   }
 
-  // Spawn the kq process
+  // Spawn the ld process
   let proc;
   try {
     proc = pty.spawn(CMD, ARGS, {

@@ -1,4 +1,4 @@
-"""`kq v5-status` must show that an "active" flag is doing nothing.
+"""`ld v5-status` must show that an "active" flag is doing nothing.
 
 The server reports `degraded_experimental_flags` — flags whose code *does* read them but whose
 subsystem is not running — and keeps them in `active_flags`, because that list is rollout
@@ -15,7 +15,7 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import v5_status_cmd
+from leadsman_cli.cli import v5_status_cmd
 
 _HEALTHY = {
     "arm": "v4", "version": "2.1.0", "cortex_v5_enabled": False,
@@ -35,9 +35,9 @@ _DEAD = {
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
 
 
 def _flat(text: str) -> str:
@@ -126,7 +126,7 @@ def test_an_older_server_without_the_fields_still_renders(capsys):
 
 def test_every_v5_status_field_is_mentioned_by_this_command():
     """`tests/test_v5_flag_wiring.py` asserts the same thing from the server side and is what
-    forced this renderer to exist. Repeat it here so the kq suite alone is enough to catch a
+    forced this renderer to exist. Repeat it here so the ld suite alone is enough to catch a
     field the CLI silently drops."""
     from pathlib import Path
 
@@ -135,4 +135,4 @@ def test_every_v5_status_field_is_mentioned_by_this_command():
                   "set_but_unwired_flags", "degraded_experimental_flags", "memory",
                   "unenforceable_guard_config", "kill_switch_engaged", "change_freeze",
                   "spend_cap_usd"):
-        assert f'"{field}"' in src, f"`kq v5-status` never mentions {field}"
+        assert f'"{field}"' in src, f"`ld v5-status` never mentions {field}"

@@ -31,8 +31,8 @@ import logging
 import httpx
 import pytest
 
-from kube_q.core.client import AsyncKubeQClient, KubeQClient
-from kube_q.core.events import FinalEvent
+from leadsman_cli.core.client import AsyncKubeQClient, KubeQClient
+from leadsman_cli.core.events import FinalEvent
 
 GOOD = b'data: {"choices":[{"delta":{"content":"hi"}}]}\n\n'
 BAD = b'data: {THIS IS NOT JSON\n\n'
@@ -49,7 +49,7 @@ TRUNCATED = GOOD + FINAL + b'data: {"choices":[{"delta":'  # ends mid-frame, no 
 def warnings(monkeypatch):
     seen: list[str] = []
     handler = type("H", (logging.Handler,), {"emit": lambda s, r: seen.append(r.getMessage())})()
-    log = logging.getLogger("kube_q.core.client")
+    log = logging.getLogger("leadsman_cli.core.client")
     log.addHandler(handler)
     old = log.level
     log.setLevel(logging.WARNING)

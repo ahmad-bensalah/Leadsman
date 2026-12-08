@@ -1,8 +1,8 @@
-"""With no configuration, `kq` targets a server you run, and says how to get one (#320).
+"""With no configuration, `ld` targets a server you run, and says how to get one (#320).
 
-`https://api.kubeintellect.com` used to be the default. That hosted server is retired, so
-every fresh install failed with a DNS error. KubeIntellect is self-hosted: the default is
-the address `kubeintellect serve` listens on.
+`https://api.leadsman.com` used to be the default. That hosted server is retired, so
+every fresh install failed with a DNS error. Leadsman is self-hosted: the default is
+the address `leadsman serve` listens on.
 """
 from __future__ import annotations
 
@@ -11,15 +11,15 @@ from pathlib import Path
 import httpx
 import pytest
 
-import kube_q.cli.main as cli_main
-from kube_q import transport
-from kube_q.cli import renderer
-from kube_q.cli.repl import ReplConfig
-from kube_q.core.client import AsyncKubeQClient, KubeQClient
-from kube_q.core.config import Config
+import leadsman_cli.cli.main as cli_main
+from leadsman_cli import transport
+from leadsman_cli.cli import renderer
+from leadsman_cli.cli.repl import ReplConfig
+from leadsman_cli.core.client import AsyncKubeQClient, KubeQClient
+from leadsman_cli.core.config import Config
 
 LOCAL = "http://localhost:8000"
-RETIRED = "api.kubeintellect.com"
+RETIRED = "api.leadsman.com"
 _SOURCE = Path(cli_main.__file__).resolve().parents[1]
 
 
@@ -38,7 +38,7 @@ def test_no_source_file_names_the_retired_server():
 
 
 def test_help_states_the_default_the_code_uses(monkeypatch, capsys):
-    monkeypatch.setattr("sys.argv", ["kq", "--help"])
+    monkeypatch.setattr("sys.argv", ["ld", "--help"])
     with pytest.raises(SystemExit) as exc:
         cli_main.main()
     assert exc.value.code == 0
@@ -48,8 +48,8 @@ def test_help_states_the_default_the_code_uses(monkeypatch, capsys):
 
 def _says_how_to_get_a_server(text: str) -> None:
     flat = " ".join(text.replace("│", " ").split())
-    assert "KUBE_Q_URL" in flat
-    assert "kubeintellect init" in flat
+    assert "LEADSMAN_CLI_URL" in flat
+    assert "leadsman init" in flat
 
 
 def test_the_not_connected_panel_says_how_to_get_a_server(capsys):
@@ -74,4 +74,4 @@ def test_a_one_shot_that_cannot_connect_says_how_to_get_a_server(query, monkeypa
 
 def test_a_configured_endpoint_is_not_told_to_start_a_server():
     """The openai and azure backends share these transports."""
-    assert "kubeintellect init" not in transport.unreachable_hint("https://api.openai.com")
+    assert "leadsman init" not in transport.unreachable_hint("https://api.openai.com")

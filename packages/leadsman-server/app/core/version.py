@@ -4,7 +4,7 @@ Three distinct axes, per ADR-019 (kept separate on purpose):
 
 - ``arm``   — the architecture generation / paper arm (``KI_VERSION``, e.g. "v4"). Coarse; does
   NOT encode the minor. Changes only when a new architecture ships on by default (→ v5.0).
-- ``semver`` — the software version from ``pyproject.toml`` (the ``kubeintellect`` package). THIS is
+- ``semver`` — the software version from ``pyproject.toml`` (the ``leadsman`` package). THIS is
   what distinguishes v4 from "v4.1/v4.2": a minor bump per additive, default-off feature wave.
 - ``flags`` — the experimental toggles currently ON. Because every v4.x slice is default-off, two
   builds at the same ``semver`` behave identically until flags flip — so the active-flag set is
@@ -96,7 +96,7 @@ def code_version() -> str:
     always wins; the stamp is the degraded answer, never an override.
     """
     try:
-        return _pkg_version("kubeintellect")
+        return _pkg_version("leadsman")
     except PackageNotFoundError:  # running from source without an install (e.g. the image)
         # `git describe` emits the tag verbatim, and the tags are `vX.Y.Z`; the leading `v` is
         # tag syntax, not part of the version.
@@ -222,10 +222,10 @@ def version_info() -> dict[str, object]:
 
 
 def version_line() -> str:
-    """One-line human/log form, e.g. 'KubeIntellect v4 (2.1.0) [flags: CORTEX_V5_ENABLED,…]'."""
+    """One-line human/log form, e.g. 'Leadsman v4 (2.1.0) [flags: CORTEX_V5_ENABLED,…]'."""
     flags = active_experimental_flags()
     suffix = f" [flags: {', '.join(flags)}]" if flags else " [flags: none — v4 baseline]"
     dead = set_but_unwired_flags()
     if dead:
         suffix += f" [set but NOT WIRED, no effect: {', '.join(dead)}]"
-    return f"KubeIntellect {arm()} ({code_version()}){suffix}"
+    return f"Leadsman {arm()} ({code_version()}){suffix}"

@@ -8,14 +8,14 @@ hide:
 
 <span class="kq-hero-eyebrow">v1.4.0 · stable release</span>
 
-<img src="assets/brand/kq-lockup.svg" alt="kube-q — the KubeIntellect CLI" class="kq-hero-lockup">
+<img src="assets/brand/kq-lockup.svg" alt="leadsman-cli — the Leadsman CLI" class="kq-hero-lockup">
 
 # Talk to Kubernetes. In plain English.
 
-`kube-q` is an AI-native terminal client for Kubernetes. Query, debug, and operate any cluster the way you think — with streaming answers, session memory, human-in-the-loop approvals, and a full browser REPL.
+`leadsman-cli` is an AI-native terminal client for Kubernetes. Query, debug, and operate any cluster the way you think — with streaming answers, session memory, human-in-the-loop approvals, and a full browser REPL.
 
 [Get Started &nbsp; :material-rocket-launch:](quickstart.md){ .md-button .md-button--primary }
-[View on GitHub &nbsp; :material-github:](https://github.com/MSKazemi/kubeintellect){ .md-button }
+[View on GitHub &nbsp; :material-github:](https://github.com/ahmad-bensalah/Leadsman){ .md-button }
 
 <div class="kq-badges">
   <span class="kq-badge">:material-tag: v1.4.0</span>
@@ -49,7 +49,7 @@ hide:
 
 </div>
 
-<span class="kq-eyebrow">Why kube-q</span>
+<span class="kq-eyebrow">Why leadsman-cli</span>
 ## A Kubernetes client that understands you
 <p class="kq-section-sub">Stop context-switching between docs, cheat-sheets and your terminal. Ask a question, get an answer — with the evidence right there.</p>
 
@@ -75,7 +75,7 @@ hide:
 
     ---
 
-    Before a destructive action runs, `kube-q` pauses and shows you the exact command, risk level and diff. You approve — or deny.
+    Before a destructive action runs, `leadsman-cli` pauses and shows you the exact command, risk level and diff. You approve — or deny.
 
     [:octicons-arrow-right-24: HITL Guide](hitl.md)
 
@@ -91,7 +91,7 @@ hide:
 
     ---
 
-    The full `kq` REPL in any browser via Docker — xterm.js, WebSocket, node-pty. No duplicated logic. Every command, every stream, identical.
+    The full `ld` REPL in any browser via Docker — xterm.js, WebSocket, node-pty. No duplicated logic. Every command, every stream, identical.
 
     [:octicons-arrow-right-24: Web UI](web-ui.md)
 
@@ -107,7 +107,7 @@ hide:
 
     ---
 
-    One CLI, three backends: kube-q server, direct OpenAI, or Azure OpenAI — pick with `--backend`. Switch kubectl context live via `/context`, bundle cluster + keys into named profiles, add custom slash commands with plugins.
+    One CLI, three backends: leadsman-cli server, direct OpenAI, or Azure OpenAI — pick with `--backend`. Switch kubectl context live via `/context`, bundle cluster + keys into named profiles, add custom slash commands with plugins.
 
     [:octicons-arrow-right-24: Configuration](configuration.md#backend-selection)
 
@@ -122,36 +122,36 @@ hide:
 === ":material-package-variant: pipx (recommended)"
 
     ```bash
-    pipx install kube-q
-    kq
+    pipx install leadsman-cli
+    ld
     ```
 
 === ":material-language-python: pip"
 
     ```bash
-    pip install kube-q
-    kq
+    pip install leadsman-cli
+    ld
     ```
 
 === ":material-apple: Homebrew"
 
     ```bash
-    brew tap MSKazemi/kube-q
-    brew install kube-q
-    kq
+    brew tap MSKazemi/leadsman-cli
+    brew install leadsman-cli
+    ld
     ```
 
     On Homebrew 6.0+, if `brew tap` refuses this tap as untrusted, run
-    `brew trust --formula MSKazemi/kube-q/kube-q` and retry.
+    `brew trust --formula MSKazemi/leadsman-cli/leadsman-cli` and retry.
 
 === ":material-ubuntu: Snap"
 
     ```bash
-    sudo snap install kubeintellect
-    sudo snap connect kubeintellect:dot-kube
-    sudo snap connect kubeintellect:dot-kube-q
-    sudo snap alias kubeintellect.kq kq
-    kq
+    sudo snap install leadsman
+    sudo snap connect leadsman:dot-kube
+    sudo snap connect leadsman:dot-leadsman-cli
+    sudo snap alias leadsman.kq ld
+    ld
     ```
 
     Both `connect` steps are required — strict confinement, and `home` excludes
@@ -161,40 +161,40 @@ hide:
 
     ```bash
     docker run -p 3000:3000 \
-      -e KUBE_Q_URL=https://kube-q.example.com \
-      -e KUBE_Q_API_KEY=your-key \
-      ghcr.io/mskazemi/kube_q:latest
+      -e LEADSMAN_CLI_URL=https://leadsman-cli.example.com \
+      -e LEADSMAN_CLI_API_KEY=your-key \
+      ghcr.io/ahmad-bensalah/leadsman_cli:latest
     ```
 
     Open `http://localhost:3000` for a full REPL in your browser.
 
 !!! tip "Point at your backend"
     ```bash
-    kq --url https://kube-q.example.com --api-key your-key
+    ld --url https://leadsman-cli.example.com --api-key your-key
     ```
-    Or set it once in `~/.kube-q/.env` and never type it again. See [Configuration](configuration.md).
+    Or set it once in `~/.leadsman-cli/.env` and never type it again. See [Configuration](configuration.md).
 
 ---
 
 <span class="kq-eyebrow">Live demo</span>
 ## Real conversation, real cluster
-<p class="kq-section-sub">This is a verbatim kube-q session — from a vague question to a safe, approved fix.</p>
+<p class="kq-section-sub">This is a verbatim leadsman-cli session — from a vague question to a safe, approved fix.</p>
 
 <div class="kq-terminal kq-reveal">
 <div class="kq-terminal-titlebar">
   <span class="kq-terminal-dot kq-terminal-dot--red"></span>
   <span class="kq-terminal-dot kq-terminal-dot--amber"></span>
   <span class="kq-terminal-dot kq-terminal-dot--green"></span>
-  <span class="kq-terminal-title">kq — kube-q REPL  ·  ns: production</span>
+  <span class="kq-terminal-title">ld — leadsman-cli REPL  ·  ns: production</span>
 </div>
 
 ```text
-kube-q  v1.4.0  |  session abc123  |  ns: production
+leadsman-cli  v1.4.0  |  session abc123  |  ns: production
 ────────────────────────────────────────────────────
 
 You> why are the pods in the payment service crashlooping?
 
-kube-q> Investigating... ━━━━━━━━━━━━━━━━━━━━  (3 tool calls)
+leadsman-cli> Investigating... ━━━━━━━━━━━━━━━━━━━━  (3 tool calls)
 
   The payment-service pods are in CrashLoopBackOff due to a missing
   environment variable: DATABASE_URL is not set in the deployment spec.
@@ -212,7 +212,7 @@ kube-q> Investigating... ━━━━━━━━━━━━━━━━━━�
 
 You> apply the fix
 
-kube-q> ╭─ Action requires approval ──────────────────────────╮
+leadsman-cli> ╭─ Action requires approval ──────────────────────────╮
         │  kubectl set env deployment/payment-service \       │
         │    DATABASE_URL=postgres://db.prod.svc:5432/        │
         │                                                     │
@@ -221,7 +221,7 @@ kube-q> ╭─ Action requires approval ─────────────�
         ╰─────────────────────────────────────────────────────╯
 HITL> /approve
 
-kube-q> Done. Rollout triggered. Monitoring...
+leadsman-cli> Done. Rollout triggered. Monitoring...
         All 3 pods are Running (45s).
 ```
 
@@ -230,8 +230,8 @@ kube-q> Done. Rollout triggered. Monitoring...
 ---
 
 <span class="kq-eyebrow">Comparison</span>
-## kube-q vs. raw kubectl
-<p class="kq-section-sub">Both have their place — kube-q is built for the moments when you'd rather think out loud than recite syntax.</p>
+## leadsman-cli vs. raw kubectl
+<p class="kq-section-sub">Both have their place — leadsman-cli is built for the moments when you'd rather think out loud than recite syntax.</p>
 
 <div class="kq-reveal" markdown>
 <table class="kq-compare">
@@ -239,7 +239,7 @@ kube-q> Done. Rollout triggered. Monitoring...
     <tr>
       <th>Capability</th>
       <th>raw kubectl</th>
-      <th>kube-q</th>
+      <th>leadsman-cli</th>
     </tr>
   </thead>
   <tbody>
@@ -296,8 +296,8 @@ kube-q> Done. Rollout triggered. Monitoring...
 ```mermaid
 sequenceDiagram
     participant U as You
-    participant K as kube-q CLI
-    participant B as kube-q Backend
+    participant K as leadsman-cli CLI
+    participant B as leadsman-cli Backend
     participant C as Kubernetes Cluster
 
     U->>K: "why are my pods crashing in production?"
@@ -319,7 +319,7 @@ sequenceDiagram
 
 <div class="kq-usecase" markdown>
 #### :material-fire: Incident response
-First signal of trouble, you ask `kube-q` what changed. It correlates events, logs and recent rollouts so you stop hunting and start deciding.
+First signal of trouble, you ask `leadsman-cli` what changed. It correlates events, logs and recent rollouts so you stop hunting and start deciding.
 </div>
 
 <div class="kq-usecase" markdown>
@@ -344,7 +344,7 @@ Destructive actions pause for an explicit `/approve`. Risk level and blast-radiu
 
 <div class="kq-usecase" markdown>
 #### :material-robot-happy: Automation &amp; bots
-Drive `kube-q` from a script or chatbot via the Python SDK. The same streaming, same HITL, same audit trail.
+Drive `leadsman-cli` from a script or chatbot via the Python SDK. The same streaming, same HITL, same audit trail.
 </div>
 
 </div>
@@ -361,7 +361,7 @@ Drive `kube-q` from a script or chatbot via the Python SDK. The same streaming, 
 
     ---
 
-    The `kq` command — a feature-rich interactive REPL built on `prompt_toolkit` with Tab-completion, command history, multi-line input, rich markdown rendering, and a full set of [slash commands](commands.md).
+    The `ld` command — a feature-rich interactive REPL built on `prompt_toolkit` with Tab-completion, command history, multi-line input, rich markdown rendering, and a full set of [slash commands](commands.md).
 
 -   :material-language-python:{ .lg .middle } **Python SDK**
 
@@ -375,7 +375,7 @@ Drive `kube-q` from a script or chatbot via the Python SDK. The same streaming, 
 
     ---
 
-    A Docker image that runs the full `kq` REPL in any browser via xterm.js + WebSocket + node-pty. Embeddable in iframes. Each tab is an isolated process.
+    A Docker image that runs the full `ld` REPL in any browser via xterm.js + WebSocket + node-pty. Embeddable in iframes. Each tab is an isolated process.
 
     [:octicons-arrow-right-24: Web UI](web-ui.md)
 
@@ -384,7 +384,7 @@ Drive `kube-q` from a script or chatbot via the Python SDK. The same streaming, 
 ---
 
 <div class="kq-quote kq-reveal" markdown>
-kube-q turns the terminal into a conversation. The things I used to copy-paste from Stack Overflow — `describe`, `get events`, `logs --previous`, `top pods` — all just happen when I ask a question. It's the shortest path from *"something's wrong"* to *"here's what and here's why."*
+leadsman-cli turns the terminal into a conversation. The things I used to copy-paste from Stack Overflow — `describe`, `get events`, `logs --previous`, `top pods` — all just happen when I ask a question. It's the shortest path from *"something's wrong"* to *"here's what and here's why."*
 <cite>— The tool the author wishes they'd had on every 3 AM page.</cite>
 </div>
 
@@ -397,6 +397,6 @@ kube-q turns the terminal into a conversation. The things I used to copy-paste f
 Install in one command. Point at your backend. Start asking questions.
 
 [Quick Start &nbsp; :material-rocket-launch:](quickstart.md){ .md-button .md-button--primary }
-[Star on GitHub &nbsp; :material-star-outline:](https://github.com/MSKazemi/kubeintellect){ .md-button }
+[Star on GitHub &nbsp; :material-star-outline:](https://github.com/ahmad-bensalah/Leadsman){ .md-button }
 
 </div>

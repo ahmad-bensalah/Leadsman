@@ -13,7 +13,7 @@ So the product answered one question three ways. Measured 2026-08-24 against a c
     kubectl get ns              -> ... "This listing is NOT the complete set."
     GET /v1/namespaces          -> {"namespaces": ["default", "shop"]}          <- silence
 
-Silence is what travelled. `kq` treats a definite absence as proof, so `/ns monitoring` printed
+Silence is what travelled. `ld` treats a definite absence as proof, so `/ns monitoring` printed
 **"Namespace 'monitoring' not found in the cluster"** — false — and then recommended
 `list all ns`, the one path that would have contradicted it.
 

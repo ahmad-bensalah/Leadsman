@@ -11,7 +11,7 @@ return` and vanished. There was no retry, so only a restart could ever fix it.
 Reproduced before the fix: three admin requests dropped, no exception, no log line, and
 
 * `/healthz` answered `status="ok"` with no field about the audit log at all,
-* `kubeintellect status` had no audit row,
+* `leadsman status` had no audit row,
 * `request_log` was empty — indistinguishable from a server that took no traffic,
 * the module exported no accessor to ask with.
 

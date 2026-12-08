@@ -25,7 +25,7 @@ NAME                  ENDPOINTS                     AGE
 endpoints/inventory   <none>                        48m
 endpoints/web         10.244.1.7:80,10.244.1.8:80   48m
 
-$ kq
+$ ld
 
     __ __      __         ____      __       ____          __
    / //_/_  __/ /_  ___  /  _/___  / /____  / / /__  _____/ /_
@@ -80,7 +80,7 @@ Would you like me to apply this fix?
 │   ✓ 3. Inspect the logs of the inventory pods for any runtime errors or issues.                  │
 │   ✓ 4. Query Prometheus for metrics related to the inventory service to check for anomalies.     │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-kube-q  (11.4s · 21,122 tokens)
+leadsman-cli  (11.4s · 21,122 tokens)
 
   21,122 tok  ·  cost unknown
 You: how did you determine that?
@@ -110,7 +110,7 @@ Conclusion
 
 The root cause is a mismatch between the service's selector and the pod labels. This is a common
 issue when deploying services, and the evidence clearly points to this as the problem.
-kube-q  (6.8s · 11,359 tokens)
+leadsman-cli  (6.8s · 11,359 tokens)
 
   32,481 tok  ·  cost unknown
 You: what is the exact fix?
@@ -129,7 +129,7 @@ Explanation
 
 After applying this fix, the service should populate its endpoints and become operational. Would you
 like me to apply this fix for you?
-kube-q  (3.5s · 11,542 tokens)
+leadsman-cli  (3.5s · 11,542 tokens)
 
   44,023 tok  ·  cost unknown
 You:

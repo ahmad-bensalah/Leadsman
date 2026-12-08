@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive `kubeintellect init` through a pty, so the install can be recorded as a real session.
+"""Drive `leadsman init` through a pty, so the install can be recorded as a real session.
 
 `init` is a wizard built on plain `input()`: it prints a prompt, blocks, and reads a line. Piping
 a here-doc into it does record *a* session, but not the one a user sees -- with no terminal the
@@ -21,9 +21,9 @@ Scenario format -- one `expect -> send` pair per line, `#` comments and blank li
     OPENAI_API_KEY:                    :: sk-demo-not-a-real-key
     Create a local Kind cluster        :: y
 
-    KUBEINTELLECT_HOME=... python scripts/demo/install_pty_driver.py \\
+    LEADSMAN_HOME=... python scripts/demo/install_pty_driver.py \\
         --scenario scripts/demo/scenarios/09-install.txt \\
-        --command 'kubeintellect init' --json-log answers.jsonl
+        --command 'leadsman init' --json-log answers.jsonl
 """
 from __future__ import annotations
 
@@ -70,7 +70,7 @@ def _winsize(fd: int, cols: int, rows: int) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scenario", required=True)
-    ap.add_argument("--command", required=True, help="the command to drive, e.g. 'kubeintellect init'")
+    ap.add_argument("--command", required=True, help="the command to drive, e.g. 'leadsman init'")
     ap.add_argument("--json-log", help="one line per answered prompt: step, expect, sent")
     ap.add_argument("--timeout", type=float, default=600.0, help="per-step wait for its prompt")
     ap.add_argument("--type-cps", type=float, default=18.0)
@@ -82,7 +82,7 @@ def main() -> int:
 
     # Size the child's pty from the terminal we are running in. asciinema records the geometry it
     # was told to use; if the child lays out for a different width, every replayer wraps the output
-    # mid-token. Same reasoning, and the same bug, as the kq driver's first pass.
+    # mid-token. Same reasoning, and the same bug, as the ld driver's first pass.
     cols, rows = shutil.get_terminal_size((100, 34))
     screen = pyte.Screen(cols, rows)
     stream = pyte.ByteStream(screen)

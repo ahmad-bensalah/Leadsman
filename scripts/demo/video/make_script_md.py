@@ -52,7 +52,7 @@ for sc in enabled:
     rates.append((sc["id"], (hi - lo + 1) / seconds(sc)))
 
 out = [
-    "# KubeIntellect — narrated demo script",
+    "# Leadsman — narrated demo script",
     "",
     f"_Generated from `scenes.py` by `make_script_md.py`. Timings are "
     f"{'measured from the synthesised narration' if have_real else '**estimated** from word count at '

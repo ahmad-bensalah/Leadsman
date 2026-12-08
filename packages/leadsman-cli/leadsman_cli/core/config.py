@@ -2,7 +2,7 @@
 config.py — Configuration loading and logging setup.
 
 Priority order (highest wins):
-  CLI flag  >  shell env var  >  ./.env  >  ~/.kube-q/.env  >  hardcoded default
+  CLI flag  >  shell env var  >  ./.env  >  ~/.leadsman-cli/.env  >  hardcoded default
 """
 
 import logging
@@ -13,15 +13,15 @@ from dataclasses import dataclass, fields
 from pathlib import Path
 from urllib.parse import urlparse
 
-from kube_q.invocation import command_name
+from leadsman_cli.invocation import command_name
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
 
-CONFIG_DIR = Path.home() / ".kube-q"
-LOG_FILE   = CONFIG_DIR / "kube-q.log"
+CONFIG_DIR = Path.home() / ".leadsman-cli"
+LOG_FILE   = CONFIG_DIR / "leadsman-cli.log"
 
 
-# KubeIntellect is self-hosted: this is where `kubeintellect serve` listens.
+# Leadsman is self-hosted: this is where `leadsman serve` listens.
 DEFAULT_URL = "http://localhost:8000"
 
 # ── Config dataclass ──────────────────────────────────────────────────────────
@@ -47,11 +47,11 @@ class Config:
     skip_health_check:  bool = False
 
     # Model
-    model: str = "kubeintellect-v2"
+    model: str = "leadsman-v2"
 
     # Display names
     user_name:  str = "You"
-    agent_name: str = "kube-q"
+    agent_name: str = "leadsman-cli"
 
     # Banner customisation
     logo:    str | None = None   # big logo shown at top of banner (use \n for newlines)
@@ -61,8 +61,8 @@ class Config:
     cost_per_1k_prompt:      float | None = None
     cost_per_1k_completion:  float | None = None
 
-    # Backend selector: "kube-q" (default), "openai", or "azure"
-    backend: str = "kube-q"
+    # Backend selector: "leadsman-cli" (default), "openai", or "azure"
+    backend: str = "leadsman-cli"
 
     # Direct OpenAI backend (when backend=openai)
     openai_api_key:  str | None = None
@@ -78,42 +78,42 @@ class Config:
     # Kubernetes context (prepended to every query, similar to namespace)
     kube_context: str | None = None
 
-    # Named profile (loaded from ~/.kube-q/profiles/<name>.env)
+    # Named profile (loaded from ~/.leadsman-cli/profiles/<name>.env)
     profile: str | None = None
 
 
 # ── .env file support ─────────────────────────────────────────────────────────
 
-# Maps KUBE_Q_* env var names → (config field, type).
+# Maps LEADSMAN_CLI_* env var names → (config field, type).
 _ENV_MAP: dict[str, tuple[str, type]] = {
-    "KUBE_Q_URL":                    ("url",                    str),
-    "KUBE_Q_API_KEY":                ("api_key",                str),
-    "KUBE_Q_TIMEOUT":                ("timeout",                float),
-    "KUBE_Q_HEALTH_TIMEOUT":         ("health_timeout",         float),
-    "KUBE_Q_NAMESPACE_TIMEOUT":      ("namespace_timeout",      float),
-    "KUBE_Q_STARTUP_RETRY_TIMEOUT":  ("startup_retry_timeout",  int),
-    "KUBE_Q_STARTUP_RETRY_INTERVAL": ("startup_retry_interval", int),
-    "KUBE_Q_STREAM":                 ("stream",                 bool),
-    "KUBE_Q_OUTPUT":                 ("output",                 str),
-    "KUBE_Q_LOG_LEVEL":              ("log_level",              str),
-    "KUBE_Q_SKIP_HEALTH_CHECK":      ("skip_health_check",      bool),
-    "KUBE_Q_MODEL":                  ("model",                  str),
-    "KUBE_Q_USER_NAME":              ("user_name",              str),
-    "KUBE_Q_AGENT_NAME":             ("agent_name",             str),
-    "KUBE_Q_COST_PER_1K_PROMPT":     ("cost_per_1k_prompt",     float),
-    "KUBE_Q_COST_PER_1K_COMPLETION": ("cost_per_1k_completion", float),
-    "KUBE_Q_LOGO":                   ("logo",                   str),
-    "KUBE_Q_TAGLINE":                ("tagline",                str),
-    "KUBE_Q_BACKEND":                ("backend",                str),
-    "KUBE_Q_OPENAI_API_KEY":         ("openai_api_key",         str),
-    "KUBE_Q_OPENAI_ENDPOINT":        ("openai_endpoint",        str),
-    "KUBE_Q_OPENAI_MODEL":           ("openai_model",           str),
-    "KUBE_Q_AZURE_OPENAI_API_KEY":   ("azure_openai_api_key",   str),
-    "KUBE_Q_AZURE_OPENAI_ENDPOINT":  ("azure_openai_endpoint",  str),
-    "KUBE_Q_AZURE_OPENAI_DEPLOYMENT":("azure_openai_deployment",str),
-    "KUBE_Q_AZURE_OPENAI_API_VERSION":("azure_openai_api_version",str),
-    "KUBE_Q_CONTEXT":                ("kube_context",           str),
-    "KUBE_Q_PROFILE":                ("profile",                str),
+    "LEADSMAN_CLI_URL":                    ("url",                    str),
+    "LEADSMAN_CLI_API_KEY":                ("api_key",                str),
+    "LEADSMAN_CLI_TIMEOUT":                ("timeout",                float),
+    "LEADSMAN_CLI_HEALTH_TIMEOUT":         ("health_timeout",         float),
+    "LEADSMAN_CLI_NAMESPACE_TIMEOUT":      ("namespace_timeout",      float),
+    "LEADSMAN_CLI_STARTUP_RETRY_TIMEOUT":  ("startup_retry_timeout",  int),
+    "LEADSMAN_CLI_STARTUP_RETRY_INTERVAL": ("startup_retry_interval", int),
+    "LEADSMAN_CLI_STREAM":                 ("stream",                 bool),
+    "LEADSMAN_CLI_OUTPUT":                 ("output",                 str),
+    "LEADSMAN_CLI_LOG_LEVEL":              ("log_level",              str),
+    "LEADSMAN_CLI_SKIP_HEALTH_CHECK":      ("skip_health_check",      bool),
+    "LEADSMAN_CLI_MODEL":                  ("model",                  str),
+    "LEADSMAN_CLI_USER_NAME":              ("user_name",              str),
+    "LEADSMAN_CLI_AGENT_NAME":             ("agent_name",             str),
+    "LEADSMAN_CLI_COST_PER_1K_PROMPT":     ("cost_per_1k_prompt",     float),
+    "LEADSMAN_CLI_COST_PER_1K_COMPLETION": ("cost_per_1k_completion", float),
+    "LEADSMAN_CLI_LOGO":                   ("logo",                   str),
+    "LEADSMAN_CLI_TAGLINE":                ("tagline",                str),
+    "LEADSMAN_CLI_BACKEND":                ("backend",                str),
+    "LEADSMAN_CLI_OPENAI_API_KEY":         ("openai_api_key",         str),
+    "LEADSMAN_CLI_OPENAI_ENDPOINT":        ("openai_endpoint",        str),
+    "LEADSMAN_CLI_OPENAI_MODEL":           ("openai_model",           str),
+    "LEADSMAN_CLI_AZURE_OPENAI_API_KEY":   ("azure_openai_api_key",   str),
+    "LEADSMAN_CLI_AZURE_OPENAI_ENDPOINT":  ("azure_openai_endpoint",  str),
+    "LEADSMAN_CLI_AZURE_OPENAI_DEPLOYMENT":("azure_openai_deployment",str),
+    "LEADSMAN_CLI_AZURE_OPENAI_API_VERSION":("azure_openai_api_version",str),
+    "LEADSMAN_CLI_CONTEXT":                ("kube_context",           str),
+    "LEADSMAN_CLI_PROFILE":                ("profile",                str),
 }
 
 
@@ -123,7 +123,7 @@ def _read_dotenv_file(path: Path) -> dict[str, str]:
     Supports KEY=VALUE, KEY="VALUE", KEY='VALUE', and inline # comments.
 
     This used to write straight into ``os.environ`` and skip any key already there, which
-    inverted the documented precedence: the *first* file loaded (``~/.kube-q/.env``) populated the
+    inverted the documented precedence: the *first* file loaded (``~/.leadsman-cli/.env``) populated the
     environment, so the profile and ``./.env`` loaded after it were silently ignored for every key
     it had already set — the keys people actually set. Layering is now the caller's job.
     """
@@ -151,7 +151,7 @@ def _read_dotenv_file(path: Path) -> dict[str, str]:
 #: shell exports and pin the precedence to whatever that call happened to load.
 _INJECTED: dict[str, str] = {}
 
-#: Where each value in the last ``load_config()`` came from, keyed by env var. ``kq config show``
+#: Where each value in the last ``load_config()`` came from, keyed by env var. ``ld config show``
 #: reads this instead of re-deriving the source by comparison — a comparison cannot tell a
 #: profile apart from a shell export, and reported both as "shell env".
 _VALUE_SOURCES: dict[str, str] = {}
@@ -188,13 +188,13 @@ def _apply_env(cfg: Config) -> None:
 
 _VALID_OUTPUTS = ("rich", "plain")
 _VALID_LOG_LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
-_VALID_BACKENDS = ("kube-q", "openai", "azure")
+_VALID_BACKENDS = ("leadsman-cli", "openai", "azure")
 
 PROFILES_DIR = CONFIG_DIR / "profiles"
 
 
 def _env_var_for_field(field_name: str) -> str | None:
-    """Return the KUBE_Q_* env var name that maps to *field_name*, if any."""
+    """Return the LEADSMAN_CLI_* env var name that maps to *field_name*, if any."""
     for env_key, (name, _typ) in _ENV_MAP.items():
         if name == field_name:
             return env_key
@@ -212,13 +212,13 @@ def validate_config(cfg: Config) -> list[str]:
 
     def _hint(field_name: str) -> str:
         env = _env_var_for_field(field_name)
-        return f"  Fix: set {env} in ~/.kube-q/.env or pass a valid value." if env else ""
+        return f"  Fix: set {env} in ~/.leadsman-cli/.env or pass a valid value." if env else ""
 
     parsed = urlparse(cfg.url)
     if parsed.scheme not in ("http", "https") or not parsed.netloc:
         errors.append(
             f"Invalid URL: {cfg.url!r} — must start with http:// or https:// and include a host.\n"
-            f"  Example: KUBE_Q_URL={DEFAULT_URL}\n"
+            f"  Example: LEADSMAN_CLI_URL={DEFAULT_URL}\n"
             f"{_hint('url')}"
         )
 
@@ -280,20 +280,20 @@ def validate_config(cfg: Config) -> list[str]:
     if cfg.backend == "openai" and not cfg.openai_api_key:
         errors.append(
             "backend=openai requires an API key.\n"
-            "  Fix: set KUBE_Q_OPENAI_API_KEY in ~/.kube-q/.env or pass --openai-api-key."
+            "  Fix: set LEADSMAN_CLI_OPENAI_API_KEY in ~/.leadsman-cli/.env or pass --openai-api-key."
         )
     if cfg.backend == "azure":
         missing = []
         if not cfg.azure_openai_api_key:
-            missing.append("KUBE_Q_AZURE_OPENAI_API_KEY")
+            missing.append("LEADSMAN_CLI_AZURE_OPENAI_API_KEY")
         if not cfg.azure_openai_endpoint:
-            missing.append("KUBE_Q_AZURE_OPENAI_ENDPOINT")
+            missing.append("LEADSMAN_CLI_AZURE_OPENAI_ENDPOINT")
         if not cfg.azure_openai_deployment:
-            missing.append("KUBE_Q_AZURE_OPENAI_DEPLOYMENT")
+            missing.append("LEADSMAN_CLI_AZURE_OPENAI_DEPLOYMENT")
         if missing:
             errors.append(
                 "backend=azure requires " + ", ".join(missing) + ".\n"
-                "  Fix: set them in ~/.kube-q/.env or pass the matching --azure-* flags."
+                "  Fix: set them in ~/.leadsman-cli/.env or pass the matching --azure-* flags."
             )
 
     # Sanity-check that every field we inspected actually exists on the
@@ -309,7 +309,7 @@ def load_config(strict: bool = True) -> Config:
     """Load configuration from .env files and environment variables.
 
     .env files loaded (lower to higher priority):
-      ~/.kube-q/.env    — persistent user-level defaults
+      ~/.leadsman-cli/.env    — persistent user-level defaults
       ./.env            — project-local or per-cluster overrides
 
     When *strict* is True (default), invalid values cause the process to exit
@@ -320,9 +320,9 @@ def load_config(strict: bool = True) -> Config:
 
     # Precedence, lowest → highest. Every layer really can override the one below it; until
     # 2026-08-24 the first file loaded won instead, making a profile and a project-local `.env`
-    # silent no-ops for any key `~/.kube-q/.env` already set.
-    #   ~/.kube-q/.env
-    #   ~/.kube-q/profiles/<profile>.env  (if KUBE_Q_PROFILE is set)
+    # silent no-ops for any key `~/.leadsman-cli/.env` already set.
+    #   ~/.leadsman-cli/.env
+    #   ~/.leadsman-cli/profiles/<profile>.env  (if LEADSMAN_CLI_PROFILE is set)
     #   ./.env
     #   shell env (always wins)
     shell = _shell_owned()
@@ -332,8 +332,8 @@ def load_config(strict: bool = True) -> Config:
     # The profile is named by the shell, or failing that by the user-level file — a directory-local
     # `.env` has never been able to select one, and this keeps that.
     profile_name = (
-        os.environ.get("KUBE_Q_PROFILE") if "KUBE_Q_PROFILE" in shell
-        else user_values.get("KUBE_Q_PROFILE")
+        os.environ.get("LEADSMAN_CLI_PROFILE") if "LEADSMAN_CLI_PROFILE" in shell
+        else user_values.get("LEADSMAN_CLI_PROFILE")
     )
 
     layers: list[tuple[str, dict[str, str]]] = [(f"file ({user_file})", user_values)]
@@ -374,11 +374,11 @@ def load_config(strict: bool = True) -> Config:
     if strict:
         errors = validate_config(cfg)
         if errors:
-            print("kube-q: configuration error(s):", file=sys.stderr)
+            print("leadsman-cli: configuration error(s):", file=sys.stderr)
             for err in errors:
                 print(f"\n  • {err}", file=sys.stderr)
             print(
-                "\n  Edit ~/.kube-q/.env or ./.env, "
+                "\n  Edit ~/.leadsman-cli/.env or ./.env, "
                 f"then retry.  See `{command_name()} config show` for current values.",
                 file=sys.stderr,
             )
@@ -390,9 +390,9 @@ def load_config(strict: bool = True) -> Config:
 # ── Logging setup ─────────────────────────────────────────────────────────────
 
 def setup_logging(log_level: str = "INFO", debug: bool = False) -> None:
-    """Configure the kube_q logger.
+    """Configure the leadsman_cli logger.
 
-    Always writes to ~/.kube-q/kube-q.log (rotating, 5 MB × 3).
+    Always writes to ~/.leadsman-cli/leadsman-cli.log (rotating, 5 MB × 3).
     When *debug* is True the level is forced to DEBUG and a second handler
     writes brief lines to stderr so the user sees live HTTP chatter.
     """
@@ -400,7 +400,7 @@ def setup_logging(log_level: str = "INFO", debug: bool = False) -> None:
 
     effective_level = logging.DEBUG if debug else getattr(logging, log_level.upper(), logging.INFO)
 
-    logger = logging.getLogger("kube_q")
+    logger = logging.getLogger("leadsman_cli")
     logger.setLevel(effective_level)
 
     # Avoid duplicate handlers when called more than once (e.g., in tests)

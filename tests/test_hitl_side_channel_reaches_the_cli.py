@@ -1,15 +1,15 @@
-"""The approval gate the server sends must be the one `kq` sees.
+"""The approval gate the server sends must be the one `ld` sees.
 
 Every other test of this side channel builds its own chunk by hand and asserts the client reads
 it. That proves the client can read *a* frame shaped the way the test author imagined -- it
 cannot prove the server ever sends that shape. So these tests take the frames from the real
 producer (`_serialise_event` and the terminal frames `_stream` emits) and feed them to the real
-consumer (`kube_q.transport._stream_once`), with nothing hand-written in between.
+consumer (`leadsman_cli.transport._stream_once`), with nothing hand-written in between.
 
 The defect that motivated them: the streaming reader only consulted `hitl_required` inside
 `if finish == "stop":`, while the server sets `hitl_required` on the gate chunk (whose
 `finish_reason` is null) and `finish_reason: "stop"` on a later, separate terminal chunk. The
-two conditions were never true at once, so `kq` never saw a gate on its default path -- and the
+two conditions were never true at once, so `ld` never saw a gate on its default path -- and the
 only other route to `hitl_pending`, an emoji fallback, tests for a "\N{OCTAGONAL SIGN}" that no
 code anywhere emits.
 """
@@ -24,7 +24,7 @@ from app.api.v1.endpoints.chat_completions import (
     _make_chunk,
     _serialise_event,
 )
-from kube_q.transport import _stream_once, build_headers, build_payload, make_client
+from leadsman_cli.transport import _stream_once, build_headers, build_payload, make_client
 
 CID = "chatcmpl-crosscheck"
 URL = "http://server"
@@ -66,7 +66,7 @@ class TestTheGateSurvivesTheWire:
     def test_kq_sees_the_gate_the_server_actually_sends(self):
         text, hitl_pending, action_id, _usage = _read(_gate_frames())
         assert hitl_pending is True, (
-            "the server set hitl_required on the gate chunk and kq did not see it"
+            "the server set hitl_required on the gate chunk and ld did not see it"
         )
         assert action_id == "act-1", "without the action_id the REPL cannot resume the action"
         assert "Approval Required" in text
@@ -104,7 +104,7 @@ class TestTheEmojiFallbackIsHonest:
 
 
 class TestTheGateReachesTheSDK:
-    """`kube_q.core.client` is the published SDK, and it exports `HitlRequestEvent`.
+    """`leadsman_cli.core.client` is the published SDK, and it exports `HitlRequestEvent`.
 
     Exporting a typed event for the approval gate is a promise that a caller can detect the gate
     without reading prose. The server sends the gate as an ordinary chunk with the fields merged
@@ -124,8 +124,8 @@ class TestTheGateReachesTheSDK:
         return json.loads(frame[len("data: "):].strip())
 
     def test_the_sdk_emits_a_typed_gate_event(self):
-        from kube_q.core.client import _parse_sse_events
-        from kube_q.core.events import HitlRequestEvent
+        from leadsman_cli.core.client import _parse_sse_events
+        from leadsman_cli.core.events import HitlRequestEvent
 
         events = _parse_sse_events(self._gate_chunk())
         gates = [e for e in events if isinstance(e, HitlRequestEvent)]
@@ -137,8 +137,8 @@ class TestTheGateReachesTheSDK:
 
     def test_the_prose_still_reaches_the_caller(self):
         """The markdown is what a human-facing consumer prints; adding the signal must not eat it."""
-        from kube_q.core.client import _parse_sse_events
-        from kube_q.core.events import TokenEvent
+        from leadsman_cli.core.client import _parse_sse_events
+        from leadsman_cli.core.events import TokenEvent
 
         events = _parse_sse_events(self._gate_chunk())
         tokens = [e for e in events if isinstance(e, TokenEvent)]
@@ -146,8 +146,8 @@ class TestTheGateReachesTheSDK:
         assert events.index(tokens[0]) == 0, "prose first, then the structured signal"
 
     def test_an_ordinary_token_chunk_yields_exactly_one_event(self):
-        from kube_q.core.client import _parse_sse_events
-        from kube_q.core.events import TokenEvent
+        from leadsman_cli.core.client import _parse_sse_events
+        from leadsman_cli.core.events import TokenEvent
 
         events = _parse_sse_events({"choices": [{"index": 0, "delta": {"content": "hello"}}]})
         assert len(events) == 1 and isinstance(events[0], TokenEvent)
@@ -197,7 +197,7 @@ class TestTheDocumentedFrameIsTheRealFrame:
     def test_the_documented_gate_does_not_carry_a_terminal_finish_reason(self):
         """The gate chunk is mid-turn. Documenting it as terminal is what misled the CLI.
 
-        `kq` gated its reading of `hitl_required` on `finish_reason == "stop"`, and the gate
+        `ld` gated its reading of `hitl_required` on `finish_reason == "stop"`, and the gate
         chunk does not carry one -- so the side channel was never read. Pinning this keeps the
         example from teaching the next integrator the same wrong thing.
         """

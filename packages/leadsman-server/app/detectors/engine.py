@@ -628,7 +628,7 @@ def _summarise(obs: Observation) -> str:
     runs `kubectl get pods -A --watch` as a raw subprocess, not through `run_kubectl`, and it has
     to, or the watchtower could not tell a quiet cluster from an unwatched one (pass 80). But
     until 2026-08-20 the *free text* came with it: a finding in `kube-system`, `monitoring` or
-    `kubeintellect` carried up to 140 characters of raw event message, and `GET /v1/findings`
+    `leadsman` carried up to 140 characters of raw event message, and `GET /v1/findings`
     returns it to every caller without consulting a role at all — while the RBAC table in
     `docs/security.md` said infrastructure-namespace reads were **Blocked** for admin, operator
     and readonly alike.

@@ -9,7 +9,7 @@ from app.utils.redact import redact_secrets
 LIB = (
     Path(__file__).resolve().parents[1]
     / "packages"
-    / "kubeintellect-web"
+    / "leadsman-web"
     / "src"
     / "lib"
 )

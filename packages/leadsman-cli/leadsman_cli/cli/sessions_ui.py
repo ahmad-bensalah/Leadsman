@@ -12,9 +12,9 @@ from prompt_toolkit.styles import Style as PTStyle
 from rich.markdown import Markdown
 from rich.rule import Rule
 
-from kube_q.cli import store
-from kube_q.cli.renderer import _print_sessions_table, console, print_store_failure
-from kube_q.core.session import SessionState
+from leadsman_cli.cli import store
+from leadsman_cli.cli.renderer import _print_sessions_table, console, print_store_failure
+from leadsman_cli.core.session import SessionState
 
 # ── Interactive session picker ────────────────────────────────────────────────
 
@@ -76,10 +76,10 @@ def _resume_session(
     state: SessionState,
     session_id: str,
     user_name: str = "You",
-    agent_name: str = "kube-q",
+    agent_name: str = "leadsman-cli",
 ) -> bool:
     """Swap state to `session_id`, hydrating messages from the local store
-    and re-rendering the stored transcript (same as ``kq --session-id``).
+    and re-rendering the stored transcript (same as ``ld --session-id``).
 
     Returns True if the switch happened, False on no-op or failure.
     """

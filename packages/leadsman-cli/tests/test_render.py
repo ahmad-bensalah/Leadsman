@@ -1,5 +1,5 @@
 """
-Unit tests for kube_q/render.py.
+Unit tests for leadsman_cli/render.py.
 
 Covers: set_output_plain (flag toggling), _should_use_pager (TTY detection,
         line count threshold), c() ANSI helper (TTY vs non-TTY).
@@ -9,8 +9,8 @@ import sys
 
 import pytest
 
-import kube_q.cli.renderer as render_mod
-from kube_q.cli.renderer import _should_use_pager, c, set_output_plain
+import leadsman_cli.cli.renderer as render_mod
+from leadsman_cli.cli.renderer import _should_use_pager, c, set_output_plain
 
 # ── set_output_plain ──────────────────────────────────────────────────────────
 

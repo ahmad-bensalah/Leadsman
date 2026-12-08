@@ -33,10 +33,10 @@ from app.main import app
 @pytest.fixture
 def keyed(monkeypatch):
     """A server with one key of each role configured."""
-    monkeypatch.setattr(config.settings, "KUBEINTELLECT_SUPERADMIN_KEYS", "ki-sa-test", raising=False)
-    monkeypatch.setattr(config.settings, "KUBEINTELLECT_ADMIN_KEYS", "ki-admin-test", raising=False)
-    monkeypatch.setattr(config.settings, "KUBEINTELLECT_OPERATOR_KEYS", "ki-op-test", raising=False)
-    monkeypatch.setattr(config.settings, "KUBEINTELLECT_READONLY_KEYS", "ki-ro-test", raising=False)
+    monkeypatch.setattr(config.settings, "LEADSMAN_SUPERADMIN_KEYS", "ki-sa-test", raising=False)
+    monkeypatch.setattr(config.settings, "LEADSMAN_ADMIN_KEYS", "ki-admin-test", raising=False)
+    monkeypatch.setattr(config.settings, "LEADSMAN_OPERATOR_KEYS", "ki-op-test", raising=False)
+    monkeypatch.setattr(config.settings, "LEADSMAN_READONLY_KEYS", "ki-ro-test", raising=False)
     return TestClient(app)
 
 

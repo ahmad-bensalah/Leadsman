@@ -1,9 +1,9 @@
-"""An intact chain is not a complete record — `kq replay` / `kq export` must not conflate them.
+"""An intact chain is not a complete record — `ld replay` / `ld export` must not conflate them.
 
 The flight recorder is fire-and-forget: during an outage it drops events. It now writes that
 loss into the chain as a `recorder_gap` record, so both commands can see it. Before this,
-`kq replay` printed "✓ chain intact" and exited 0 over an episode with a hole in it, and
-`kq export` wrote a report that read as the whole story.
+`ld replay` printed "✓ chain intact" and exited 0 over an episode with a hole in it, and
+`ld export` wrote a report that read as the whole story.
 
 These drive the real `run()` of each command against a mocked HTTP surface — never a
 re-implementation of their logic.
@@ -17,14 +17,14 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import export_cmd, replay_cmd
+from leadsman_cli.cli import export_cmd, replay_cmd
 
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
 
 
 def _sse(*events: dict) -> str:

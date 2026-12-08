@@ -69,7 +69,7 @@ def query_loki(logql: str, limit: int = 100, since: str = "1h") -> str:
     """
     if not settings.LOKI_URL:
         return mark_unavailable(
-            "Loki is not configured. Set LOKI_URL in ~/.kubeintellect/.env and restart.",
+            "Loki is not configured. Set LOKI_URL in ~/.leadsman/.env and restart.",
             "Loki is not configured.",
         )
 

@@ -1,7 +1,7 @@
 """Every resource a shipped playbook investigates must be readable by the shipped role.
 
 Two lists that have to agree and were maintained independently: the `investigate:` steps in
-`app/agent/playbooks/*.yaml`, and the rules in `deploy/helm/kubeintellect/templates/rbac.yaml`.
+`app/agent/playbooks/*.yaml`, and the rules in `deploy/helm/leadsman/templates/rbac.yaml`.
 Nothing compared them. Measured 2026-08-24 against the rendered chart, six (apiGroup, resource)
 pairs named by playbook steps were granted by no rule:
 
@@ -13,7 +13,7 @@ pairs named by playbook steps were granted by no rule:
 
 Four of the 23 playbooks hit `Error from server (Forbidden)` on their own first step — during
 the incident they exist for. Every signal around it was green: `helm install` succeeded,
-`kubeintellect status` reported a reachable cluster, the playbook count said 23, and the
+`leadsman status` reported a reachable cluster, the playbook count said 23, and the
 playbook file was present and valid. RBAC is a declarative match on (apiGroup, resource, verb),
 so evaluating the rendered rules is exact rather than an approximation.
 
@@ -32,8 +32,8 @@ import pytest
 import yaml
 
 _V4 = Path(__file__).resolve().parents[1]
-_PLAYBOOKS = _V4 / "packages" / "kubeintellect-server" / "app" / "agent" / "playbooks"
-_CHART = _V4 / "deploy" / "helm" / "kubeintellect"
+_PLAYBOOKS = _V4 / "packages" / "leadsman-server" / "app" / "agent" / "playbooks"
+_CHART = _V4 / "deploy" / "helm" / "leadsman"
 
 # kubectl shorthand → the (apiGroup, resource) an RBAC rule has to name. A kind missing here is
 # reported by `test_every_kind_a_playbook_names_is_resolvable`, not silently skipped — an

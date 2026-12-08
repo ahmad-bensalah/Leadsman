@@ -10,7 +10,7 @@ echo
 printf '\033[1;36m$ kubectl -n %s get deploy,endpoints\033[0m\n' "$NS"
 kubectl --context "$CONTEXT" -n "$NS" get deploy,endpoints 2>/dev/null
 echo
-printf '\033[1;36m$ kq chat  # KubeIntellect\033[0m\n'
+printf '\033[1;36m$ ld chat  # Leadsman\033[0m\n'
 echo
 
 exec python3 "$DEMO_DIR/auto_approve_driver.py" \

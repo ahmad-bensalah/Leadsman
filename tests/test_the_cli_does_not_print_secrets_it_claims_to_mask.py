@@ -1,4 +1,4 @@
-"""`kubeintellect init` / `status` printed secrets they had a function for masking.
+"""`leadsman init` / `status` printed secrets they had a function for masking.
 
 Three faults, one cause: the CLI's idea of "masked" and "shown" was never stated once.
 
@@ -11,7 +11,7 @@ Three faults, one cause: the CLI's idea of "masked" and "shown" was never stated
   banner -- and printed an *existing* key in full on every re-run, though nothing was created.
 
 A generated key must be visible once, because the user has to copy it. After that it is in
-`~/.kubeintellect/.env` and `~/.kube-q/.env`, and is never echoed again.
+`~/.leadsman/.env` and `~/.leadsman-cli/.env`, and is never echoed again.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ _CLEARED = (
     "AZURE_OPENAI_API_KEY", "AZURE_OPENAI_ENDPOINT",
     "AZURE_COORDINATOR_DEPLOYMENT", "AZURE_SUBAGENT_DEPLOYMENT",
     "DATABASE_URL", "POSTGRES_HOST", "POSTGRES_PASSWORD", "KUBECONFIG_PATH",
-    "KUBEINTELLECT_ADMIN_KEYS", "KUBEINTELLECT_OPERATOR_KEYS", "KUBEINTELLECT_READONLY_KEYS",
+    "LEADSMAN_ADMIN_KEYS", "LEADSMAN_OPERATOR_KEYS", "LEADSMAN_READONLY_KEYS",
     "PROMETHEUS_URL", "LOKI_URL", "LANGFUSE_HOST", "LANGFUSE_ENABLED",
 )
 
@@ -47,7 +47,7 @@ _LLM_KEY = "sk-proj-QRSTUVWXYZ0123456789zz"
 class TestMaskRevealsNothing:
     @pytest.mark.parametrize("key", [
         "OPENAI_API_KEY", "AZURE_OPENAI_API_KEY", "POSTGRES_PASSWORD",
-        "KUBEINTELLECT_ADMIN_KEYS", "LANGFUSE_SECRET_KEY",
+        "LEADSMAN_ADMIN_KEYS", "LANGFUSE_SECRET_KEY",
     ])
     def test_no_character_of_a_long_secret_survives(self, key):
         masked = cli._mask(key, _LLM_KEY)
@@ -79,10 +79,10 @@ def board(tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("OPENAI_API_KEY", _LLM_KEY)
     monkeypatch.setenv("USE_SQLITE", "true")
     monkeypatch.setenv("LANGFUSE_ENABLED", "false")
-    monkeypatch.setenv("KUBEINTELLECT_ADMIN_KEYS", _ADMIN)
-    monkeypatch.setenv("KUBEINTELLECT_OPERATOR_KEYS", _OPERATOR)
-    monkeypatch.setenv("KUBEINTELLECT_READONLY_KEYS", _READONLY)
-    sqlite_path = tmp_path / "kubeintellect.db"
+    monkeypatch.setenv("LEADSMAN_ADMIN_KEYS", _ADMIN)
+    monkeypatch.setenv("LEADSMAN_OPERATOR_KEYS", _OPERATOR)
+    monkeypatch.setenv("LEADSMAN_READONLY_KEYS", _READONLY)
+    sqlite_path = tmp_path / "leadsman.db"
     sqlite_path.write_text("", encoding="utf-8")
     monkeypatch.setenv("SQLITE_PATH", str(sqlite_path))
     kubeconfig = tmp_path / "kubeconfig"
@@ -139,8 +139,8 @@ def wizard(tmp_path, monkeypatch):
         monkeypatch.setenv("HOME", str(home))
         for key in _CLEARED:
             monkeypatch.delenv(key, raising=False)
-        monkeypatch.setattr(cli, "_CONFIG_DIR", home / ".kubeintellect")
-        monkeypatch.setattr(cli, "_CONFIG_FILE", home / ".kubeintellect" / ".env")
+        monkeypatch.setattr(cli, "_CONFIG_DIR", home / ".leadsman")
+        monkeypatch.setattr(cli, "_CONFIG_FILE", home / ".leadsman" / ".env")
         monkeypatch.setattr(cli, "_ensure_tool", lambda *a, **k: None)
         monkeypatch.setattr(cli, "_systemd_available", lambda: False)
         monkeypatch.setattr(cli, "_ensure_database", lambda: None)
@@ -162,8 +162,8 @@ KEEP_EVERYTHING = ["", "", "n", "n"]
 
 
 def _written_admin_key(tmp_path) -> str:
-    text = (tmp_path / "home" / ".kubeintellect" / ".env").read_text(encoding="utf-8")
-    return re.search(r"^KUBEINTELLECT_ADMIN_KEYS=(\S+)$", text, re.M).group(1)
+    text = (tmp_path / "home" / ".leadsman" / ".env").read_text(encoding="utf-8")
+    return re.search(r"^LEADSMAN_ADMIN_KEYS=(\S+)$", text, re.M).group(1)
 
 
 class TestInitShowsAGeneratedKeyExactlyOnce:
@@ -182,8 +182,8 @@ class TestInitShowsAGeneratedKeyExactlyOnce:
     def test_the_key_is_still_written_where_kq_reads_it(self, wizard, tmp_path):
         wizard(COMPLETE)
         key = _written_admin_key(tmp_path)
-        kq_env = (tmp_path / "home" / ".kube-q" / ".env").read_text(encoding="utf-8")
-        assert f"KUBE_Q_API_KEY={key}" in kq_env
+        kq_env = (tmp_path / "home" / ".leadsman-cli" / ".env").read_text(encoding="utf-8")
+        assert f"LEADSMAN_CLI_API_KEY={key}" in kq_env
 
     def test_the_llm_key_typed_by_the_user_is_never_echoed_back(self, wizard):
         assert _LLM_KEY not in wizard(COMPLETE).split("Existing configuration", 1)[-1]

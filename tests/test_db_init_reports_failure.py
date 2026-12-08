@@ -32,9 +32,9 @@ from pathlib import Path
 import pytest
 
 _ROOT = Path(__file__).resolve().parents[1]
-_SCHEMA = _ROOT / "packages" / "kubeintellect-server" / "app" / "db" / "schema.sql"
-_CONFIGMAP = _ROOT / "deploy" / "helm" / "kubeintellect" / "templates" / "configmap-schema.yaml"
-_JOB = _ROOT / "deploy" / "helm" / "kubeintellect" / "templates" / "job-db-init.yaml"
+_SCHEMA = _ROOT / "packages" / "leadsman-server" / "app" / "db" / "schema.sql"
+_CONFIGMAP = _ROOT / "deploy" / "helm" / "leadsman" / "templates" / "configmap-schema.yaml"
+_JOB = _ROOT / "deploy" / "helm" / "leadsman" / "templates" / "job-db-init.yaml"
 _MAKEFILE = _ROOT / "Makefile"
 _DOCS = _ROOT / "docs"
 

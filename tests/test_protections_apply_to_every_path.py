@@ -4,7 +4,7 @@ Passes 50–58 hardened `run_kubectl`. The agent has a second tool and the API h
 and neither enforced any of it. Measured 2026-08-20:
 
     helm list -n kube-system                        RAN
-    helm get values kubeintellect -n kubeintellect  RAN   ← this release's own configuration
+    helm get values leadsman -n leadsman  RAN   ← this release's own configuration
     helm get manifest web -n prod                   RAN   ← renders `kind: Secret` with data:
     helm get all prometheus -n monitoring           RAN
     GET /v1/namespaces                              returned every namespace, unfiltered
@@ -44,7 +44,7 @@ kind: Secret
 metadata:
   name: api-keys
 data:
-  KUBEINTELLECT_ADMIN_KEYS: c3VwZXJzZWNyZXQ=
+  LEADSMAN_ADMIN_KEYS: c3VwZXJzZWNyZXQ=
 ---
 apiVersion: v1
 kind: ServiceAccount
@@ -84,7 +84,7 @@ class TestHelmHonoursTheNamespaceBlocklist:
     @pytest.mark.parametrize("command", [
         "helm list -n kube-system",
         "helm -n kube-system list",
-        "helm get values kubeintellect -n kubeintellect",
+        "helm get values leadsman -n leadsman",
         "helm get manifest x -n monitoring",
         "helm get manifest x -nmonitoring",
         "helm get manifest x -n=monitoring",
@@ -189,7 +189,7 @@ class TestTheNamespacesEndpoint:
         from app.api.v1.endpoints.namespaces import list_namespaces
         with patch("subprocess.run") as run:
             proc = MagicMock()
-            proc.stdout = "prod kube-system staging monitoring kubeintellect"
+            proc.stdout = "prod kube-system staging monitoring leadsman"
             proc.stderr, proc.returncode = "", 0
             run.return_value = proc
             result = list_namespaces()

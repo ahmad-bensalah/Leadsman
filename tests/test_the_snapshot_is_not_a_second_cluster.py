@@ -66,7 +66,7 @@ PODS_TABLE = (
     "NAMESPACE       NAME                  READY   STATUS             RESTARTS   AGE\n"
     "default         shop-api-7d9f         1/1     Running            0          5d\n"
     "kube-system     etcd-control-plane    1/1     Running            0          9d\n"
-    "kubeintellect   kubeintellect-server  1/1     Running            0          2d\n"
+    "leadsman   leadsman-server  1/1     Running            0          2d\n"
     "monitoring      loki-0                0/1     CrashLoopBackOff   7          3h\n"
 )
 
@@ -74,7 +74,7 @@ EVENTS_TABLE = (
     "NAMESPACE       LAST SEEN   TYPE      REASON        OBJECT        MESSAGE\n"
     "kube-system     4m          Warning   Unhealthy     pod/kube-api  Liveness probe failed:"
     " HTTP probe failed with statuscode: 500 on https://10.0.0.4:6443/livez\n"
-    "kubeintellect   1m          Warning   FailedMount   pod/ki-server MountVolume.SetUp failed"
+    "leadsman   1m          Warning   FailedMount   pod/ki-server MountVolume.SetUp failed"
     ' for volume "api-secrets" : secret "openai-api-key" not found\n'
 )
 
@@ -106,7 +106,7 @@ def _filtered_snapshot_text(args, table):
 class TestTheClusterWideSnapshotIsFiltered:
     def test_blocked_rows_do_not_reach_the_snapshot(self):
         out = _filtered_snapshot_text(["get", "pods", "--all-namespaces"], PODS_TABLE)
-        for ns in ("kube-system", "kubeintellect", "monitoring"):
+        for ns in ("kube-system", "leadsman", "monitoring"):
             assert ns not in out
 
     def test_the_unblocked_row_survives(self):
@@ -233,7 +233,7 @@ class TestTargetedInvestigationHonoursTheBlocklist:
             asyncio.run(targeted_investigator({
                 "session_id": "t",
                 "targeted_investigation": {
-                    "namespace": "kubeintellect", "pod": "p", "issue": "i"},
+                    "namespace": "leadsman", "pod": "p", "issue": "i"},
                 "cluster_snapshot": "",
             }))
 
@@ -346,7 +346,7 @@ class TestTheCaseListDoesNotDependOnTheEnvironment:
             "kube-node-lease",
             "kube-public",
             "kube-system",
-            "kubeintellect",
+            "leadsman",
             "monitoring",
         }
 

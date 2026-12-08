@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-_CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+_CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
 
 pytestmark = pytest.mark.skipif(
     shutil.which("helm") is None, reason="needs a real helm to render the chart"
@@ -73,7 +73,7 @@ def test_listed_contexts_come_with_their_kubeconfig_mounted_read_only():
     )
     data = _config(docs)
     assert data["KUBECTL_ALLOWED_CONTEXTS"] == "prod-eu,staging"
-    assert data["KUBECTL_CONTEXTS_KUBECONFIG"] == "/etc/kubeintellect/clusters/config"
+    assert data["KUBECTL_CONTEXTS_KUBECONFIG"] == "/etc/leadsman/clusters/config"
     assert data["KUBECONFIG_PATH"] == "", (
         "the home cluster keeps the pod's own identity"
     )
@@ -89,7 +89,7 @@ def test_listed_contexts_come_with_their_kubeconfig_mounted_read_only():
         if m["name"] == "cluster-contexts"
     ]
     assert (
-        mount["mountPath"] == "/etc/kubeintellect/clusters"
+        mount["mountPath"] == "/etc/leadsman/clusters"
         and mount["readOnly"] is True
     )
     assert pod["securityContext"]["fsGroup"] == 1001, (

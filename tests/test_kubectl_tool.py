@@ -355,8 +355,8 @@ class TestProtectedAccess:
 
     # ── Blocked namespaces ────────────────────────────────────────────────────
 
-    def test_get_pods_in_kubeintellect_ns_is_blocked(self):
-        result = self._call("kubectl get pods -n kubeintellect")
+    def test_get_pods_in_leadsman_ns_is_blocked(self):
+        result = self._call("kubectl get pods -n leadsman")
         assert "[Protected]" in result
 
     def test_get_pods_in_kube_system_is_blocked(self):
@@ -372,7 +372,7 @@ class TestProtectedAccess:
         assert "[Protected]" in result
 
     def test_namespace_long_flag_is_blocked(self):
-        result = self._call("kubectl get pods --namespace=kubeintellect")
+        result = self._call("kubectl get pods --namespace=leadsman")
         assert "[Protected]" in result
 
     # ── Allowed commands still pass through ───────────────────────────────────
@@ -403,9 +403,9 @@ class TestProtectedAccess:
         proc.stderr = ""
         with patch("subprocess.run", return_value=proc):
             from app.tools.kubectl_tool import run_kubectl
-            result = run_kubectl.invoke({"command": "kubectl logs my-pod -n kubeintellect"})
+            result = run_kubectl.invoke({"command": "kubectl logs my-pod -n leadsman"})
         # namespace check still fires for logs (has -n flag)
-        assert "[Protected]" in result  # blocked because namespace is kubeintellect
+        assert "[Protected]" in result  # blocked because namespace is leadsman
 
     # ── Unit tests for helpers ────────────────────────────────────────────────
 

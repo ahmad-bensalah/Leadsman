@@ -30,7 +30,7 @@ jobs:
         run: pytest
       
       - name: Type-check
-        run: mypy kube_q/
+        run: mypy leadsman_cli/
 
   build:
     name: Build distribution
@@ -66,7 +66,7 @@ jobs:
     
     environment:
       name: pypi
-      url: https://pypi.org/project/kube-q/
+      url: https://pypi.org/project/leadsman-cli/
     
     steps:
       - name: Download all distributions

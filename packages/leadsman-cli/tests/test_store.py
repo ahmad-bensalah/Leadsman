@@ -1,5 +1,5 @@
 """
-Unit tests for kube_q/store.py.
+Unit tests for leadsman_cli/store.py.
 
 Covers: upsert_session (idempotency), append_message + load_messages roundtrip,
         set_session_title (NULL-only semantics), delete_session (cascade),
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-import kube_q.cli.store as store_mod
-from kube_q.cli.store import (
+import leadsman_cli.cli.store as store_mod
+from leadsman_cli.cli.store import (
     append_message,
     branch_session,
     delete_session,

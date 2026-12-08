@@ -14,8 +14,8 @@ shape `k8s_watcher` actually emits:
 
     GET /v1/findings returned
       ns=kube-system     evidence=event reason=FailedMount message=MountVolume.SetUp failed for
-                                  volume "creds": secret "kubeintellect-secrets" not found; token=eyJ…
-      ns=kubeintellect   (same)
+                                  volume "creds": secret "leadsman-secrets" not found; token=eyJ…
+      ns=leadsman   (same)
       ns=monitoring      (same)
 
 Up to 140 characters of raw Kubernetes event message, from the namespaces this product blocks
@@ -44,10 +44,10 @@ from app.detectors.engine import _WITHHELD_MESSAGE, DetectorEngine, _summarise, 
 from app.sensorium.observations import Observation
 
 SECRET_MSG = (
-    'MountVolume.SetUp failed for volume "creds": secret "kubeintellect-secrets" '
+    'MountVolume.SetUp failed for volume "creds": secret "leadsman-secrets" '
     "not found; token=eyJhbGciOiJSUzI1NiJ9.LEAK"
 )
-BLOCKED = ["kube-system", "kubeintellect", "monitoring", "kube-public", "cert-manager"]
+BLOCKED = ["kube-system", "leadsman", "monitoring", "kube-public", "cert-manager"]
 
 
 def _event(ns: str, message: str = SECRET_MSG, reason: str = "FailedMount",
@@ -70,7 +70,7 @@ class TestTheEventMessageIsWithheld:
     @pytest.mark.parametrize("ns", BLOCKED)
     def test_the_raw_message_never_appears(self, ns):
         out = _summarise(_event(ns))
-        assert "kubeintellect-secrets" not in out
+        assert "leadsman-secrets" not in out
         assert "eyJhbGciOiJSUzI1NiJ9.LEAK" not in out
         assert _WITHHELD_MESSAGE in out
 
@@ -135,7 +135,7 @@ class TestWhatTheEndpointReturns:
         blocked_rows = [d for d in payload if d["namespace"] in BLOCKED]
         assert blocked_rows, "fixture produced no blocked-namespace findings"
         for row in blocked_rows:
-            assert "kubeintellect-secrets" not in row["evidence"]
+            assert "leadsman-secrets" not in row["evidence"]
             assert _WITHHELD_MESSAGE in row["evidence"]
 
     def test_the_unblocked_row_is_the_control(self):

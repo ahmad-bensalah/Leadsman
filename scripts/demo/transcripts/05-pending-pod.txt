@@ -25,7 +25,7 @@ NAME                  ENDPOINTS                       AGE
 endpoints/inventory   <none>                          13m
 endpoints/web         10.244.1.50:80,10.244.1.55:80   13m
 
-$ kq chat  # KubeIntellect
+$ ld chat  # Leadsman
 
 [driver] session a8429e42-bd58-460f-a96c-abd2ce3f239d -> http://127.0.0.1:30082
 

@@ -3,7 +3,7 @@
 `execute_transactional` issued the rollback command and discarded its result: `return
 ExecutionResult(ROLLED_BACK, …)` ran whatever came back. Measured 2026-08-24, a rollback that was
 
-  * refused by KubeIntellect  (`[Protected] Access to namespace 'prod' is not permitted.`)
+  * refused by Leadsman  (`[Protected] Access to namespace 'prod' is not permitted.`)
   * rejected by the API server (`[kubectl exited 1] Error from server (Forbidden): …`)
   * never delivered            (`[kubectl exited 1] The connection to the server … was refused`)
   * silent                     (`(no output)`)

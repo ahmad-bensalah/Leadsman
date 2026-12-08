@@ -1,4 +1,4 @@
-"""A real KubeIntellect server with a little made-up data, for the web console's browser tests.
+"""A real Leadsman server with a little made-up data, for the web console's browser tests.
 
 It must never read a real configuration or reach a real cluster, so the environment is rebuilt from
 nothing before `app` is imported: a temporary HOME and working directory, a kubeconfig path that
@@ -35,8 +35,8 @@ def isolate(root: str) -> None:
         OPENAI_API_KEY="sk-e2e-dummy",
         OPENAI_BASE_URL="http://127.0.0.1:9",
         WEB_CONSOLE_ENABLED="true",
-        KUBEINTELLECT_ADMIN_KEYS="ki-e2e-admin",
-        KUBEINTELLECT_READONLY_KEYS="ki-e2e-ro",
+        LEADSMAN_ADMIN_KEYS="ki-e2e-admin",
+        LEADSMAN_READONLY_KEYS="ki-e2e-ro",
         # One test run asks far more often than a person does.
         RATE_LIMIT_PER_MIN="6000",
         RATE_LIMIT_BURST="1000",
@@ -50,7 +50,7 @@ async def seed() -> None:
     from app.detectors import service
     from app.detectors.engine import DetectorEngine, Finding
     from app.streaming import emitter
-    from ki_protocol.wire import ToolCallEvent, ToolResultEvent
+    from leadsman_protocol.wire import ToolCallEvent, ToolResultEvent
     from langchain_core.messages import AIMessage, HumanMessage
 
     engine = DetectorEngine(detectors=(), cluster_id="e2e-cluster")

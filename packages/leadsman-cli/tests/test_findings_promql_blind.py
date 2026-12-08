@@ -1,10 +1,10 @@
-"""`kq findings` must not print an all-clear while PromQL detection is blind (#20).
+"""`ld findings` must not print an all-clear while PromQL detection is blind (#20).
 
 The server evaluates the instant `promql:` predicates of loaded detectors on their own interval
 and reports `promql: off | starting | active | blind` on `GET /v1/findings`. A query that could
 not run (Prometheus unconfigured, unreachable, timing out, rejecting the query) is the error
 state, so an empty findings list is not evidence that the condition is absent. Before this
-change `kq findings` ignored the field and printed the green "No findings" line.
+change `ld findings` ignored the field and printed the green "No findings" line.
 """
 from __future__ import annotations
 
@@ -14,17 +14,17 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import findings_cmd
+from leadsman_cli.cli import findings_cmd
 
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
 
 
 def _mock(monkeypatch, payload):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/findings").mock(return_value=Response(200, json=payload))
 
 

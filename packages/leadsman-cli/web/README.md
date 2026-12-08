@@ -1,8 +1,8 @@
-# kube-q Web Terminal
+# leadsman-cli Web Terminal
 
-xterm.js terminal that runs `kq` in a pseudo-terminal (PTY) and relays bytes via WebSocket. Zero TypeScript logic — Python handles everything.
+xterm.js terminal that runs `ld` in a pseudo-terminal (PTY) and relays bytes via WebSocket. Zero TypeScript logic — Python handles everything.
 
-Requires Node.js 20+ and `kq` installed on the machine running the server.
+Requires Node.js 20+ and `ld` installed on the machine running the server.
 
 ---
 
@@ -21,14 +21,14 @@ That's it. `npm run dev` starts both the Next.js server and the PTY WebSocket se
 ## How it works
 
 ```
-Browser (xterm.js)  ←→  WebSocket (/pty-ws)  ←→  pty-server.mjs  ←→  kq process (PTY)
+Browser (xterm.js)  ←→  WebSocket (/pty-ws)  ←→  pty-server.mjs  ←→  ld process (PTY)
 ```
 
-- `pty-server.mjs` — spawns `kq` in a pseudo-terminal per WebSocket connection; sends raw bytes both ways
+- `pty-server.mjs` — spawns `ld` in a pseudo-terminal per WebSocket connection; sends raw bytes both ways
 - `components/PtyTerminal.tsx` — ~150 lines; connects xterm.js to the WebSocket; handles resize
 - `app/page.tsx` — 5 lines; renders `<PtyTerminal />`
 
-All REPL logic (slash commands, streaming, HITL, history, file attachments) is handled by the Python `kq` binary. Nothing is reimplemented in TypeScript.
+All REPL logic (slash commands, streaming, HITL, history, file attachments) is handled by the Python `ld` binary. Nothing is reimplemented in TypeScript.
 
 ---
 
@@ -48,13 +48,13 @@ npm run start     # starts Next.js + PTY WebSocket server on the same port
 Add your backend settings to the project root `.env` file:
 
 ```bash
-KUBE_Q_URL=http://localhost:8000
-KUBE_Q_API_KEY=your-api-key   # if your server requires auth
+LEADSMAN_CLI_URL=http://localhost:8000
+LEADSMAN_CLI_API_KEY=your-api-key   # if your server requires auth
 ```
 
-The PTY server reads the project root `.env` and `~/.kube-q/.env` at startup and forwards all variables to the spawned `kq` process. Shell environment variables take precedence over both files.
+The PTY server reads the project root `.env` and `~/.leadsman-cli/.env` at startup and forwards all variables to the spawned `ld` process. Shell environment variables take precedence over both files.
 
-Alternatively, set `KUBE_Q_URL` (and other `KUBE_Q_*` vars) in your shell before running `npm run dev`.
+Alternatively, set `LEADSMAN_CLI_URL` (and other `LEADSMAN_CLI_*` vars) in your shell before running `npm run dev`.
 
 ```bash
 # Dev only — override the PTY WebSocket port (default: 3001)

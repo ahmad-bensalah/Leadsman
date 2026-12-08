@@ -43,9 +43,9 @@ def client(app):
 def auth_settings(monkeypatch):
     """Enable auth by monkeypatching settings properties."""
     from app.core import config
-    monkeypatch.setattr(config.settings, "KUBEINTELLECT_ADMIN_KEYS",    "ki-test-admin")
-    monkeypatch.setattr(config.settings, "KUBEINTELLECT_OPERATOR_KEYS", "ki-test-operator")
-    monkeypatch.setattr(config.settings, "KUBEINTELLECT_READONLY_KEYS", "ki-test-readonly")
+    monkeypatch.setattr(config.settings, "LEADSMAN_ADMIN_KEYS",    "ki-test-admin")
+    monkeypatch.setattr(config.settings, "LEADSMAN_OPERATOR_KEYS", "ki-test-operator")
+    monkeypatch.setattr(config.settings, "LEADSMAN_READONLY_KEYS", "ki-test-readonly")
     # Force property re-evaluation by patching the raw strings
     monkeypatch.setattr(
         type(config.settings), "admin_keys",
@@ -91,7 +91,7 @@ class TestHealthz:
 
 class TestAuth:
     _body = {
-        "model": "kubeintellect",
+        "model": "leadsman",
         "messages": [{"role": "user", "content": "get all pods"}],
         "stream": True,
     }

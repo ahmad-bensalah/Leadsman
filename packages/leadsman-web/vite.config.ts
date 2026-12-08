@@ -6,7 +6,7 @@ export default defineConfig({
   base: "/ui/",
   plugins: [react(), tailwindcss()],
   build: {
-    outDir: "../kubeintellect-server/app/web_dist",
+    outDir: "../leadsman-server/app/web_dist",
     emptyOutDir: true,
     // Never inline a file as a data: URI: the server's Content-Security-Policy refuses such fonts.
     assetsInlineLimit: 0,

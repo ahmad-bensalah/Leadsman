@@ -13,7 +13,7 @@ scheduled before Postgres accepts connections. `init_memory` used to log one WAR
 `_pool = None` and return **before starting any background task**, so nothing was left running
 that could ever try again: episodes, the knowledge graph, consolidation, preference learning,
 promotion and prospective recheck were all dead for the life of the process, and only a restart
-could bring them back. Nothing said so afterwards — `/healthz`, `/v5/status` and `kubeintellect
+could bring them back. Nothing said so afterwards — `/healthz`, `/v5/status` and `leadsman
 status` reported no memory state at all, `enqueue_observation` dropped every observation
 silently, and an empty knowledge graph looks exactly like a cluster nothing has happened in.
 That is the worst place in this system for a silent failure: memory is the axis the product is

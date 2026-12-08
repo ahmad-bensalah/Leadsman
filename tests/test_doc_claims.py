@@ -61,7 +61,7 @@ def test_fix_rewrites_only_the_digits(tmp_path, monkeypatch):
     """
     checker = _load_checker()
     (tmp_path / "sample.md").write_text(
-        "KubeIntellect ships **23 built-in playbooks** — deterministic.\n", encoding="utf-8"
+        "Leadsman ships **23 built-in playbooks** — deterministic.\n", encoding="utf-8"
     )
     monkeypatch.setattr(checker, "_DOCS", tmp_path)
 
@@ -69,7 +69,7 @@ def test_fix_rewrites_only_the_digits(tmp_path, monkeypatch):
 
     assert changed == 1
     assert (tmp_path / "sample.md").read_text(encoding="utf-8") == (
-        "KubeIntellect ships **24 built-in playbooks** — deterministic.\n"
+        "Leadsman ships **24 built-in playbooks** — deterministic.\n"
     )
 
 
@@ -167,7 +167,7 @@ class TestTheFormatDriftNumberIsMeasured:
         """The same property the suite count needed: a number in a doc describes the repo."""
         checker = _load_checker()
         root = Path(__file__).resolve().parent.parent
-        phantom = root / "packages" / "ki-protocol" / "ki_protocol" / "zz_guard_phantom.py"
+        phantom = root / "packages" / "leadsman-protocol" / "leadsman_protocol" / "zz_guard_phantom.py"
         before = checker._format_drift_count()
         phantom.write_text("x = {  'deliberately' :'unformatted'}\n", encoding="utf-8")
         try:
@@ -274,7 +274,7 @@ class TestEveryCountClaimIsCovered:
     def test_a_wrong_count_in_a_live_doc_is_caught(self, tmp_path, monkeypatch):
         """Red-green against a new input rather than a revert: plant one and prove it fails."""
         planted = tmp_path / "faq.md"
-        planted.write_text("KubeIntellect ships **7 deterministic playbooks** today.\n", encoding="utf-8")
+        planted.write_text("Leadsman ships **7 deterministic playbooks** today.\n", encoding="utf-8")
         monkeypatch.setattr(type(self), "_population", staticmethod(lambda: [planted]))
         with pytest.raises(AssertionError, match="playbook count says 7"):
             self.test_no_doc_states_a_count_the_code_disagrees_with()
@@ -294,7 +294,7 @@ class TestAPinnedImageTagIsAClaimToo:
     an image that cannot start at all:
 
         $ docker run --rm --entrypoint python \
-              ghcr.io/mskazemi/kubeintellect:2.3.1 -c "import uvicorn"
+              ghcr.io/ahmad-bensalah/leadsman:2.3.1 -c "import uvicorn"
         ModuleNotFoundError: No module named 'uvicorn'
 
     That is #158, fixed 08-21 — after every image those tags point at was built.
@@ -323,7 +323,7 @@ class TestAPinnedImageTagIsAClaimToo:
         docs = tmp_path / "docs"
         docs.mkdir()
         (docs / "planted.md").write_text(
-            "docker pull ghcr.io/mskazemi/kubeintellect:1.0.0\n", encoding="utf-8")
+            "docker pull ghcr.io/ahmad-bensalah/leadsman:1.0.0\n", encoding="utf-8")
         (tmp_path / "README.md").write_text("nothing pinned here\n", encoding="utf-8")
         monkeypatch.setattr(mod, "_DOCS", docs)
         monkeypatch.setattr(mod, "_ROOT", tmp_path)
@@ -341,7 +341,7 @@ class TestAPinnedImageTagIsAClaimToo:
         docs = tmp_path / "docs"
         docs.mkdir()
         (docs / "planted.md").write_text(
-            "oci://ghcr.io/mskazemi/charts/kubeintellect:1.0.0\n", encoding="utf-8")
+            "oci://ghcr.io/ahmad-bensalah/charts/leadsman:1.0.0\n", encoding="utf-8")
         (tmp_path / "README.md").write_text("\n", encoding="utf-8")
         monkeypatch.setattr(mod, "_DOCS", docs)
         monkeypatch.setattr(mod, "_ROOT", tmp_path)
@@ -351,15 +351,15 @@ class TestAPinnedImageTagIsAClaimToo:
         assert len(mod._check_image_tags()) == 1
 
     def test_the_docker_hub_mirror_is_checked_as_well(self, tmp_path, monkeypatch):
-        # The README offered `kazemi/kubeintellect:2.5.0` as the mirror of a newer
+        # The README offered `kazemi/leadsman:2.5.0` as the mirror of a newer
         # GHCR tag two releases running, because only the GHCR spelling was matched.
         mod = _load_checker()
         docs = tmp_path / "docs"
         docs.mkdir()
         (docs / "planted.md").write_text(
-            "mirrored to Docker Hub as `kazemi/kubeintellect:1.0.0`\n"
-            "docker pull docker.io/kazemi/kubeintellect:1.0.0\n"
-            "docker pull ghcr.io/mskazemi/kubeintellect:2.4.1\n", encoding="utf-8")
+            "mirrored to Docker Hub as `kazemi/leadsman:1.0.0`\n"
+            "docker pull docker.io/kazemi/leadsman:1.0.0\n"
+            "docker pull ghcr.io/ahmad-bensalah/leadsman:2.4.1\n", encoding="utf-8")
         (tmp_path / "README.md").write_text("\n", encoding="utf-8")
         monkeypatch.setattr(mod, "_DOCS", docs)
         monkeypatch.setattr(mod, "_ROOT", tmp_path)
@@ -400,14 +400,14 @@ class TestAPinnedImageTagIsAClaimToo:
         assert self._plant(tmp_path, monkeypatch, "docs/deploy.md", line) == []
 
     @pytest.mark.parametrize("relative, text", [
-        ("deploy/helm/kubeintellect/values-aws.yaml.example",
-         "#   docker pull ghcr.io/mskazemi/kubeintellect:2.2.0\n"),
-        ("deploy/helm/kubeintellect/values-production.yaml.example",
+        ("deploy/helm/leadsman/values-aws.yaml.example",
+         "#   docker pull ghcr.io/ahmad-bensalah/leadsman:2.2.0\n"),
+        ("deploy/helm/leadsman/values-production.yaml.example",
          '  tag: ""   # empty = the chart appVersion; pin explicitly, e.g. "2.2.0"\n'),
-        ("deploy/helm/kubeintellect/README.md",
+        ("deploy/helm/leadsman/README.md",
          "To pin a specific chart version, add `--version 2.2.0`.\n"),
-        ("deploy/helm/kubeintellect/Chart.yaml", "version: 2.4.1\n"),
-        ("deploy/helm/kubeintellect/Chart.yaml", 'appVersion: "2.4.1"\n'),
+        ("deploy/helm/leadsman/Chart.yaml", "version: 2.4.1\n"),
+        ("deploy/helm/leadsman/Chart.yaml", 'appVersion: "2.4.1"\n'),
     ])
     def test_a_stale_pin_in_the_deployment_files_is_caught(
         self, tmp_path, monkeypatch, relative, text
@@ -419,7 +419,7 @@ class TestAPinnedImageTagIsAClaimToo:
     def test_the_chart_api_version_is_not_a_release_pin(self, tmp_path, monkeypatch):
         text = 'apiVersion: v2\nversion: 2.8.0\nappVersion: "2.8.0"\n'
         assert self._plant(
-            tmp_path, monkeypatch, "deploy/helm/kubeintellect/Chart.yaml", text) == []
+            tmp_path, monkeypatch, "deploy/helm/leadsman/Chart.yaml", text) == []
 
     def test_the_changelog_keeps_its_history(self, tmp_path, monkeypatch):
         # History is supposed to name the version it happened to.
@@ -427,7 +427,7 @@ class TestAPinnedImageTagIsAClaimToo:
         docs = tmp_path / "docs"
         docs.mkdir()
         (docs / "CHANGELOG.md").write_text(
-            "shipped ghcr.io/mskazemi/kubeintellect:1.0.0\n", encoding="utf-8")
+            "shipped ghcr.io/ahmad-bensalah/leadsman:1.0.0\n", encoding="utf-8")
         (tmp_path / "README.md").write_text("\n", encoding="utf-8")
         monkeypatch.setattr(mod, "_DOCS", docs)
         monkeypatch.setattr(mod, "_ROOT", tmp_path)

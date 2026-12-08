@@ -1,50 +1,50 @@
 # Web UI
 
-kube-q includes a browser-based terminal that runs the full `kq` REPL in any browser. No client-side logic is duplicated — xterm.js renders bytes relayed from a real `kq` process running in a pseudo-terminal (PTY) on the server. All slash commands, streaming, HITL, session history, and file attachments work exactly as in the terminal.
+leadsman-cli includes a browser-based terminal that runs the full `ld` REPL in any browser. No client-side logic is duplicated — xterm.js renders bytes relayed from a real `ld` process running in a pseudo-terminal (PTY) on the server. All slash commands, streaming, HITL, session history, and file attachments work exactly as in the terminal.
 
 ```
-Browser (xterm.js) ←→ WebSocket (/pty-ws) ←→ node-pty ←→ kq process
+Browser (xterm.js) ←→ WebSocket (/pty-ws) ←→ node-pty ←→ ld process
 ```
 
 ---
 
 ## Docker (recommended)
 
-The Docker image bundles everything: the Python `kq` CLI, the Next.js frontend, and the PTY WebSocket server.
+The Docker image bundles everything: the Python `ld` CLI, the Next.js frontend, and the PTY WebSocket server.
 
 ### Run
 
 ```bash
 docker run -p 3000:3000 \
-  -e KUBE_Q_URL=https://kube-q.example.com \
-  -e KUBE_Q_API_KEY=your-key \
-  ghcr.io/mskazemi/kube_q:latest
+  -e LEADSMAN_CLI_URL=https://leadsman-cli.example.com \
+  -e LEADSMAN_CLI_API_KEY=your-key \
+  ghcr.io/ahmad-bensalah/leadsman_cli:latest
 ```
 
-Open `http://localhost:3000`. Each browser tab gets its own independent `kq` process.
+Open `http://localhost:3000`. Each browser tab gets its own independent `ld` process.
 
 ### Environment variables
 
 | Variable | Required | Description |
 |---|---|---|
-| `KUBE_Q_URL` | Yes | kube-q API base URL |
-| `KUBE_Q_API_KEY` | When auth is enabled | API key for the backend |
-| `KUBE_Q_MODEL` | No | Model name (default: `kubeintellect-v2`) |
-| `KUBE_Q_USER_NAME` | No | Display name shown in the prompt |
+| `LEADSMAN_CLI_URL` | Yes | leadsman-cli API base URL |
+| `LEADSMAN_CLI_API_KEY` | When auth is enabled | API key for the backend |
+| `LEADSMAN_CLI_MODEL` | No | Model name (default: `leadsman-v2`) |
+| `LEADSMAN_CLI_USER_NAME` | No | Display name shown in the prompt |
 | `PORT` | No | HTTP port (default: `3000`) |
-| `KUBE_Q_SKIP_HEALTH_CHECK` | No | Set `true` to skip startup health check |
+| `LEADSMAN_CLI_SKIP_HEALTH_CHECK` | No | Set `true` to skip startup health check |
 | `PTY_AUTH_TOKEN` | No | Require clients to supply this token on the WebSocket; when unset, auth is disabled |
 
 ### Build your own image
 
 ```bash
-git clone https://github.com/MSKazemi/kubeintellect.git
-cd kubeintellect/v4/packages/kube-q
-docker build -t kube-q-web .
-docker run -p 3000:3000 -e KUBE_Q_URL=... kube-q-web
+git clone https://github.com/ahmad-bensalah/Leadsman.git
+cd leadsman/v4/packages/leadsman-cli
+docker build -t leadsman-cli-web .
+docker run -p 3000:3000 -e LEADSMAN_CLI_URL=... leadsman-cli-web
 ```
 
-The Dockerfile is a multi-stage build: Node builder compiles Next.js, runtime stage installs `kube-q` from PyPI and copies the built app. No `.env` is baked into the image — inject everything at runtime.
+The Dockerfile is a multi-stage build: Node builder compiles Next.js, runtime stage installs `leadsman-cli` from PyPI and copies the built app. No `.env` is baked into the image — inject everything at runtime.
 
 ---
 
@@ -54,10 +54,10 @@ The web terminal can be embedded in any parent page. The `NEXT_PUBLIC_BASE_PATH`
 
 ```bash
 docker run -p 3000:3000 \
-  -e KUBE_Q_URL=https://kube-q.example.com \
-  -e KUBE_Q_API_KEY=your-key \
+  -e LEADSMAN_CLI_URL=https://leadsman-cli.example.com \
+  -e LEADSMAN_CLI_API_KEY=your-key \
   -e NEXT_PUBLIC_BASE_PATH=/kq \
-  ghcr.io/mskazemi/kube_q:latest
+  ghcr.io/ahmad-bensalah/leadsman_cli:latest
 ```
 
 The app is then available at `http://host:3000/kq` and can be embedded:
@@ -72,7 +72,7 @@ The app is then available at `http://host:3000/kq` and can be embedded:
 
 ## Development setup
 
-Run Next.js and the PTY server locally (Node.js 20+ required, and `kq` must be installed):
+Run Next.js and the PTY server locally (Node.js 20+ required, and `ld` must be installed):
 
 ```bash
 cd web
@@ -82,7 +82,7 @@ npm run dev        # starts Next.js on :3000 and PTY server on :3001
 
 Open `http://localhost:3000`.
 
-To point the PTY at a different `kube-q` binary:
+To point the PTY at a different `leadsman-cli` binary:
 
 ```bash
 PTY_CMD=/path/to/kq npm run dev
@@ -115,7 +115,7 @@ A coloured status dot in the toolbar reflects the live WebSocket state:
 | `connecting…` | Opening the WebSocket for the first time |
 | `connected` | Byte relay is live |
 | `reconnecting — retry in Ns` | Unexpected close; counting down to the next attempt |
-| `ended` | Clean close (WebSocket code 1000) — the `kq` process exited |
+| `ended` | Clean close (WebSocket code 1000) — the `ld` process exited |
 | `error` | Auth failure (1008) or max reconnect attempts reached |
 
 Unexpected disconnects trigger an exponential-backoff reconnect loop (up to 8 attempts, 1s → 15s) with inline "Reconnecting in Ns…" messages in the terminal. A clean close or auth failure stops the loop.
@@ -124,13 +124,13 @@ Unexpected disconnects trigger an exponential-backoff reconnect loop (up to 8 at
 
 ## Auth token gate
 
-To restrict who can spawn a `kq` process, set `PTY_AUTH_TOKEN` on the server:
+To restrict who can spawn a `ld` process, set `PTY_AUTH_TOKEN` on the server:
 
 ```bash
 docker run -p 3000:3000 \
-  -e KUBE_Q_URL=https://kube-q.example.com \
+  -e LEADSMAN_CLI_URL=https://leadsman-cli.example.com \
   -e PTY_AUTH_TOKEN=$(openssl rand -hex 32) \
-  ghcr.io/mskazemi/kube_q:latest
+  ghcr.io/ahmad-bensalah/leadsman_cli:latest
 ```
 
 Clients must supply the matching token via the `?token=` query parameter on the WebSocket URL. The frontend has a **🔑 Token** toolbar button that prompts for the token and stores it in `sessionStorage` (per-tab, cleared when the tab closes). A wrong or missing token is rejected with WebSocket close code `1008`, and the terminal shows an "Authentication failed" message with the token prompt re-opened.
@@ -141,4 +141,4 @@ Leave `PTY_AUTH_TOKEN` unset for local development — the server logs `auth: di
 
 ## Per-connection isolation
 
-Each WebSocket connection spawns a separate `kq` process in its own PTY. Sessions are completely isolated — one browser tab cannot see another's session. Closing the tab kills the `kq` process.
+Each WebSocket connection spawns a separate `ld` process in its own PTY. Sessions are completely isolated — one browser tab cannot see another's session. Closing the tab kills the `ld` process.

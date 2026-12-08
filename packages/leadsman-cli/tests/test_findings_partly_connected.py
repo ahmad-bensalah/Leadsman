@@ -7,7 +7,7 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import findings_cmd
+from leadsman_cli.cli import findings_cmd
 
 _PARTIAL = [
     {"name": "get pods -A", "connected": True},
@@ -17,9 +17,9 @@ _PARTIAL = [
 
 @pytest.fixture(autouse=True)
 def _server(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     monkeypatch.setenv("COLUMNS", "200")
 
 

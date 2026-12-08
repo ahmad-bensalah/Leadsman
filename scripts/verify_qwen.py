@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""Verify KubeIntellect can talk to Qwen Cloud / DashScope — no cluster needed.
+"""Verify Leadsman can talk to Qwen Cloud / DashScope — no cluster needed.
 
 Runs the REAL LLM factory (app.core.llm) so it exercises exactly the code path
-the agent uses. Checks two things that matter for KubeIntellect:
+the agent uses. Checks two things that matter for Leadsman:
 
   1. Chat completion works against the configured Qwen model (coordinator tier).
   2. Tool / function calling works (the ReAct subagents depend on this).
@@ -50,7 +50,7 @@ def get_pod_status(namespace: str, pod: str) -> str:
 def main() -> None:
     from app.core.config import settings
 
-    print("── KubeIntellect ↔ Qwen Cloud connectivity check ──")
+    print("── Leadsman ↔ Qwen Cloud connectivity check ──")
     print(f"provider    : {settings.LLM_PROVIDER}")
     print(f"base_url    : {settings.OPENAI_BASE_URL or '(default api.openai.com)'}")
     print(f"coordinator : {settings.OPENAI_COORDINATOR_MODEL}")
@@ -92,7 +92,7 @@ def main() -> None:
     _ok(f"tool calling works — model called: {calls[0].get('name')}({calls[0].get('args')})")
 
     print()
-    _ok("Qwen Cloud is ready for KubeIntellect. You can deploy to Alibaba ACK next.")
+    _ok("Qwen Cloud is ready for Leadsman. You can deploy to Alibaba ACK next.")
 
 
 if __name__ == "__main__":

@@ -558,7 +558,7 @@ def _reapprove_without_ledger(
         "type": "hitl", "command": cmd, "stdin": stdin, "risk_level": "high",
         "always_confirm": True, "approval_token": token,
         "human_summary": (
-            f"The effect log is unavailable ({reason[:200]}), so KubeIntellect cannot tell "
+            f"The effect log is unavailable ({reason[:200]}), so Leadsman cannot tell "
             f"whether this irreversible action already ran. Approve only after checking the "
             f"cluster: `{cmd}`"),
         "effect_guard": {"purpose": "reapprove", "effect_log": "unavailable"},

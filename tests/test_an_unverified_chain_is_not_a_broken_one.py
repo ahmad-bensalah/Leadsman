@@ -13,7 +13,7 @@ statement about records nobody looked at, and on the unreadable path it also con
 same postmortem's own summary line, which says the recorder could not be read.
 
 Why it matters more than the wording: a tamper alarm is only worth printing if it is never
-printed when nothing was tampered with. `kq replay` already separates unverified from intact
+printed when nothing was tampered with. `ld replay` already separates unverified from intact
 with its own exit code 4 for exactly this reason — this file applies the same rule one surface
 over.
 """

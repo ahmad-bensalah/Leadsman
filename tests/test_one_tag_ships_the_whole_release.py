@@ -1,7 +1,7 @@
 """T54 — one `v*` tag ships a *complete* release, or says which channel it does not reach.
 
 A release here is not one artifact. A tag fans out to a container image on two registries, three
-PyPI distributions, a Helm chart, four frozen `kq` binaries and, downstream of those, a krew
+PyPI distributions, a Helm chart, four frozen `ld` binaries and, downstream of those, a krew
 plugin manifest — published by five independent workflows that never speak to each other. The
 failure mode that costs a version is not a red build; it is a release that is *partly* green:
 four channels updated, one silently left on the previous version, and a release page that looks
@@ -49,7 +49,7 @@ ON = True
 
 @dataclass(frozen=True)
 class Channel:
-    """One place a user can install KubeIntellect from, and how a release reaches it."""
+    """One place a user can install Leadsman from, and how a release reaches it."""
 
     key: str
     what: str
@@ -64,7 +64,7 @@ class Channel:
 
 CHANNELS: tuple[Channel, ...] = (
     Channel("image", "Container image on GHCR and Docker Hub", "tag", "docker-publish.yml"),
-    Channel("pypi", "kubeintellect, kube-q, ki-protocol on PyPI", "tag", "publish.yml"),
+    Channel("pypi", "leadsman, leadsman-cli, leadsman-protocol on PyPI", "tag", "publish.yml"),
     Channel("binaries", "kq_{os}_{arch}.tar.gz on the GitHub release", "tag",
             "release-binaries.yml"),
     Channel(
@@ -74,10 +74,10 @@ CHANNELS: tuple[Channel, ...] = (
         "tag",
         "helm-publish.yml",
     ),
-    Channel("krew-index", "kubectl kubeintellect — PR to kubernetes-sigs/krew-index", "release", "krew.yml"),
+    Channel("krew-index", "kubectl leadsman — PR to kubernetes-sigs/krew-index", "release", "krew.yml"),
     Channel(
         "snap",
-        "kubeintellect snap on the Snap Store",
+        "leadsman snap on the Snap Store",
         "manual",
         "snap.yml",
         reason=(
@@ -91,7 +91,7 @@ CHANNELS: tuple[Channel, ...] = (
     ),
     Channel(
         "homebrew-tap",
-        "brew install from MSKazemi/homebrew-kube-q",
+        "brew install from MSKazemi/homebrew-leadsman-cli",
         "manual",
         None,
         reason=(

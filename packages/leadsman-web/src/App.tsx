@@ -15,7 +15,7 @@ function Header() {
   const auth = useAuth();
   return (
     <header className="flex flex-wrap items-center gap-x-7 gap-y-2 bg-ink px-6 py-2 text-white">
-      <span className="text-[17px] font-semibold">KubeIntellect</span>
+      <span className="text-[17px] font-semibold">Leadsman</span>
       <nav aria-label="Main" className="flex flex-1 flex-wrap gap-1">
         <NavLink to="/" end className={tab}>
           Now

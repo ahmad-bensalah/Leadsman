@@ -45,7 +45,7 @@ for entry in "${SCENARIOS[@]}"; do
 
   echo "=== recording $stem -- $title ==="
   asciinema rec "$cast" \
-    --title "KubeIntellect -- $title" \
+    --title "Leadsman -- $title" \
     --idle-time-limit 2.5 \
     --overwrite \
     --command "bash $DEMO_DIR/_one_cast.sh '$DEMO_DIR' '$scen' '$BASE_URL' '$CONTEXT' '$NS' '$gates' $extra" \

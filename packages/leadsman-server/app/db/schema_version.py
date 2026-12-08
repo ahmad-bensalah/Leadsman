@@ -1,6 +1,6 @@
 """Schema versioning — make a stale or downgraded database loud instead of silent (A11).
 
-`schema.sql` is applied by hand (`kubeintellect db-init`) and is written to be idempotent:
+`schema.sql` is applied by hand (`leadsman db-init`) and is written to be idempotent:
 `CREATE TABLE IF NOT EXISTS`, `ALTER TABLE … ADD COLUMN IF NOT EXISTS`. Re-running it is safe,
 which is genuinely useful — and it is also why, until 2026-08-28, **nothing recorded that it had
 ever been run.** The database held no version, no fingerprint and no application timestamp, so
@@ -70,7 +70,7 @@ def _ddl_only(sql: str) -> str:
 
 
 def schema_sql() -> str:
-    """The shipped `schema.sql`, read the same way `kubeintellect db-init` reads it."""
+    """The shipped `schema.sql`, read the same way `leadsman db-init` reads it."""
     import importlib.resources as pkg_resources
     return pkg_resources.files("app.db").joinpath("schema.sql").read_text(encoding="utf-8")
 
@@ -130,7 +130,7 @@ async def check_schema(pool: Any) -> dict[str, Any]:
             "state": "unrecorded", "expected_version": SCHEMA_VERSION, "applied_version": None,
             "matches": False,
             "reason": ("no row in schema_migrations — this database predates the ledger or has "
-                       "never had `kubeintellect db-init` run against it; the schema this build "
+                       "never had `leadsman db-init` run against it; the schema this build "
                        "writes to is unverified"),
         }
         logger.warning(f"schema: {_state['reason']}")
@@ -150,9 +150,9 @@ async def check_schema(pool: Any) -> dict[str, Any]:
         )
     elif not matches:
         state, reason = "stale", (
-            "schema.sql has changed since `kubeintellect db-init` last ran. Columns this build "
+            "schema.sql has changed since `leadsman db-init` last ran. Columns this build "
             "writes to may not exist, and every memory/recorder/audit write is fire-and-forget — "
-            "the failure is logged and swallowed, not raised. Run `kubeintellect db-init`."
+            "the failure is logged and swallowed, not raised. Run `leadsman db-init`."
         )
     elif not recorded_fp:
         state, reason = "current", (

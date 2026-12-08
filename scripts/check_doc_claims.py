@@ -78,7 +78,7 @@ def _canonical() -> Canonical:
     # promql-only detector was refused) — and that comment said 21 while the tree carried 19, from 2026-08-23 until it was gated here.
     # A number living in a source comment is exactly the kind no gate was watching.
     playbook_dir = (
-        _ROOT / "v4" / "packages" / "kubeintellect-server" / "app" / "agent" / "playbooks"
+        _ROOT / "v4" / "packages" / "leadsman-server" / "app" / "agent" / "playbooks"
     )
     promql_count = sum(
         len(re.findall(r"^\s*promql:", f.read_text(encoding="utf-8"), re.M))
@@ -236,8 +236,8 @@ def _format_drift_count() -> int | None:
     reason the suite count is: a number published in a doc has to be a property of the
     repository, not of whoever happened to run the gate. Returns ``None`` if ruff cannot run.
     """
-    tracked = _files_this_tree_ships(_V4, "packages/kubeintellect-server/app", "*.py") or set()
-    tracked |= _files_this_tree_ships(_V4, "packages/ki-protocol", "*.py") or set()
+    tracked = _files_this_tree_ships(_V4, "packages/leadsman-server/app", "*.py") or set()
+    tracked |= _files_this_tree_ships(_V4, "packages/leadsman-protocol", "*.py") or set()
     if not tracked:
         return None
     try:
@@ -278,8 +278,8 @@ def _measured_claims() -> tuple[list[_Claim], list[str]]:
     for label, rootdir, pattern, contributing in (
         ("server suite", _V4, r"Server suite \((\d+) tests\)",
          r"# server \(~(\d+) tests\)"),
-        ("kq CLI suite", _V4 / "packages" / "kube-q", r"kq CLI suite \((\d+) tests\)",
-         r"# kq CLI \(~(\d+) tests\)"),
+        ("ld CLI suite", _V4 / "packages" / "leadsman-cli", r"ld CLI suite \((\d+) tests\)",
+         r"# ld CLI \(~(\d+) tests\)"),
     ):
         actual = _collect_count(rootdir)
         if actual is None:
@@ -317,7 +317,7 @@ def _numeric_claims(c: Canonical) -> list[_Claim]:
         # A safety comment, not a doc: what the shipped promql queries do and do not cover.
         # It is checked here because it is a number about the tree, and nothing else was
         # watching it -- it read 21 against a tree of 19 for over two weeks.
-        ("root:v4/packages/kubeintellect-server/app/detectors/models.py",
+        ("root:v4/packages/leadsman-server/app/detectors/models.py",
          r"The (\d+) `promql:` queries in the shipped playbooks", c.promql_count,
          "shipped promql count"),
         ("agent-behaviors.md", r"Playbooks shipped \((\d+)\)", pc, "playbook count"),
@@ -397,17 +397,17 @@ def _check_providers(c: Canonical) -> list[str]:
     return []
 
 
-# ── Exit-code tables: what a `kq` command documents vs what it can return ─────
+# ── Exit-code tables: what a `ld` command documents vs what it can return ─────
 #
 # The exit tables in cli-reference.md are the machine-readable half of the CLI's
-# contract — a script writes `kq replay X || case $? in …` against them. They were
-# hand-written prose that nothing checked, and `kq replay` documented five codes
+# contract — a script writes `ld replay X || case $? in …` against them. They were
+# hand-written prose that nothing checked, and `ld replay` documented five codes
 # while returning six. A missing row is worse than a missing paragraph: the script
 # does not fail, it takes the wrong branch.
 
-_CLI_DIR = _V4 / "packages" / "kube-q" / "kube_q" / "cli"
+_CLI_DIR = _V4 / "packages" / "leadsman-cli" / "leadsman_cli" / "cli"
 _EXIT_DOC = "cli-reference.md"
-_EXIT_HEADING = re.compile(r"^#{2,3} `kq ([a-z0-9-]+)[`\s]")
+_EXIT_HEADING = re.compile(r"^#{2,3} `ld ([a-z0-9-]+)[`\s]")
 _EXIT_ROW = re.compile(r"^\|\s*`(\d+)`\s*\|")
 
 
@@ -427,7 +427,7 @@ def _flatten_return(value: ast.expr) -> list[ast.expr]:
     """Every expression one ``return`` statement can actually hand back.
 
     ``return 0 if asked_for_help else 2`` is two exit codes wearing one statement —
-    which is exactly where `kq replay`'s undocumented ``2`` was hiding.
+    which is exactly where `ld replay`'s undocumented ``2`` was hiding.
     """
     if isinstance(value, ast.IfExp):
         return _flatten_return(value.body) + _flatten_return(value.orelse)
@@ -457,8 +457,8 @@ def _returns_of(fn: ast.AST) -> tuple[set[int], set[str], list[str]]:
 def _exit_codes_of(module: Path) -> tuple[set[int], list[str]]:
     """Every status ``run(argv)`` can return, plus a note for anything unresolvable.
 
-    Helper returns are followed: `kq postmortem` returns ``_verdict_exit(...)`` and
-    `kq config` returns ``cmd_show()``/``cmd_reset(...)``, so a reader that stopped at
+    Helper returns are followed: `ld postmortem` returns ``_verdict_exit(...)`` and
+    `ld config` returns ``cmd_show()``/``cmd_reset(...)``, so a reader that stopped at
     ``run`` would conclude those commands return almost nothing and happily pass a
     table saying otherwise. Anything it still cannot read is reported as an error
     rather than skipped — a guard that quietly resolves less than it used to is a
@@ -503,7 +503,7 @@ def _exit_codes_of(module: Path) -> tuple[set[int], list[str]]:
 def _prose_lines(text: str) -> list[str]:
     """*text* with every fenced code line blanked, indices preserved.
 
-    Without this, `kq completion`'s own usage example ends its section three lines in:
+    Without this, `ld completion`'s own usage example ends its section three lines in:
     ``# bash — add to ~/.bashrc`` inside a ```bash fence is not a heading, but it is
     indistinguishable from one to anything matching on ``^#``.
     """
@@ -519,7 +519,7 @@ def _prose_lines(text: str) -> list[str]:
 
 
 def _doc_section(text: str, command: str) -> list[str] | None:
-    """The lines of the ``### `kq <command>`` section, or None if there is no such section."""
+    """The lines of the ``### `ld <command>`` section, or None if there is no such section."""
     lines = _prose_lines(text)
     start = None
     for i, line in enumerate(lines):
@@ -560,7 +560,7 @@ def _docstring_exit_codes(module: Path) -> set[int] | None:
 
     That docstring is not decoration: these commands ``print(__doc__)`` on a usage
     error, so it is the exit table the operator reads *at the moment they got one
-    wrong*. `kq replay`'s omitted the usage code ``2`` — the one code that block was
+    wrong*. `ld replay`'s omitted the usage code ``2`` — the one code that block was
     being printed to explain.
     """
     doc = ast.get_docstring(ast.parse(module.read_text(encoding="utf-8")))
@@ -582,13 +582,13 @@ def _docstring_exit_codes(module: Path) -> set[int] | None:
 
 
 def _check_exit_codes() -> list[str]:
-    """Assert every `kq` subcommand documents exactly the exit codes it can return."""
+    """Assert every `ld` subcommand documents exactly the exit codes it can return."""
     errors: list[str] = []
     text = _read(_EXIT_DOC)
     modules = sorted(_CLI_DIR.glob("*_cmd.py"))
     if not modules:
         return [
-            f"no kq subcommand modules under {_CLI_DIR} — the exit-code guard "
+            f"no ld subcommand modules under {_CLI_DIR} — the exit-code guard "
             f"checked nothing, which is not the same as finding nothing wrong"
         ]
     for module in modules:
@@ -598,7 +598,7 @@ def _check_exit_codes() -> list[str]:
         section = _doc_section(text, command)
         if section is None:
             errors.append(
-                f"{_EXIT_DOC}: there is no `kq {command}` section, but "
+                f"{_EXIT_DOC}: there is no `ld {command}` section, but "
                 f"{module.name} ships that command"
             )
             continue
@@ -606,7 +606,7 @@ def _check_exit_codes() -> list[str]:
         if documented is None:
             if codes - {0}:
                 errors.append(
-                    f"{_EXIT_DOC}: `kq {command}` has no exit-code table, but it can "
+                    f"{_EXIT_DOC}: `ld {command}` has no exit-code table, but it can "
                     f"exit {sorted(codes - {0})} as well as 0 — an undocumented "
                     f"non-zero exit is a branch no script can be written against"
                 )
@@ -617,7 +617,7 @@ def _check_exit_codes() -> list[str]:
                 detail.append(f"can return {sorted(codes - documented)} undocumented")
             if documented - codes:
                 detail.append(f"documents {sorted(documented - codes)} it cannot return")
-            errors.append(f"{_EXIT_DOC}: `kq {command}` " + "; ".join(detail))
+            errors.append(f"{_EXIT_DOC}: `ld {command}` " + "; ".join(detail))
         # Second surface, same claim: the usage text printed on a usage error.
         in_help = _docstring_exit_codes(module)
         if in_help is not None and in_help != codes:
@@ -635,13 +635,13 @@ def _check_exit_codes() -> list[str]:
 
 # ── Pinned container image tags ──────────────────────────────────────────────
 #
-# A documented `docker pull ghcr.io/mskazemi/kubeintellect:<v>` is an instruction,
+# A documented `docker pull ghcr.io/ahmad-bensalah/leadsman:<v>` is an instruction,
 # not a description, and nothing checked it until 2026-08-29. It had drifted three
 # ways at once: the README handed newcomers `2.2.0` (three releases old, and its
 # own /healthz answers `"version":"0+unknown"`), while `deploy/alibaba.md` pinned
 # `2.3.1` FOUR times — an image that cannot start at all:
 #
-#     $ docker run --rm --entrypoint python ghcr.io/mskazemi/kubeintellect:2.3.1 \
+#     $ docker run --rm --entrypoint python ghcr.io/ahmad-bensalah/leadsman:2.3.1 \
 #           -c "import uvicorn"
 #     ModuleNotFoundError: No module named 'uvicorn'
 #
@@ -654,10 +654,10 @@ def _check_exit_codes() -> list[str]:
 
 # The Docker Hub mirror is the same instruction under a second name: it read `2.5.0`
 # for two releases because only the GHCR spelling was matched. The lookbehind keeps
-# `ghcr.io/mskazemi/…` from matching a second time as its own `kazemi/…` suffix.
+# `ghcr.io/ahmad-bensalah/…` from matching a second time as its own `kazemi/…` suffix.
 _IMAGE_TAG_RE = re.compile(
     r"(?:ghcr\.io/mskazemi/(?:charts/)?|(?<![\w./-])(?:docker\.io/)?kazemi/)"
-    r"kubeintellect:(\d+\.\d+\.\d+)"
+    r"leadsman:(\d+\.\d+\.\d+)"
 )
 
 # Three more spellings of the same instruction, all found on 2026-12-03 still naming
@@ -674,7 +674,7 @@ _CHART_YAML_RE = re.compile(r"^(?:version|appVersion):\s*\"?(\d+\.\d+\.\d+)")
 
 def _current_version() -> str | None:
     """The version this tree ships, from the server distribution's metadata."""
-    pyproject = _V4 / "packages" / "kubeintellect-server" / "pyproject.toml"
+    pyproject = _V4 / "packages" / "leadsman-server" / "pyproject.toml"
     m = re.search(r'(?m)^version\s*=\s*"([^"]+)"', pyproject.read_text(encoding="utf-8"))
     return m.group(1) if m else None
 
@@ -684,10 +684,10 @@ def _check_image_tags() -> list[str]:
     if version is None:
         return ["SKIP image tags: could not read the version from the server pyproject"]
 
-    chart = _V4 / "deploy" / "helm" / "kubeintellect"
+    chart = _V4 / "deploy" / "helm" / "leadsman"
     surfaces = [_ROOT / "README.md"]
     surfaces += sorted(_DOCS.rglob("*.md"))
-    surfaces += sorted((_V4 / "packages" / "kube-q" / "docs").rglob("*.md"))
+    surfaces += sorted((_V4 / "packages" / "leadsman-cli" / "docs").rglob("*.md"))
     surfaces += sorted((_V4 / "deploy").rglob("*.md"))
     surfaces += sorted((_V4 / "deploy").rglob("*.yaml.example"))
     surfaces.append(chart / "Chart.yaml")

@@ -6,7 +6,7 @@
 2. does it **cover** every object the command will touch.
 
 A capture can be perfectly faithful and still hold 3 of 7 objects. Nothing recorded the gap:
-`restorable` stayed `True` and `capture_notes` stayed empty, so `ki_protocol/record.py` printed
+`restorable` stayed `True` and `capture_notes` stayed empty, so `leadsman_protocol/record.py` printed
 no warning mark and the postmortem counted it as restorable. Someone recovering from an incident
 would restore a subset believing they had restored everything -- safety invariant #1 (never
 report a result you do not have), at the rollback layer.

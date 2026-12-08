@@ -1,5 +1,5 @@
 ---
-title: KubeIntellect
+title: Leadsman
 emoji: ☸️
 colorFrom: indigo
 colorTo: blue
@@ -11,7 +11,7 @@ license: mit
 short_description: Replay synthetic Kubernetes incidents from an AI SRE
 models: []
 datasets:
-  - mskazemi/kubeintellect-synthetic-incidents
+  - mskazemi/leadsman-synthetic-incidents
 tags:
   - kubernetes
   - devops
@@ -23,9 +23,9 @@ tags:
   - multi-agent
 ---
 
-# ☸️ KubeIntellect — Human-governed AI SRE for Kubernetes
+# ☸️ Leadsman — Human-governed AI SRE for Kubernetes
 
-[KubeIntellect](https://github.com/MSKazemi/kubeintellect) answers questions about a Kubernetes
+[Leadsman](https://github.com/ahmad-bensalah/Leadsman) answers questions about a Kubernetes
 cluster by querying **kubectl**, **Prometheus** (PromQL) and **Loki** (LogQL). Changes to the
 cluster wait for your approval unless you turn on auto-approval, and role-based access control
 limits what a key may do. **You host it yourself.**
@@ -33,38 +33,38 @@ limits what a key may do. **You host it yourself.**
 ## What this Space is
 
 An **incident replay**. It walks through 24 synthetic incidents from the
-[`kubeintellect-synthetic-incidents`](https://huggingface.co/datasets/mskazemi/kubeintellect-synthetic-incidents)
+[`leadsman-synthetic-incidents`](https://huggingface.co/datasets/mskazemi/leadsman-synthetic-incidents)
 dataset: the question, the read-only evidence, the diagnosis and the proposed fix.
 
 The incidents are hand-templated. Nothing here runs against a cluster, asks a model or collects
 what you type, and a replay is not a sample of the product's answers. For a recording of a real
-`kq` session, see [kubeintellect.com/demo](https://kubeintellect.com/demo).
+`ld` session, see [leadsman.com/demo](https://leadsman.com/demo).
 
 ## Run it on your own cluster
 
 You need Python 3.12 or later and an OpenAI or Azure OpenAI API key.
 
 ```bash
-pip install kubeintellect
-kubeintellect init      # setup wizard
-kubeintellect serve     # API server on :8000
+pip install leadsman
+leadsman init      # setup wizard
+leadsman serve     # API server on :8000
 ```
 
 Then, in a second terminal:
 
 ```bash
-kq -q "why is my api-server pod crashlooping?"
+ld -q "why is my api-server pod crashlooping?"
 ```
 
 Container, Docker Compose and Helm instructions are in the
-[quick start](https://github.com/MSKazemi/kubeintellect#quick-start).
+[quick start](https://github.com/ahmad-bensalah/Leadsman#quick-start).
 
 ## Links
 
-- **Website** — <https://kubeintellect.com/>
-- **Source** — <https://github.com/MSKazemi/kubeintellect>
-- **PyPI** — [`kubeintellect`](https://pypi.org/project/kubeintellect/) · [`kube-q`](https://pypi.org/project/kube-q/)
-- **Dataset** — [`kubeintellect-synthetic-incidents`](https://huggingface.co/datasets/mskazemi/kubeintellect-synthetic-incidents) (MIT)
+- **Website** — <https://leadsman.com/>
+- **Source** — <https://github.com/ahmad-bensalah/Leadsman>
+- **PyPI** — [`leadsman`](https://pypi.org/project/leadsman/) · [`leadsman-cli`](https://pypi.org/project/leadsman-cli/)
+- **Dataset** — [`leadsman-synthetic-incidents`](https://huggingface.co/datasets/mskazemi/leadsman-synthetic-incidents) (MIT)
 - **Paper** — [*Journal of Grid Computing*, 10.1007/s10723-026-09837-6](https://doi.org/10.1007/s10723-026-09837-6)
   · [arXiv:2509.02449](https://arxiv.org/abs/2509.02449)
 
@@ -73,8 +73,8 @@ Created and maintained by **[Mohsen Seyedkazemi Ardebili](https://github.com/MSK
 ## Citation
 
 ```bibtex
-@article{seyedkazemiardebili2026kubeintellect,
-  title     = {KubeIntellect: A Modular LLM-Orchestrated Agent Framework for
+@article{seyedkazemiardebili2026leadsman,
+  title     = {Leadsman: A Modular LLM-Orchestrated Agent Framework for
                End-to-End Kubernetes Management},
   author    = {Seyedkazemi Ardebili, Mohsen and Bartolini, Andrea},
   journal   = {Journal of Grid Computing},

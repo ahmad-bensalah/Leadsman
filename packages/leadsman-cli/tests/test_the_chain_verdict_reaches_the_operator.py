@@ -5,7 +5,7 @@ running process ever called `verify_memory_chain`, so the tamper-evidence the me
 rests on was never evaluated. That fix put the verdict under `memory.chain` on `GET /healthz`
 and `GET /v1/v5/status`, and stopped there: `/healthz` is a kubelet probe endpoint, and no
 human reads one. An operator asking this product whether its memory can be trusted types
-`kq v5-status`, and it said nothing.
+`ld v5-status`, and it said nothing.
 
 The rendering is the part that can go wrong quietly, so the claims are specific:
 
@@ -29,7 +29,7 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import v5_status_cmd
+from leadsman_cli.cli import v5_status_cmd
 
 _BASE = {
     "arm": "v4", "version": "2.1.0", "cortex_v5_enabled": False,
@@ -57,9 +57,9 @@ def _chain(state: str, **over) -> dict:
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
 
 
 def _flat(text: str) -> str:

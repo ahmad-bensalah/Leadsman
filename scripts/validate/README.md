@@ -8,9 +8,9 @@ from a clean shell; no prior session state is needed.
 
 | Feature | ADR | Flag (default) | Endpoint / CLI |
 |---|---|---|---|
-| Anticipatory / predictive detection | 010 | `PREDICTIVE_DETECTION_ENABLED` (off) | `kq findings` (predicted rows) |
-| Grounded incident postmortems | 011 | `POSTMORTEM_ENABLED` (on, read-only), `POSTMORTEM_LLM_NARRATIVE` (off) | `GET /v1/episodes/{id}/postmortem`, `kq postmortem` |
-| Natural-language detector authoring | 012 | `NL_DETECTOR_AUTHORING_ENABLED` (off) | `POST /v1/detectors`, `kq detector` |
+| Anticipatory / predictive detection | 010 | `PREDICTIVE_DETECTION_ENABLED` (off) | `ld findings` (predicted rows) |
+| Grounded incident postmortems | 011 | `POSTMORTEM_ENABLED` (on, read-only), `POSTMORTEM_LLM_NARRATIVE` (off) | `GET /v1/episodes/{id}/postmortem`, `ld postmortem` |
+| Natural-language detector authoring | 012 | `NL_DETECTOR_AUTHORING_ENABLED` (off) | `POST /v1/detectors`, `ld detector` |
 
 ## Status (last validated 2026-06-19 on `kind-testbed-v2`)
 
@@ -91,7 +91,7 @@ seq-cited — this gates only the optional LLM narrative.)
 cd v4
 export POSTMORTEM_LLM_NARRATIVE=true     # enable the narrative path for this run
 # list candidate episodes (>= 8 events) from the flight recorder:
-docker exec v4-postgres-1 psql -U kubeintellect -d kubeintellect -t -c \
+docker exec v4-postgres-1 psql -U leadsman -d leadsman -t -c \
  "SELECT episode_id FROM decision_log GROUP BY episode_id HAVING count(*)>=8 ORDER BY count(*) DESC LIMIT 10;"
 # generate a postmortem (markdown) for one:
 uv run python - <<'PY'
@@ -132,18 +132,18 @@ and a **bounded shadow false-positive rate** over a 24h soak before any promotio
 ```bash
 # server must run with NL_DETECTOR_AUTHORING_ENABLED=true
 export NL_DETECTOR_AUTHORING_ENABLED=true        # then restart the server
-kq detector new "pods stuck terminating for more than 5 minutes"   # → staged as shadow
-kq detector list --status shadow
+ld detector new "pods stuck terminating for more than 5 minutes"   # → staged as shadow
+ld detector list --status shadow
 # ... wait 24h on a normally-running cluster ...
-kq detector shadow nl:<name>     # review firings: a good detector fires ~0 on healthy traffic
-kq detector promote nl:<name>    # only if precision is acceptable
-# or: kq detector reject nl:<name>
+ld detector shadow nl:<name>     # review firings: a good detector fires ~0 on healthy traffic
+ld detector promote nl:<name>    # only if precision is acceptable
+# or: ld detector reject nl:<name>
 ```
 **Safety invariant (already unit-proven):** a `shadow`/`candidate` detector NEVER reaches
 the watchtower — it only accrues firings into its buffer until you promote it.
 
 **Firing-parity check (optional, fast):** for 5 failures that have hand-written playbooks,
-compile via `kq detector new "<description>"` and compare the predicates to the playbook's
+compile via `ld detector new "<description>"` and compare the predicates to the playbook's
 `detect:` block on shared fixtures; want ≥70% firing-parity.
 
 ---
@@ -151,13 +151,13 @@ compile via `kq detector new "<description>"` and compare the predicates to the 
 ## §4 — Enable the features on the Helm deploy  ⏳ (optional)
 
 The flags default off (postmortem read-only is on). Add to
-`deploy/helm/kubeintellect/values.yaml` under `config:`:
+`deploy/helm/leadsman/values.yaml` under `config:`:
 ```yaml
   predictiveDetectionEnabled: true
   postmortemLlmNarrative: false        # leave off unless §2 passes
   nlDetectorAuthoringEnabled: true
 ```
-and the matching explicit env lines to `deploy/helm/kubeintellect/templates/configmap.yaml`
+and the matching explicit env lines to `deploy/helm/leadsman/templates/configmap.yaml`
 under `data:`:
 ```yaml
   PREDICTIVE_DETECTION_ENABLED:  {{ .Values.config.predictiveDetectionEnabled | default false | toString | quote }}
@@ -188,7 +188,7 @@ To enable locally instead of via Helm, set the env vars in `v4/.env` and restart
 but the flight recorder writes are batched/fire-and-forget, so the episode may not be fully
 flushed when `_investigate` returns → a partial postmortem. Implement only with an explicit
 recorder flush/drain first (`flight_recorder._drain`-style) before building. On-demand
-`kq postmortem` / the endpoint already covers the use case with no race.
+`ld postmortem` / the endpoint already covers the use case with no race.
 
 ---
 

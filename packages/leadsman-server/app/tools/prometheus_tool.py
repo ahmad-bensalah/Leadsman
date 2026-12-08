@@ -101,7 +101,7 @@ def _query_typed(promql: str, range_minutes: int) -> tuple[str, Any, str | None]
     base_url = _base_url()
     if base_url is None:
         return "", None, mark_unavailable(
-            "Prometheus is not configured. Set PROMETHEUS_URL in ~/.kubeintellect/.env and restart.",
+            "Prometheus is not configured. Set PROMETHEUS_URL in ~/.leadsman/.env and restart.",
             "Prometheus is not configured.",
         )
     logger.debug(f"query_prometheus: {promql!r} range_minutes={range_minutes}")

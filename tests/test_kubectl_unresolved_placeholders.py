@@ -1,6 +1,6 @@
 """An unresolved placeholder in a kubectl argument is refused before anything runs (#173).
 
-A real `kq` session batched `kubectl get nodes -o wide` with `kubectl describe node <node-name>`
+A real `ld` session batched `kubectl get nodes -o wide` with `kubectl describe node <node-name>`
 in one parallel response — the second call needed the first one's answer and used planning
 notation in its place. `<node-name>` was refused, but as "disallowed shell characters", which
 told the model nothing about the mistake; `{namespace}` and `POD_NAME` were refused by nothing

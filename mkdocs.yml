@@ -1,12 +1,12 @@
-site_name: KubeIntellect v4
+site_name: Leadsman v4
 site_description: >-
   AI-powered Kubernetes management. Diagnose CrashLoopBackOff, pending pods,
   and RBAC issues in plain English — with human-approval gates before any
   write operation runs.
-site_url: https://mskazemi.com/kubeintellect/
+site_url: https://mskazemi.com/leadsman/
 site_author: Mohsen Seyedkazemi Ardebili
-repo_url: https://github.com/MSKazemi/kubeintellect
-repo_name: MSKazemi/kubeintellect
+repo_url: https://github.com/ahmad-bensalah/Leadsman
+repo_name: MSKazemi/leadsman
 edit_uri: edit/main/docs/
 
 theme:
@@ -56,14 +56,14 @@ extra:
   generator: false
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/MSKazemi/kubeintellect
-      name: KubeIntellect on GitHub
+      link: https://github.com/ahmad-bensalah/Leadsman
+      name: Leadsman on GitHub
     - icon: fontawesome/brands/python
-      link: https://pypi.org/project/kubeintellect/
-      name: kubeintellect on PyPI
+      link: https://pypi.org/project/leadsman/
+      name: leadsman on PyPI
     - icon: fontawesome/brands/python
-      link: https://pypi.org/project/kube-q/
-      name: kube-q CLI on PyPI
+      link: https://pypi.org/project/leadsman-cli/
+      name: leadsman-cli CLI on PyPI
 
 markdown_extensions:
   - admonition

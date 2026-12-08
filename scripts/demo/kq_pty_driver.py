@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Drive the real `kq` REPL through a pty, so a recording shows what a user actually sees.
+"""Drive the real `ld` REPL through a pty, so a recording shows what a user actually sees.
 
 The first demo corpus recorded the raw SSE stream, which meant the casts showed literal `###`
-and `**bold**` markers instead of rendered output. `kq` renders through rich's Markdown, but it
+and `**bold**` markers instead of rendered output. `ld` renders through rich's Markdown, but it
 uses prompt_toolkit for input and therefore refuses to run without a terminal. This allocates one.
 
 Turn boundaries are detected by **silence**, not by matching the prompt string: the prompt is
@@ -10,7 +10,7 @@ themed, drawn by prompt_toolkit, and rewritten in place, so it is not reliably g
 byte stream. "No output for QUIET seconds" is a property of the stream itself and survives
 retheming.
 
-    KUBE_Q_API_KEY=... python scripts/demo/kq_pty_driver.py \\
+    LEADSMAN_CLI_API_KEY=... python scripts/demo/kq_pty_driver.py \\
         --scenario scripts/demo/scenarios/06-approval-gate.txt \\
         --url http://127.0.0.1:30080 --json-log gates.jsonl
 """
@@ -36,7 +36,7 @@ CSI = re.compile(rb"\x1b\[[0-9;?]*[a-zA-Z]")
 # The gate banner the server emits. Matched on de-ANSI'd text because rich splits styled runs
 # across escape sequences, so the literal words are not contiguous in the raw bytes.
 # Two independent signals, because they fail differently. The server's banner ("Approval
-# Required — risk level: ...") is the semantic one; kq's own "HITL>" prompt is structural and
+# Required — risk level: ...") is the semantic one; ld's own "HITL>" prompt is structural and
 # appears only when the client has actually entered the approval state.
 #
 # Deliberately NOT matched: a model that merely writes "this requires approval ... shall I
@@ -137,12 +137,12 @@ def main() -> int:
                     help="pause after an answer, so a viewer can read it before the next turn")
     args = ap.parse_args()
 
-    if not os.environ.get("KUBE_Q_API_KEY"):
-        print("KUBE_Q_API_KEY is not set; kq would reach no gate at all.", file=sys.stderr)
+    if not os.environ.get("LEADSMAN_CLI_API_KEY"):
+        print("LEADSMAN_CLI_API_KEY is not set; ld would reach no gate at all.", file=sys.stderr)
         return 2
-    kq = shutil.which("kq")
-    if not kq:
-        print("kq not on PATH", file=sys.stderr)
+    ld = shutil.which("ld")
+    if not ld:
+        print("ld not on PATH", file=sys.stderr)
         return 2
 
     prompts = [ln for ln in open(args.scenario, encoding="utf-8").read().splitlines()
@@ -166,7 +166,7 @@ def main() -> int:
         # env alone is a fallback; anything that asks the tty directly needs this.
         fcntl.ioctl(0, termios.TIOCSWINSZ,
                     struct.pack("HHHH", term.lines, term.columns, 0, 0))
-        os.execvp(kq, [kq, "--url", args.url])
+        os.execvp(ld, [ld, "--url", args.url])
         os._exit(127)
 
     out: list[bytes] = []

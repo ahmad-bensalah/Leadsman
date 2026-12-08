@@ -5,7 +5,7 @@
  *
  * Pure byte relay: browser keystrokes → PTY stdin, PTY stdout → browser.
  * All readline, history, slash commands, markdown rendering are handled by
- * the Python `kq` process — nothing is reimplemented here.
+ * the Python `ld` process — nothing is reimplemented here.
  *
  * WebSocket path: /pty-ws (same host+port as the page — no extra port needed).
  * Requires the custom Next.js server:  npm run dev:pty
@@ -83,13 +83,13 @@ const PtyTerminal = forwardRef<PtyTerminalHandle, PtyTerminalProps>(
       const body = lines.slice(start, end + 1).join("\n");
 
       const ts = new Date().toISOString();
-      const md = `# kube-q Session\n\n*Downloaded: ${ts}*\n\n\`\`\`\n${body}\n\`\`\`\n`;
+      const md = `# leadsman-cli Session\n\n*Downloaded: ${ts}*\n\n\`\`\`\n${body}\n\`\`\`\n`;
 
       const blob = new Blob([md], { type: "text/markdown" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `kube-q-${ts.replace(/[:.]/g, "-")}.md`;
+      a.download = `leadsman-cli-${ts.replace(/[:.]/g, "-")}.md`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -115,7 +115,7 @@ const PtyTerminal = forwardRef<PtyTerminalHandle, PtyTerminalProps>(
 
       if (attempt === 0) {
         notifyStatus("connecting");
-        term.write("\x1b[2mConnecting to kq…\x1b[0m");
+        term.write("\x1b[2mConnecting to ld…\x1b[0m");
       } else {
         notifyStatus("reconnecting", `attempt ${attempt}/${MAX_ATTEMPTS}`);
         term.write(`\r\n\x1b[33m↻ Reconnecting (attempt ${attempt}/${MAX_ATTEMPTS})…\x1b[0m\r\n`);

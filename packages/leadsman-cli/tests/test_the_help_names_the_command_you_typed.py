@@ -1,6 +1,6 @@
-"""Installed through krew, the client is `kubectl kubeintellect`: help must say so (#319).
+"""Installed through krew, the client is `kubectl leadsman`: help must say so (#319).
 
-There is no `kq` on the PATH of someone who installed the plugin, so every usage line and
+There is no `ld` on the PATH of someone who installed the plugin, so every usage line and
 hint that names the command has to name the one they typed.
 """
 from __future__ import annotations
@@ -9,17 +9,17 @@ import re
 
 import pytest
 
-import kube_q.cli.main as cli_main
-from kube_q import transport
-from kube_q.cli import help_text, renderer, subcommands
-from kube_q.core.config import DEFAULT_URL
-from kube_q.invocation import command_name
+import leadsman_cli.cli.main as cli_main
+from leadsman_cli import transport
+from leadsman_cli.cli import help_text, renderer, subcommands
+from leadsman_cli.core.config import DEFAULT_URL
+from leadsman_cli.invocation import command_name
 
-PLUGIN_PATH = "/home/you/.krew/bin/kubectl-kubeintellect"
-PLUGIN = "kubectl kubeintellect"
-#: `kq` used as a command word. Not `~/.kube-q`, `KUBE_Q_URL` or a name that contains it.
-BARE_KQ = re.compile(r"(?<![\w./~-])kq(?![\w-])")
-#: `completion` emits scripts that complete the `kq` command itself.
+PLUGIN_PATH = "/home/you/.krew/bin/kubectl-leadsman"
+PLUGIN = "kubectl leadsman"
+#: `ld` used as a command word. Not `~/.leadsman-cli`, `LEADSMAN_CLI_URL` or a name that contains it.
+BARE_KQ = re.compile(r"(?<![\w./~-])ld(?![\w-])")
+#: `completion` emits scripts that complete the `ld` command itself.
 COMMANDS = [name for name in subcommands.names() if name != "completion"]
 
 
@@ -49,9 +49,9 @@ def _assert_names_the_plugin(text: str) -> None:
     ("argv0", "expected"),
     [
         (PLUGIN_PATH, PLUGIN),
-        ("kubectl-kubeintellect.exe", PLUGIN),
-        ("/usr/local/bin/kq", "kq"),
-        ("main.py", "kq"),
+        ("kubectl-leadsman.exe", PLUGIN),
+        ("/usr/local/bin/kq", "ld"),
+        ("main.py", "ld"),
     ],
 )
 def test_the_command_name_follows_argv0(argv0, expected, monkeypatch):
@@ -68,8 +68,8 @@ def test_top_level_help(args, monkeypatch, capsys):
 def test_plain_kq_help_is_unchanged(monkeypatch, capsys):
     code, out = _run_main(monkeypatch, capsys, "/usr/local/bin/kq", "--help")
     assert code == 0
-    assert out.startswith("usage: kq ")
-    assert "kubectl kubeintellect" not in out
+    assert out.startswith("usage: ld ")
+    assert "kubectl leadsman" not in out
 
 
 @pytest.mark.parametrize("name", COMMANDS)

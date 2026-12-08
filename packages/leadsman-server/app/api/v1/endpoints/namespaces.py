@@ -2,14 +2,14 @@
 
 Protected namespaces are removed here for the same reason `run_kubectl` removes them from
 `kubectl get namespaces`: they are the ones the product refuses to operate on, and the
-`kubeintellect` namespace is where this release's own credentials live. Until 2026-08-20 this
+`leadsman` namespace is where this release's own credentials live. Until 2026-08-20 this
 endpoint ran its own `kubectl` and returned the raw list, so the tool-level filter hardened in
 `_filter_namespace_output` was simply not on this path — the same guarantee, two code paths, one
 of them not enforcing it.
 
 It also returned ``200 {"namespaces": []}`` when the ``kubectl`` call *failed* — the return code
 was never checked — so an unreachable cluster, an expired credential or an RBAC denial was
-reported as *"this cluster has zero namespaces"*. That is a confident wrong answer, and `kq`
+reported as *"this cluster has zero namespaces"*. That is a confident wrong answer, and `ld`
 believed it: `/ns prod` answered **"Namespace 'prod' not found in the cluster"**, sending an
 operator to look for a deleted namespace instead of at their kubeconfig. The client already
 distinguishes "could not determine" from "not present" and accepts the namespace in the first
@@ -21,7 +21,7 @@ and the `withheld_note` vocabulary to `run_kubectl` on the same day, but only on
 paths got both halves. Asked *"does the monitoring namespace exist?"*, this product answered
 three different ways: `kubectl get ns monitoring` was refused out loud with `[Protected]`,
 `kubectl get ns` returned a list ending *"This listing is NOT the complete set"*, and this
-endpoint returned `{"namespaces": ["default", "shop"]}` — silence. `kq` reads that silence as a
+endpoint returned `{"namespaces": ["default", "shop"]}` — silence. `ld` reads that silence as a
 definite absence and told the operator **"Namespace 'monitoring' not found in the cluster"**,
 which is false, and then pointed them at `list all ns`, the one path that would have told them
 the truth. The response now carries the same withheld marker a filtered `-o json` listing does.

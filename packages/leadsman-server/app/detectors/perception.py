@@ -1,10 +1,10 @@
 """Perception state — one answer to "is anything actually watching?".
 
 Two surfaces make the same claim about the same window and used to compute it
-separately: `GET /v1/findings` (which `kq findings` renders) and the morning
-digest (`kq digest`). They disagreed. Measured 2026-08-20 with no watch stream
+separately: `GET /v1/findings` (which `ld findings` renders) and the morning
+digest (`ld digest`). They disagreed. Measured 2026-08-20 with no watch stream
 connected and every source readable, `/v1/findings` reported
-`{"sensorium": "starting", "findings": []}` and `kq findings` refused to call it
+`{"sensorium": "starting", "findings": []}` and `ld findings` refused to call it
 clear — while the digest over the same period said
 *"Quiet watch: no findings in the last 24h."*
 
@@ -180,7 +180,7 @@ def perception_gaps(state: PerceptionState) -> list[str]:
     Empty exactly when every instrument was able to look **and** what it saw reached the
     detectors. `predictive == "off"` is a deliberate configuration
     (`PREDICTIVE_DETECTION_ENABLED` is `false` by default), not an outage, and is not a gap —
-    the same rule `kq findings` applies.
+    the same rule `ld findings` applies.
 
     Four independent ways to fail, and only the first is an instrument being unavailable: the
     watch stream can be down, Prometheus can be unreachable, the queue between the stream and
@@ -235,9 +235,9 @@ def perception_gaps(state: PerceptionState) -> list[str]:
     # Independent of both instruments above, and the reason this belongs in the shared
     # classifier rather than in one surface: the watch queue sheds the OLDEST observation on
     # overflow instead of applying backpressure to `kubectl`, so a fully connected sensorium
-    # can be losing perception with every field above reading healthy. `kq findings` learned
+    # can be losing perception with every field above reading healthy. `ld findings` learned
     # to say so on 2026-08-24; putting the rule only there recreated exactly the divergence
-    # this module was written to end — the digest calling a window quiet that `kq findings`
+    # this module was written to end — the digest calling a window quiet that `ld findings`
     # refuses to call clear.
     # A scoped sensorium is not broken — it is doing exactly what it was told. It is still
     # blind outside its scope, and the operator reading an empty findings list is usually not

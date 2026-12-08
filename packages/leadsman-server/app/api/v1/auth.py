@@ -99,7 +99,7 @@ DASHBOARD_PATHS = frozenset({"/v1/findings", "/v1/digest", "/v1/v5/status", "/v1
 def get_user_role(request: Request) -> str:
     """Return "superadmin", "admin", "operator", or "readonly", or raise HTTP 401."""
     if not settings.auth_enabled:
-        # FAIL-OPEN, and deliberately so for local development: a first-run `kubeintellect serve`
+        # FAIL-OPEN, and deliberately so for local development: a first-run `leadsman serve`
         # with no keys configured must work. The danger is that the same default in a data centre
         # silently grants every unauthenticated caller `admin` — full HITL-gated write access to
         # the cluster — and nothing in the product would look wrong. REQUIRE_AUTH is the switch an

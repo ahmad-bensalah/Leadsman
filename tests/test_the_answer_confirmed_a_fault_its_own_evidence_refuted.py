@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 
-SERVER = Path(__file__).resolve().parents[1] / "packages" / "kubeintellect-server"
+SERVER = Path(__file__).resolve().parents[1] / "packages" / "leadsman-server"
 if str(SERVER) not in sys.path:
     sys.path.insert(0, str(SERVER))
 

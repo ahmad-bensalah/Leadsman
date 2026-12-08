@@ -3,7 +3,7 @@
 #
 # ⛔ Two things here are load-bearing and both were found by running the wizard, not reading it:
 #
-#  1. HOME is a FRESH directory for every cast. `kubeintellect init` gates its Kind-cluster branch
+#  1. HOME is a FRESH directory for every cast. `leadsman init` gates its Kind-cluster branch
 #     on ~/.kube/config being absent, so recording as yourself silently records a different wizard.
 #  2. The key is a THROWAWAY. `init` echoes what is typed, and `_mask` shows first-4 + last-4
 #     (`sk-d***0000`) -- eight characters of a live key would be baked into the cast forever.
@@ -26,7 +26,7 @@ DEMO_KEY="${DEMO_KEY:-sk-demo-0000000000000000000000000000000000000000000}"
 mkdir -p "$CASTS"
 
 SCENARIOS=(
-  "09-install.txt::Installing KubeIntellect"
+  "09-install.txt::Installing Leadsman"
 )
 
 rc_all=0
@@ -39,12 +39,12 @@ for entry in "${SCENARIOS[@]}"; do
   # the cast was unusable: every ✓ line, the config path, the kubeconfig warning and six lines of
   # `status` output carried a 120-character machine-specific directory. A demo is a picture of a
   # user's machine, and that was a picture of mine.
-  fresh="/tmp/kubeintellect-demo-home"
+  fresh="/tmp/leadsman-demo-home"
   rm -rf "$fresh"; mkdir -p "$fresh"
   echo "=== $stem -- $title  (HOME=$fresh) ==="
   env HOME="$fresh" ANSWERS="$answers" OPENAI_API_KEY="$DEMO_KEY" \
       PATH="$fresh/.local/bin:$PATH" \
-    asciinema rec "$cast" --title "KubeIntellect -- $title" --idle-time-limit 2.5 --overwrite \
+    asciinema rec "$cast" --title "Leadsman -- $title" --idle-time-limit 2.5 --overwrite \
       --cols "$COLS" --rows "$ROWS" \
       --command "cd '$fresh' && bash $REPO/scripts/demo/_one_cast_install.sh '$REPO' '$scen' '$PYBIN'" \
       </dev/null

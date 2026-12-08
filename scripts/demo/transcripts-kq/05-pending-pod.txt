@@ -25,7 +25,7 @@ NAME                  ENDPOINTS                     AGE
 endpoints/inventory   <none>                        49m
 endpoints/web         10.244.1.7:80,10.244.1.8:80   49m
 
-$ kq
+$ ld
 
     __ __      __         ____      __       ____          __
    / //_/_  __/ /_  ___  /  _/___  / /____  / / /__  _____/ /_
@@ -107,7 +107,7 @@ Would you like me to proceed with patching the deployment to reduce resource req
 │   ✓ 2. Verify node resource availability and constraints (CPU, memory, taints, tolerations).     │
 │   ✓ 3. Confirm the deployment spec for resource requests and limits.                             │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-kube-q  (15.2s · 24,115 tokens)
+leadsman-cli  (15.2s · 24,115 tokens)
 
   24,115 tok  ·  cost unknown
 You: is this a cluster capacity problem or a manifest problem?
@@ -132,7 +132,7 @@ to request realistic resources (e.g., 2 CPU and 2Gi memory) will resolve the iss
 cluster scaling.
 
 Would you like me to patch the deployment to correct the resource requests?
-kube-q  (5.6s · 12,430 tokens)
+leadsman-cli  (5.6s · 12,430 tokens)
 
   36,545 tok  ·  cost unknown
 You:

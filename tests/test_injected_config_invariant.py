@@ -29,7 +29,7 @@ import pytest
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import InjectedToolArg, tool
 
-APP_ROOT = Path(__file__).resolve().parents[1] / "packages" / "kubeintellect-server" / "app"
+APP_ROOT = Path(__file__).resolve().parents[1] / "packages" / "leadsman-server" / "app"
 
 # Any parameter annotated as an injected tool arg carrying the run config.
 INJECTED_CONFIG_RE = re.compile(

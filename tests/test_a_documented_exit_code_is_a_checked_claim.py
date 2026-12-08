@@ -1,9 +1,9 @@
-"""Gate: every `kq` subcommand documents exactly the exit codes it can return.
+"""Gate: every `ld` subcommand documents exactly the exit codes it can return.
 
 An exit table in `docs/cli-reference.md` is not prose. It is the machine-readable half
 of the CLI's contract — the thing a script branches on with
-``kq replay "$id" || case $? in 3) …`` — and until this guard existed nothing checked
-it. `kq replay` documented five codes and returned six: the sixth, ``2``, hid inside
+``ld replay "$id" || case $? in 3) …`` — and until this guard existed nothing checked
+it. `ld replay` documented five codes and returned six: the sixth, ``2``, hid inside
 ``return 0 if asked_for_help else 2``, one statement that yields two codes. Six more
 commands had no table at all while returning ``1`` and ``2``.
 
@@ -29,7 +29,7 @@ import pytest
 
 _V4 = Path(__file__).resolve().parent.parent
 _SCRIPT = _V4 / "scripts" / "check_doc_claims.py"
-_CLI = _V4 / "packages" / "kube-q" / "kube_q" / "cli"
+_CLI = _V4 / "packages" / "leadsman-cli" / "leadsman_cli" / "cli"
 
 
 def _checker():
@@ -66,7 +66,7 @@ def test_the_guard_sees_every_shipped_subcommand():
     """A command with no module is unreachable; a module with no check is unguarded."""
     checker = _checker()
     modules = {p.stem[: -len("_cmd")].replace("_", "-") for p in _CLI.glob("*_cmd.py")}
-    assert modules, "no kq subcommand modules found — the test would assert nothing"
+    assert modules, "no ld subcommand modules found — the test would assert nothing"
     text = checker._read(checker._EXIT_DOC)
     for command in sorted(modules):
         assert checker._doc_section(text, command) is not None, command
@@ -108,7 +108,7 @@ def test_the_documented_usage_code_is_the_one_the_command_really_returns(command
         [
             sys.executable,
             "-c",
-            f"import sys; from kube_q.cli import {command}_cmd as m; "
+            f"import sys; from leadsman_cli.cli import {command}_cmd as m; "
             f"sys.exit(m.run({argv!r}))",
         ],
         cwd=_CLI.parents[2],
@@ -123,7 +123,7 @@ def test_the_documented_usage_code_is_the_one_the_command_really_returns(command
 
 
 def test_one_return_statement_can_carry_two_codes():
-    """`return 0 if help else 2` is the shape that hid `kq replay`'s undocumented 2."""
+    """`return 0 if help else 2` is the shape that hid `ld replay`'s undocumented 2."""
     checker = _checker()
     tree = ast.parse("def run(argv):\n    return 0 if argv else 2\n")
     codes, calls, opaque = checker._returns_of(tree.body[0])
@@ -132,7 +132,7 @@ def test_one_return_statement_can_carry_two_codes():
 
 
 def test_codes_are_followed_through_helpers(tmp_path):
-    """Stopping at `run` would read `kq postmortem` as returning almost nothing."""
+    """Stopping at `run` would read `ld postmortem` as returning almost nothing."""
     checker = _checker()
     codes, unresolved = checker._exit_codes_of(_CLI / "postmortem_cmd.py")
     assert unresolved == []
@@ -193,16 +193,16 @@ def test_a_comment_in_a_code_fence_does_not_end_a_section():
     """`# bash — add to ~/.bashrc` inside a ```bash fence looks exactly like a heading."""
     checker = _checker()
     doc = (
-        "### `kq demo`\n\n"
+        "### `ld demo`\n\n"
         "```bash\n"
         "# a comment that is not a heading\n"
-        "kq demo\n"
+        "ld demo\n"
         "```\n\n"
         "| Exit code | Meaning |\n"
         "|---|---|\n"
         "| `0` | fine |\n"
         "| `2` | usage |\n\n"
-        "### `kq next`\n"
+        "### `ld next`\n"
     )
     section = checker._doc_section(doc, "demo")
     assert checker._exit_table(section) == {0, 2}
@@ -210,7 +210,7 @@ def test_a_comment_in_a_code_fence_does_not_end_a_section():
 
 def test_no_table_and_no_section_are_different_answers():
     checker = _checker()
-    doc = "### `kq demo`\n\nProse only.\n\n### `kq next`\n"
+    doc = "### `ld demo`\n\nProse only.\n\n### `ld next`\n"
     assert checker._doc_section(doc, "absent") is None
     assert checker._exit_table(checker._doc_section(doc, "demo")) is None
 
@@ -231,7 +231,7 @@ def test_no_table_and_no_section_are_different_answers():
 def test_drift_in_either_direction_is_caught(tmp_path, monkeypatch, body, table, expected):
     checker = _checker()
     _module_from(tmp_path, "demo", body)
-    doc = "### `kq demo`\n\n| Exit code | Meaning |\n|---|---|\n" + table
+    doc = "### `ld demo`\n\n| Exit code | Meaning |\n|---|---|\n" + table
     monkeypatch.setattr(checker, "_CLI_DIR", tmp_path)
     monkeypatch.setattr(checker, "_read", lambda _doc: doc)
     errors = checker._check_exit_codes()
@@ -241,7 +241,7 @@ def test_drift_in_either_direction_is_caught(tmp_path, monkeypatch, body, table,
 
 def test_a_missing_table_is_an_error_only_when_a_non_zero_exit_exists(tmp_path, monkeypatch):
     checker = _checker()
-    doc = "### `kq demo`\n\nNo table here.\n"
+    doc = "### `ld demo`\n\nNo table here.\n"
     monkeypatch.setattr(checker, "_CLI_DIR", tmp_path)
     monkeypatch.setattr(checker, "_read", lambda _doc: doc)
 
@@ -257,10 +257,10 @@ def test_a_command_with_no_doc_section_is_an_error(tmp_path, monkeypatch):
     checker = _checker()
     _module_from(tmp_path, "undocumented", "def run(argv):\n    return 0\n")
     monkeypatch.setattr(checker, "_CLI_DIR", tmp_path)
-    monkeypatch.setattr(checker, "_read", lambda _doc: "### `kq other`\n")
+    monkeypatch.setattr(checker, "_read", lambda _doc: "### `ld other`\n")
     errors = checker._check_exit_codes()
     assert len(errors) == 1
-    assert "no `kq undocumented` section" in errors[0]
+    assert "no `ld undocumented` section" in errors[0]
 
 
 def test_finding_no_modules_is_an_error_not_a_pass(tmp_path, monkeypatch):
@@ -287,7 +287,7 @@ def test_the_printed_usage_text_agrees_with_the_command(name):
 
 
 def test_the_usage_text_names_the_code_a_usage_error_returns():
-    """`kq replay`'s block was printed *because* of a usage error and never named 2."""
+    """`ld replay`'s block was printed *because* of a usage error and never named 2."""
     checker = _checker()
     assert 2 in checker._docstring_exit_codes(_CLI / "replay_cmd.py")
 
@@ -319,7 +319,7 @@ def test_a_wrapped_explanation_is_not_mistaken_for_a_code(tmp_path):
 
 def test_usage_text_drift_is_caught_in_both_directions(tmp_path, monkeypatch):
     checker = _checker()
-    doc = "### `kq demo`\n\n| Exit code | Meaning |\n|---|---|\n| `0` | fine |\n| `2` | usage |\n"
+    doc = "### `ld demo`\n\n| Exit code | Meaning |\n|---|---|\n| `0` | fine |\n| `2` | usage |\n"
     monkeypatch.setattr(checker, "_CLI_DIR", tmp_path)
     monkeypatch.setattr(checker, "_read", lambda _doc: doc)
 

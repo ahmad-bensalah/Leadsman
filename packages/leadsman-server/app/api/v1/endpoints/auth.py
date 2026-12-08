@@ -10,7 +10,7 @@ The HMAC secret never leaves this server — keys are validated stateless by
 the same secret in app/api/v1/auth.py::_verify_hmac_demo_key.
 
 `GET /v1/auth/whoami` exists because a client cannot infer its own privileges. The key
-prefix is a naming convention, not a grant: `ki-op-…` in `KUBEINTELLECT_READONLY_KEYS` is
+prefix is a naming convention, not a grant: `ki-op-…` in `LEADSMAN_READONLY_KEYS` is
 readonly, an unrecognised key is readonly, and with no keys configured at all every caller
 is admin. A UI that states what its key may do — the Hugging Face Space says so in its
 footer — has to ask the server rather than guess, or it will eventually print a false

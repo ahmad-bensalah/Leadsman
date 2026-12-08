@@ -14,7 +14,7 @@ found two:
   say that roles exist only once keys are configured.
 
 The colours were a second kind of unchecked claim: the accent was `#7c8cf8`, commented
-"KubeIntellect indigo", which appears in no stylesheet and no shipped mark — it came from the
+"Leadsman indigo", which appears in no stylesheet and no shipped mark — it came from the
 upstream build this renderer was adapted from, along with a `logo()` that drew a hexagon with a
 `K` in it. The project's mark is a chevron, `ki`, and a cursor block.
 
@@ -36,7 +36,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 VIDEO = ROOT / "scripts" / "demo" / "video"
 BRAND = ROOT / "v4" / "docs" / "assets" / "brand" / "ki-c-green.svg"
-CONFIG = (ROOT / "v4" / "packages" / "kubeintellect-server" / "app" / "core" / "config.py")
+CONFIG = (ROOT / "v4" / "packages" / "leadsman-server" / "app" / "core" / "config.py")
 SHOTS = VIDEO / "shots-dark"
 
 # The shot sources are build *inputs*, not source: `.gitignore` excludes
@@ -106,20 +106,20 @@ class TestTheRetiredClaimsStayRetired:
     def test_the_four_roles_are_the_ones_the_server_has(self):
         text = CONFIG.read_text(encoding="utf-8")
         for key in ("SUPERADMIN", "ADMIN", "OPERATOR", "READONLY"):
-            assert f"KUBEINTELLECT_{key}_KEYS" in text, key
+            assert f"LEADSMAN_{key}_KEYS" in text, key
 
     def test_the_closing_does_not_spell_a_url_out_loud(self, scenes):
         """A synthetic voice reading `slash M S Kazemi slash` is the sound of a machine."""
         close = next(s for s in scenes.SCENES if s["id"] == "16-close")
         assert "slash" not in close["narration"]
-        assert "github.com/MSKazemi/kubeintellect" in close["links"], "still on screen, though"
+        assert "github.com/ahmad-bensalah/Leadsman" in close["links"], "still on screen, though"
 
 
 class TestTheClaimsItDoesMakeAreTrue:
     def test_the_gate_really_is_at_the_tool_boundary(self, spoken):
         """The strongest claim in the video: the gate cannot be talked around."""
         assert "tool boundary" in spoken
-        tool = ROOT / "v4" / "packages" / "kubeintellect-server" / "app" / "tools" / "kubectl_tool.py"
+        tool = ROOT / "v4" / "packages" / "leadsman-server" / "app" / "tools" / "kubectl_tool.py"
         assert "from langgraph.types import interrupt" in tool.read_text(encoding="utf-8")
 
     def test_the_decision_log_is_on_by_default(self, spoken):
@@ -241,7 +241,7 @@ class TestTheVideoAndThePapersDoNotContradictEachOther:
         nobody classified is gated. If this ever inverts to a deny-list, the word "every" in the
         video stops being true and this test says so.
         """
-        src = (ROOT / "v4" / "packages" / "kubeintellect-server" / "app" / "tools"
+        src = (ROOT / "v4" / "packages" / "leadsman-server" / "app" / "tools"
                / "kubectl_tool.py").read_text(encoding="utf-8")
         assert "return verb not in _READ_ONLY_VERBS" in src
         assert "from langgraph.types import interrupt" in src
@@ -320,7 +320,7 @@ class TestThePayoffIsNotCut:
         assert too_fast == [], too_fast
 
 
-SERVER = ROOT / "v4" / "packages" / "kubeintellect-server"
+SERVER = ROOT / "v4" / "packages" / "leadsman-server"
 TRANSCRIPTS = ROOT / "scripts" / "demo" / "transcripts-kq"
 CHATUI = ROOT / "scripts" / "demo" / "chat-ui"
 
@@ -420,7 +420,7 @@ class TestTheNewScenesClaimOnlyWhatWasCaptured:
 
 class TestTheTerminalChromeDoesNotMislabelFootage:
     """The terminal title bar is itself a claim about where the footage came from. It was
-    hard-coded to `kq · shop @ ki-demo · AUTONOMY_LEVEL=A2`, which put the local demo
+    hard-coded to `ld · shop @ ki-demo · AUTONOMY_LEVEL=A2`, which put the local demo
     cluster's prompt above a capture taken against the production cluster in Azure."""
 
     def test_footage_from_another_host_carries_its_own_title(self, scenes):
@@ -428,7 +428,7 @@ class TestTheTerminalChromeDoesNotMislabelFootage:
             if not sc.get("enabled", True) or sc.get("kind") != "terminal":
                 continue
             body = (TRANSCRIPTS / sc["source"]).read_text(encoding="utf-8")
-            if "20.119.62.10" in body or "api.kubeintellect.com" in body:
+            if "20.119.62.10" in body or "api.leadsman.com" in body:
                 assert sc.get("term_title"), f"{sc['id']} uses the default local-cluster title"
                 assert "ki-demo" not in sc["term_title"], sc["term_title"]
 

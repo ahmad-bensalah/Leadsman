@@ -1,10 +1,10 @@
 """
-client.py — KubeQClient and AsyncKubeQClient: SDK entry points for kube_q.
+client.py — KubeQClient and AsyncKubeQClient: SDK entry points for leadsman_cli.
 
 Usage (sync)::
 
-    from kube_q.core.client import KubeQClient
-    from kube_q.core.events import TokenEvent, FinalEvent, HitlRequestEvent
+    from leadsman_cli.core.client import KubeQClient
+    from leadsman_cli.core.events import TokenEvent, FinalEvent, HitlRequestEvent
 
     client = KubeQClient(url="http://localhost:8000", api_key="...")
 
@@ -23,7 +23,7 @@ Usage (sync)::
 
 Usage (async)::
 
-    from kube_q.core.client import AsyncKubeQClient
+    from leadsman_cli.core.client import AsyncKubeQClient
 
     client = AsyncKubeQClient(url="http://localhost:8000", api_key="...")
 
@@ -42,9 +42,9 @@ from collections.abc import AsyncIterator, Iterator
 
 import httpx
 
-from kube_q.core.config import DEFAULT_URL
-from kube_q.core.events import Event, parse_event
-from kube_q.core.transport import (
+from leadsman_cli.core.config import DEFAULT_URL
+from leadsman_cli.core.events import Event, parse_event
+from leadsman_cli.core.transport import (
     HEALTH_PATH,
     HEALTH_TIMEOUT,
     QUERY_RETRY_DELAYS,
@@ -63,12 +63,12 @@ _logger = logging.getLogger(__name__)
 
 
 class KubeQClient:
-    """Thin SDK client around the KubeIntellect HTTP API.
+    """Thin SDK client around the Leadsman HTTP API.
 
     Parameters
     ----------
     url:
-        Base URL of the KubeIntellect API (no trailing slash).
+        Base URL of the Leadsman API (no trailing slash).
     api_key:
         Bearer token for authentication.  ``None`` for unauthenticated use.
     ca_cert:
@@ -86,7 +86,7 @@ class KubeQClient:
         api_key: str | None = None,
         ca_cert: str | None = None,
         timeout: float = 120.0,
-        model: str = "kubeintellect-v2",
+        model: str = "leadsman-v2",
     ) -> None:
         self.url = url.rstrip("/")
         self.api_key = api_key
@@ -262,7 +262,7 @@ class AsyncKubeQClient:
         api_key: str | None = None,
         ca_cert: str | None = None,
         timeout: float = 120.0,
-        model: str = "kubeintellect-v2",
+        model: str = "leadsman-v2",
     ) -> None:
         self.url = url.rstrip("/")
         self.api_key = api_key
@@ -497,7 +497,7 @@ async def _aiter_sse(
 
     Including its loss accounting: this is a second hand-written copy of the same parser, so
     an `SseStats` threaded through only the sync one would report a clean stream on every
-    async call. See `SseStats` in kube_q.core.transport.
+    async call. See `SseStats` in leadsman_cli.core.transport.
     """
     import json
 

@@ -25,7 +25,7 @@ NAME                  ENDPOINTS                     AGE
 endpoints/inventory   <none>                        45m
 endpoints/web         10.244.1.7:80,10.244.1.8:80   45m
 
-$ kq
+$ ld
 
     __ __      __         ____      __       ____          __
    / //_/_  __/ /_  ___  /  _/___  / /____  / / /__  _____/ /_
@@ -53,7 +53,7 @@ From the cluster snapshot, the following pods in the shop namespace are not heal
 
 These pods are either failing to pull their images, stuck in a pending state, or repeatedly
 crashing.
-kube-q  (3.5s · 9,963 tokens)
+leadsman-cli  (3.5s · 9,963 tokens)
 
   9,963 tok  ·  cost unknown
 You: why is payments-api crash-looping?
@@ -102,7 +102,7 @@ Steps:
     ","valueFrom":{"secretKeyRef":{"name":"payments-db","key":"DATABASE_URL"}}}]}]'
 
 Would you like me to verify the payments-db Secret before proceeding?
-kube-q  (13.3s · 24,207 tokens)
+leadsman-cli  (13.3s · 24,207 tokens)
 
   34,170 tok  ·  cost unknown
 You: what exactly do I need to change to fix it?
@@ -146,7 +146,7 @@ Verification After the Fix
     kubectl get endpoints payments-api -n shop
 
 Would you like me to verify the payments-db Secret before applying the patch?
-kube-q  (7.2s · 12,247 tokens)
+leadsman-cli  (7.2s · 12,247 tokens)
 
   46,417 tok  ·  cost unknown
 You:

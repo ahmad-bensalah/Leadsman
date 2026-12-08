@@ -17,8 +17,8 @@ import yaml
 
 from app.api.v1.auth import DASHBOARD_PATHS
 
-CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
-DASHBOARDS = {"ki-overview": "kubeintellect-overview.json", "ki-agent": "kubeintellect-agent.json"}
+CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
+DASHBOARDS = {"ki-overview": "leadsman-overview.json", "ki-agent": "leadsman-agent.json"}
 INFINITY = "yesoreyeram-infinity-datasource"
 
 
@@ -46,11 +46,11 @@ def test_dashboards_parse(uid):
     names = {v["name"] for v in board["templating"]["list"]}
     assert "prometheus" in names
     if uid == "ki-overview":
-        assert {"kubeintellect", "headlampUrl"} <= names
+        assert {"leadsman", "headlampUrl"} <= names
 
 
 def test_every_panel_uses_a_datasource_variable():
-    allowed = {"${prometheus}": "prometheus", "${kubeintellect}": INFINITY}
+    allowed = {"${prometheus}": "prometheus", "${leadsman}": INFINITY}
     for uid, panel in _all_panels():
         for source in [panel["datasource"], *(t["datasource"] for t in panel["targets"])]:
             assert source["uid"] in allowed, (uid, panel["title"], source)
@@ -71,7 +71,7 @@ def test_missing_data_is_never_blank_or_green():
             assert step["color"] != "green", (uid, panel["title"], "base colour is green")
 
 
-def test_every_kubeintellect_and_http_metric_exists_in_a_real_scrape():
+def test_every_leadsman_and_http_metric_exists_in_a_real_scrape():
     from fastapi.testclient import TestClient
 
     from app.main import app
@@ -82,14 +82,14 @@ def test_every_kubeintellect_and_http_metric_exists_in_a_real_scrape():
     declared |= {name.removesuffix("_total") for name in declared}
     used = set()
     for _uid, _title, target in _targets():
-        used |= set(re.findall(r"\b((?:kubeintellect|http|process)_[a-z0-9_]+)", target.get("expr", "")))
-    assert used, "no KubeIntellect metric is queried at all"
+        used |= set(re.findall(r"\b((?:leadsman|http|process)_[a-z0-9_]+)", target.get("expr", "")))
+    assert used, "no Leadsman metric is queried at all"
     for name in used:
         family = re.sub(r"_(total|bucket|sum|count)$", "", name)
         assert name in declared or family in declared, f"{name} is not exposed by /metrics"
 
 
-def test_generic_metrics_are_scoped_to_the_kubeintellect_job():
+def test_generic_metrics_are_scoped_to_the_leadsman_job():
     for uid, title, target in _targets():
         for selector in re.findall(r"\b(?:http_|process_|up\b)[a-z0-9_]*(\{[^}]*\})?", target.get("expr", "")):
             assert 'job="$job"' in selector, (uid, title, target["expr"])
@@ -123,14 +123,14 @@ def _render(*sets: str) -> list[dict]:
 
 
 def _dashboard_maps(docs: list[dict]) -> list[dict]:
-    return [d for d in docs if d["kind"] == "ConfigMap" and "kubeintellect-overview.json" in d.get("data", {})]
+    return [d for d in docs if d["kind"] == "ConfigMap" and "leadsman-overview.json" in d.get("data", {})]
 
 
 def test_configmap_renders_only_when_enabled():
     assert _dashboard_maps(_render()) == []
     (rendered,) = _dashboard_maps(_render("grafanaDashboard.enabled=true"))
     assert rendered["metadata"]["labels"]["grafana_dashboard"] == "1"
-    assert rendered["metadata"]["namespace"] == "kubeintellect"  # the chart's `namespace` value
+    assert rendered["metadata"]["namespace"] == "leadsman"  # the chart's `namespace` value
     (moved,) = _dashboard_maps(
         _render("grafanaDashboard.enabled=true", "grafanaDashboard.namespace=monitoring")
     )
@@ -143,7 +143,7 @@ def test_a_headlamp_address_reaches_the_dashboard():
     (rendered,) = _dashboard_maps(
         _render("grafanaDashboard.enabled=true", "grafanaDashboard.headlampUrl=https://headlamp.example.com")
     )
-    board = json.loads(rendered["data"]["kubeintellect-overview.json"])
+    board = json.loads(rendered["data"]["leadsman-overview.json"])
     (variable,) = [v for v in board["templating"]["list"] if v["name"] == "headlampUrl"]
     assert variable["query"] == variable["current"]["value"] == "https://headlamp.example.com"
 
@@ -160,7 +160,7 @@ def _datasource_secrets(docs: list[dict]) -> list[dict]:
 
 def _datasource(docs: list[dict]) -> tuple[dict, dict]:
     (secret,) = _datasource_secrets(docs)
-    (source,) = yaml.safe_load(secret["stringData"]["kubeintellect-datasource.yaml"])["datasources"]
+    (source,) = yaml.safe_load(secret["stringData"]["leadsman-datasource.yaml"])["datasources"]
     return secret, source
 
 
@@ -175,15 +175,15 @@ def test_the_datasource_matches_the_dashboard_and_the_service():
     assert secret["metadata"]["labels"]["grafana_datasource"] == "1"
     # kube-prometheus-stack looks for datasources only in Grafana's own namespace.
     assert secret["metadata"]["namespace"] == "monitoring"
-    (service,) = [d for d in docs if d["kind"] == "Service" and d["metadata"]["name"] == "kubeintellect"]
-    url = f"http://kubeintellect.{service['metadata']['namespace']}.svc:{service['spec']['ports'][0]['port']}"
+    (service,) = [d for d in docs if d["kind"] == "Service" and d["metadata"]["name"] == "leadsman"]
+    url = f"http://leadsman.{service['metadata']['namespace']}.svc:{service['spec']['ports'][0]['port']}"
     assert source["url"] == url
     assert source["jsonData"] == {"auth_method": "bearerToken", "allowedHosts": [url]}
-    assert source["uid"] == "kubeintellect-api"
+    assert source["uid"] == "leadsman-api"
     assert source["type"] == INFINITY
     assert source["secureJsonData"] == {"bearerToken": "ki-dash-abc"}
     variables = {v["name"]: v for v in _load("ki-overview")["templating"]["list"]}
-    assert variables["kubeintellect"]["current"]["value"] == source["uid"]
+    assert variables["leadsman"]["current"]["value"] == source["uid"]
 
 
 def test_a_dollar_in_the_key_survives_grafanas_variable_expansion():
@@ -215,7 +215,7 @@ def test_the_datasource_refuses_a_key_that_is_not_a_dashboard_key(sets, message)
 
 
 def _ingress_namespaces(docs: list[dict]) -> list[dict]:
-    (policy,) = [d for d in docs if d["kind"] == "NetworkPolicy" and d["metadata"]["name"] == "kubeintellect"]
+    (policy,) = [d for d in docs if d["kind"] == "NetworkPolicy" and d["metadata"]["name"] == "leadsman"]
     return policy["spec"]["ingress"][0]["from"]
 
 

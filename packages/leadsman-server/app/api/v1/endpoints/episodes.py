@@ -65,7 +65,7 @@ async def replay_episode(episode_id: str, request: Request):
         "records": len(rows),
         "chain_valid": verdict.valid,
         # The third state. `chain_valid` alone cannot say whether anything was checked, and
-        # `kq replay` has owned exit 4 — "chain NOT VERIFIED" — since before this field existed.
+        # `ld replay` has owned exit 4 — "chain NOT VERIFIED" — since before this field existed.
         "chain_verified": verdict.verified,
     }
 

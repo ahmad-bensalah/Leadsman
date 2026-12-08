@@ -1,4 +1,4 @@
-"""Scene + narration spec for the KubeIntellect narrated demo.
+"""Scene + narration spec for the Leadsman narrated demo.
 
 Single source of truth, in the shape proven by `nova/experiments/azure-2026-08-27/video/`:
 the builder reads this to synthesise narration, render frames and assemble the video, and
@@ -26,20 +26,20 @@ Narration is written **phonetically** so Piper pronounces things correctly
 
 # Colours are the website's own tokens, not a palette invented here. `render.py` carries the
 # mapping and names the file each value comes from. Until 2026-08-28 the accent was `#7c8cf8`,
-# commented "KubeIntellect indigo" — a colour that appears in no brand asset, no stylesheet and
+# commented "Leadsman indigo" — a colour that appears in no brand asset, no stylesheet and
 # no mark; it came from the upstream build this one was adapted from.
 ACCENT = "#00e07a"   # v4/docs/assets/brand/ki-c-green.svg — the mark gradient, mid-stop
 TEAL = "#14b8a6"     # website app/globals.css --teal-soft (what the site uses on dark panels)
 CORAL = "#e87d7d"    # no brand red exists; kept, and recorded here as unsourced
 AMBER = "#f59e0b"    # website app/globals.css --amber-soft = "human-in-the-loop / approval gate"
 
-WEBSITE = "kubeintellect.com"
-REPO = "github.com/MSKazemi/kubeintellect"
+WEBSITE = "leadsman.com"
+REPO = "github.com/ahmad-bensalah/Leadsman"
 
 # Written form for subtitles, keyed by the phonetic form used in narration.
 SUBS = {
     "kube control": "kubectl",
-    "kube Q": "kq",
+    "kube Q": "ld",
     "R B A C": "RBAC",
     "S R E": "SRE",
     "A I": "AI",
@@ -48,14 +48,14 @@ SUBS = {
     "Exit code one three seven": "Exit code 137",
     "sixty four C P Us and five hundred and twelve gibibytes": "64 CPUs and 512Gi",
     "A P I key": "API key",
-    "kubeintellect dot com": "kubeintellect.com",
+    "leadsman dot com": "leadsman.com",
 }
 
 SCENES = [
     # ------------------------------------------------------------------ ACT I
     dict(
         id="01-title", kind="card", act="", enabled=True,
-        title="KubeIntellect",
+        title="Leadsman",
         subtitle="Human-governed AI SRE for Kubernetes",
         bullets=[],
         links=[WEBSITE, REPO],
@@ -63,7 +63,7 @@ SCENES = [
         logo=True,
         sources=["../../../README.md (tagline, links)"],
         narration=(
-            "KubeIntellect. Human governed A I S R E for Kubernetes. "
+            "Leadsman. Human governed A I S R E for Kubernetes. "
             "Everything you are about to see is a real recording against a real cluster. "
             "No mock ups, no fixtures, no output typed by hand."
         ),
@@ -113,10 +113,10 @@ SCENES = [
             ("Explain", "quoting the evidence it read, not a plausible story"),
             ("Ask", "a mutating command pauses at a gate a human answers"),
         ],
-        caption="What KubeIntellect is",
+        caption="What Leadsman is",
         sources=["../../../README.md", "../DEMOS.md"],
         narration=(
-            "KubeIntellect is the third thing. You ask in plain English. "
+            "Leadsman is the third thing. You ask in plain English. "
             "It investigates with real kube control against your real cluster, reading before it "
             "writes. "
             "It explains by quoting what it read. "
@@ -339,13 +339,13 @@ SCENES = [
         caption="A real cluster in Azure — captured live while this video was built",
         sources=[
             "../transcripts-kq/10-azure-live.txt",
-            "https://api.kubeintellect.com/healthz",
+            "https://api.leadsman.com/healthz",
         ],
         narration=(
             "None of this is a laptop demo. This is a two node cluster running in Azure, and it "
             "has been up for one hundred and twenty five days. The server, its Postgres, and the "
             "ingress in front of them have been running for four months without attention. "
-            "That endpoint, api dot kubeintellect dot com, is what the public demo talks to, and "
+            "That endpoint, api dot leadsman dot com, is what the public demo talks to, and "
             "it answers health Z right now. "
             "One honest note while it is on screen: it reports version two point zero. That "
             "deployment has not been updated since April. The code you have been watching is "
@@ -359,9 +359,9 @@ SCENES = [
         sources=["../DEMOS.md", "../transcripts-kq/09-install.txt"],
         narration=(
             "Installing it is one pip command, and that one command brings both pieces: "
-            "the server, and the kq client you have been watching. Use pip rather than "
+            "the server, and the ld client you have been watching. Use pip rather than "
             "uv tool here, because uv tool links only the executable of the package you "
-            "name, and kq belongs to a different distribution. Then a wizard asks four "
+            "name, and ld belongs to a different distribution. Then a wizard asks four "
             "questions. Which model provider. Your key, and it offers the one it already "
             "found in the environment. Whether to create a local cluster. And whether to "
             "start the server now. Notice that it finds kubectl missing and installs that "
@@ -411,11 +411,11 @@ SCENES = [
         logo=True,
         sources=["../../../README.md (DOI badge)"],
         narration=(
-            "KubeIntellect is self hosted. It runs where your cluster runs, "
+            "Leadsman is self hosted. It runs where your cluster runs, "
             "with your keys, and it does not change anything without a human answering a gate. "
             "The recordings in this video, and the page listing everything they did not do, "
             "are both in the repository. "
-            "It is all at kubeintellect dot com — the repository link is on screen."
+            "It is all at leadsman dot com — the repository link is on screen."
         ),
     ),
 ]

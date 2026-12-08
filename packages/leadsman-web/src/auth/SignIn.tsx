@@ -5,7 +5,7 @@ export function SignIn({ error, busy, onSubmit }: { error?: string; busy: boolea
   const [key, setKey] = useState("");
   return (
     <main className="mx-auto flex max-w-md flex-col gap-5 px-6 py-16">
-      <h1 className="text-2xl font-semibold">Sign in to KubeIntellect</h1>
+      <h1 className="text-2xl font-semibold">Sign in to Leadsman</h1>
       <Form
         className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-6"
         onSubmit={(event) => {

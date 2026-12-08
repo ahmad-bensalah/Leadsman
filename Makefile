@@ -1,5 +1,5 @@
 # ═══════════════════════════════════════════════════════════════════════════════
-# KubeIntellect — SHARED INFRASTRUCTURE (root)
+# Leadsman — SHARED INFRASTRUCTURE (root)
 #
 # This Makefile owns the cluster + observability stack that ALL versions share:
 #   • Kind cluster (one cluster, default testbed-v2)
@@ -19,9 +19,9 @@ KIND_CLUSTER_NAME ?= testbed-v2
 MONITORING_NS     ?= monitoring
 
 help: ## Show shared-infra targets
-	@printf "\n\033[1mKubeIntellect — Shared Infrastructure (root)\033[0m\n"
+	@printf "\n\033[1mLeadsman — Shared Infrastructure (root)\033[0m\n"
 	@printf "Defaults: KIND_CLUSTER_NAME=\033[33m$(KIND_CLUSTER_NAME)\033[0m  MONITORING_NS=\033[33m$(MONITORING_NS)\033[0m\n"
-	@printf "Per-version app targets live in vN/Makefile — e.g. \033[36mcd v4 && make kind-deploy-kubeintellect\033[0m\n"
+	@printf "Per-version app targets live in vN/Makefile — e.g. \033[36mcd v4 && make kind-deploy-leadsman\033[0m\n"
 	@printf "\n\033[1mContributors — start here (no cluster needed)\033[0m\n"
 	@printf "  \033[36msetup\033[0m                   Install the v4 workspace and run all nine CI gates\n"
 	@printf "  \033[36mcheck-modes\033[0m             Check the CI file-mode gate (executable iff shebang)\n"
@@ -50,7 +50,7 @@ help: ## Show shared-infra targets
 	@printf "    make langfuse-provision        # creates project + token, fans keys to all versions\n"
 	@printf "    make langfuse-install\n"
 	@printf "    make hosts-entry\n"
-	@printf "    cd v4 && make kind-build-kubeintellect && make kind-deploy-kubeintellect\n\n"
+	@printf "    cd v4 && make kind-build-leadsman && make kind-deploy-leadsman\n\n"
 
 # ── Kind cluster ──────────────────────────────────────────────────────────────
 setup: ## Contributor setup — install the v4 workspace and run the nine locally-runnable CI gates (no cluster needed)
@@ -139,9 +139,9 @@ langfuse-install: ## Install Langfuse — seeds the shared project/keys from roo
 	    --namespace $(MONITORING_NS) --create-namespace \
 	    --set-string initProject.publicKey="$${LANGFUSE_PUBLIC_KEY}" \
 	    --set-string initProject.secretKey="$${LANGFUSE_SECRET_KEY}" \
-	    --set-string initProject.id="$${LANGFUSE_INIT_PROJECT_ID:-kubeintellect-project}" \
-	    --set-string initOrg.id="$${LANGFUSE_INIT_ORG_ID:-kubeintellect-org}" \
-	    --set-string initUser.email="$${LANGFUSE_INIT_USER_EMAIL:-admin@kubeintellect.local}" \
+	    --set-string initProject.id="$${LANGFUSE_INIT_PROJECT_ID:-leadsman-project}" \
+	    --set-string initOrg.id="$${LANGFUSE_INIT_ORG_ID:-leadsman-org}" \
+	    --set-string initUser.email="$${LANGFUSE_INIT_USER_EMAIL:-admin@leadsman.local}" \
 	    --set-string initUser.password="$${LANGFUSE_INIT_USER_PASSWORD:-langfuse-admin}" \
 	    --timeout 10m; \
 	'
@@ -154,8 +154,8 @@ langfuse-clean: ## Uninstall Langfuse and wipe all trace data (PVCs) — irrever
 	@echo "Langfuse PVCs cleared."
 
 hosts-entry: ## Add local dev hostnames to /etc/hosts — run once
-	@grep -q "api.kubeintellect.local" /etc/hosts || \
-	  echo "127.0.0.1 api.kubeintellect.local" | sudo tee -a /etc/hosts
+	@grep -q "api.leadsman.local" /etc/hosts || \
+	  echo "127.0.0.1 api.leadsman.local" | sudo tee -a /etc/hosts
 	@grep -q "langfuse.local" /etc/hosts || \
 	  echo "127.0.0.1 langfuse.local" | sudo tee -a /etc/hosts
 	@grep -q "loki.local" /etc/hosts || \

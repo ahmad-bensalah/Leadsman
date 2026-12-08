@@ -199,7 +199,7 @@ class TestTheDecisionIsWrittenDown:
         assert "No supported cluster size is claimed" in text
 
     def test_the_setting_documents_the_blind_spot(self):
-        src = Path(__file__).resolve().parents[1] / "packages" / "kubeintellect-server" / \
+        src = Path(__file__).resolve().parents[1] / "packages" / "leadsman-server" / \
             "app" / "core" / "config.py"
         text = src.read_text(encoding="utf-8")
         block = text[text.index("SENSORIUM_WATCH_NAMESPACES") - 900:]

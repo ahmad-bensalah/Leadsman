@@ -1,6 +1,6 @@
 # Deployment & Hosting
 
-The kube-q web terminal is a Docker container. You need somewhere to run it so users can reach it from a browser.
+The leadsman-cli web terminal is a Docker container. You need somewhere to run it so users can reach it from a browser.
 
 ---
 
@@ -27,7 +27,7 @@ Oracle Cloud has the most generous free tier of any cloud provider — it never 
 - **200 GB storage**
 - No time limit, no credit card expiry
 
-A single ARM VM with 2 cores and 12 GB RAM is more than enough for the kube-q web terminal.
+A single ARM VM with 2 cores and 12 GB RAM is more than enough for the leadsman-cli web terminal.
 
 ### Setup
 
@@ -66,12 +66,12 @@ sudo iptables -I INPUT -p tcp --dport 3000 -j ACCEPT
 
 ```bash
 docker run -d \
-  --name kube-q \
+  --name leadsman-cli \
   --restart always \
   -p 3000:3000 \
-  -e KUBE_Q_URL=https://your-backend.com \
-  -e KUBE_Q_API_KEY=your-key \
-  ghcr.io/mskazemi/kube_q:latest
+  -e LEADSMAN_CLI_URL=https://your-backend.com \
+  -e LEADSMAN_CLI_API_KEY=your-key \
+  ghcr.io/ahmad-bensalah/leadsman_cli:latest
 ```
 
 Open `http://<your-vm-ip>:3000` — done.
@@ -84,15 +84,15 @@ Install nginx and Certbot for a proper domain + TLS:
 sudo apt install -y nginx certbot python3-certbot-nginx
 
 # Add your domain's A record pointing to the VM IP first, then:
-sudo certbot --nginx -d kube-q.example.com
+sudo certbot --nginx -d leadsman-cli.example.com
 ```
 
-Nginx config (`/etc/nginx/sites-available/kube-q`):
+Nginx config (`/etc/nginx/sites-available/leadsman-cli`):
 
 ```nginx
 server {
     listen 443 ssl;
-    server_name kube-q.example.com;
+    server_name leadsman-cli.example.com;
 
     location / {
         proxy_pass http://localhost:3000;
@@ -117,14 +117,14 @@ Fly.io deploys directly from your Dockerfile with one command and provides autom
 # Install flyctl
 curl -L https://fly.io/install.sh | sh
 
-# From the kube_q project root
+# From the leadsman_cli project root
 fly launch        # detects Dockerfile automatically
-fly secrets set KUBE_Q_URL=https://your-backend.com
-fly secrets set KUBE_Q_API_KEY=your-key
+fly secrets set LEADSMAN_CLI_URL=https://your-backend.com
+fly secrets set LEADSMAN_CLI_API_KEY=your-key
 fly deploy
 ```
 
-Your app will be live at `https://kube-q.fly.dev` (or a name you choose). Free tier includes 3 shared VMs with automatic HTTPS and built-in WebSocket support.
+Your app will be live at `https://leadsman-cli.fly.dev` (or a name you choose). Free tier includes 3 shared VMs with automatic HTTPS and built-in WebSocket support.
 
 ---
 
@@ -133,8 +133,8 @@ Your app will be live at `https://kube-q.fly.dev` (or a name you choose). Free t
 Connect your GitHub repo and Railway auto-deploys on every push to `main`.
 
 1. Go to `railway.app` → New Project → Deploy from GitHub repo
-2. Select `MSKazemi/kubeintellect`
-3. Add environment variables: `KUBE_Q_URL`, `KUBE_Q_API_KEY`
+2. Select `MSKazemi/leadsman`
+3. Add environment variables: `LEADSMAN_CLI_URL`, `LEADSMAN_CLI_API_KEY`
 4. Railway detects the `Dockerfile` and builds automatically
 
 Free tier includes $5 credit/month — enough for light usage.

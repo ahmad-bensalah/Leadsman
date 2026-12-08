@@ -61,7 +61,7 @@ PODS_JSON = json.dumps({"apiVersion": "v1", "kind": "List", "items": [
     {"metadata": {"name": "coredns-abc", "namespace": "kube-system"}},
 ]})
 
-PROTECTED = ("coredns", "prometheus-0", "kube-system", "monitoring", "kubeintellect")
+PROTECTED = ("coredns", "prometheus-0", "kube-system", "monitoring", "leadsman")
 
 
 @pytest.fixture

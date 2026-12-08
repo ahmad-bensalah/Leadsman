@@ -53,13 +53,13 @@ logger = logging.getLogger(__name__)
 # Postgres advisory locks are namespaced by a single bigint. Derive it from a stable string so two
 # unrelated applications sharing a database cannot collide, and so the value is reproducible rather
 # than a magic number nobody can re-derive.
-_LOCK_NAMESPACE = "kubeintellect/singleton-workers"
+_LOCK_NAMESPACE = "leadsman/singleton-workers"
 
 
 def lock_key(scope: str = "") -> int:
     """Stable 63-bit advisory-lock key for a scope.
 
-    Scoped per cluster_id when one is set: two KubeIntellect deployments managing DIFFERENT
+    Scoped per cluster_id when one is set: two Leadsman deployments managing DIFFERENT
     clusters off ONE database must each get a leader, or the second deployment would sit
     permanently in standby and silently watch nothing.
     """

@@ -2,8 +2,8 @@
 
 `is_auto_approve_request` matches a phrase set and `stream_events` responds by putting
 `hitl_bypass: True` into the run config. Nothing persists it: the config is rebuilt on every
-call from `auto_approve`, which comes either from the request body (`kq --auto-approve`) or
-from the *current* message. So the bypass ends with the turn — and the `kq` REPL does not
+call from `auto_approve`, which comes either from the request body (`ld --auto-approve`) or
+from the *current* message. So the bypass ends with the turn — and the `ld` REPL does not
 latch it client-side either. Measured over three turns:
 
     turn 1  "approve all"                    hitl_bypass=True
@@ -80,7 +80,7 @@ class TestTheBypassEndsWithTheTurn:
         assert await _bypass_flags_for(["why is the api pod crashing?"]) == [False]
 
     async def test_the_request_flag_is_what_spans_a_session(self):
-        """`kq --auto-approve` sets it on every request; that is the supported way."""
+        """`ld --auto-approve` sets it on every request; that is the supported way."""
         flags = await _bypass_flags_for(["a", "b"], auto_approve=True)
         assert flags == [True, True]
 

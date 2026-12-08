@@ -1,4 +1,4 @@
-"""Tests for `kq export`.
+"""Tests for `ld export`.
 
 The point of this command is that it exports *recorded* data and refuses to
 invent any, so the interesting cases are the refusals: an episode with no
@@ -14,7 +14,7 @@ import respx
 import yaml
 from httpx import Response
 
-from kube_q.cli import export_cmd
+from leadsman_cli.cli import export_cmd
 
 _REPORT = {
     "episode_id": "ep-1",
@@ -34,9 +34,9 @@ _REPORT = {
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
 
 
 def _mock(report: dict, episode: str = "ep-1"):
@@ -137,7 +137,7 @@ def test_help_is_zero():
 
 
 def test_registered_in_the_subcommand_registry():
-    from kube_q.cli import subcommands
+    from leadsman_cli.cli import subcommands
 
     assert "export" in subcommands.names()
     assert subcommands.get_runner("export") is export_cmd.run

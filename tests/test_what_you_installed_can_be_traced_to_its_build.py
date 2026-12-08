@@ -1,7 +1,7 @@
 """A13 — a released artifact now carries proof of which build produced it.
 
 Before 2026-08-28 nothing published by this project could be checked by whoever installed it. The
-`kq` release job wrote a `checksums.txt` and uploaded it to the **same release page** as the
+`ld` release job wrote a `checksums.txt` and uploaded it to the **same release page** as the
 tarballs it checksums — which detects a corrupted download and nothing else, because anyone able
 to replace a tarball can replace the checksums beside it in the same breath.
 
@@ -179,7 +179,7 @@ class TestItBindsADigestNotATag:
 class TestTheVerifierIsPinnedToTheRightSigner:
     def test_the_identity_is_the_sigstore_san_format(self):
         assert signer_identity(".github/workflows/publish.yml", "v9.9.9") == (
-            "https://github.com/MSKazemi/kubeintellect"
+            "https://github.com/ahmad-bensalah/Leadsman"
             "/.github/workflows/publish.yml@refs/tags/v9.9.9"
         )
 
@@ -263,7 +263,7 @@ class TestAnOperatorCanActuallyRunIt:
 
     def test_the_cli_reference_documents_it(self):
         text = (REPO_ROOT / "v4" / "docs" / "cli-reference.md").read_text(encoding="utf-8")
-        assert "kubeintellect provenance" in text
+        assert "leadsman provenance" in text
 
 
 class TestWhatIsNotProvenIsWrittenDown:

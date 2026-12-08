@@ -148,7 +148,7 @@ class TestTheDataFlowConnectsRealComponents:
     def test_perception_does_not_start_at_a_human(self, spec):
         """Phase 3's whole point: it runs when nobody asked."""
         p3 = [f for f in spec.FLOWS if f[3] == 3]
-        assert not any(a in {"kq", "api"} for a, _b, _l, _p in p3)
+        assert not any(a in {"ld", "api"} for a, _b, _l, _p in p3)
 
 
 class TestItIsNotTheV1DiagramAgain:

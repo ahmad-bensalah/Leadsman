@@ -309,7 +309,7 @@ def _extract_plan(messages: list[BaseMessage]) -> tuple[list[PlanStep], list[Bas
 # `{"\t"}` and a lone backslash. Interpreted, those became a real newline and tab, which
 # split the example kubectl commands mid-line before the model ever saw them, and the
 # lone `\` raised a SyntaxWarning that Python will eventually make a SyntaxError.
-_COORDINATOR_SYSTEM = r"""You are KubeIntellect, an expert Kubernetes operations AI.
+_COORDINATOR_SYSTEM = r"""You are Leadsman, an expert Kubernetes operations AI.
 
 You have access to four tools:
 - run_kubectl: run any kubectl command against the cluster

@@ -151,7 +151,7 @@ class TestSomethingInARunningServerAsks:
             if re.search(r"(?<!def )verify_memory_chain\s*\(",
                          p.read_text(encoding="utf-8"))
         }
-        assert callers == {"packages/kubeintellect-server/app/memory/service.py"}, callers
+        assert callers == {"packages/leadsman-server/app/memory/service.py"}, callers
 
 
 # ── 2. a finding reaches the operator ─────────────────────────────────────────────────────

@@ -25,7 +25,7 @@ NAME                  ENDPOINTS                     AGE
 endpoints/inventory   <none>                        47m
 endpoints/web         10.244.1.7:80,10.244.1.8:80   47m
 
-$ kq
+$ ld
 
     __ __      __         ____      __       ____          __
    / //_/_  __/ /_  ___  /  _/___  / /____  / / /__  _____/ /_
@@ -102,7 +102,7 @@ Would you like me to proceed with updating the memory limits?
 │ minutes.                                                                                         │
 │   ✓ 3. Fetch logs from the previous container instance of the `report-worker` pod.               │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-kube-q  (12.6s · 21,240 tokens)
+leadsman-cli  (12.6s · 21,240 tokens)
 
   21,240 tok  ·  cost unknown
 You: show me the evidence that it was OOMKilled rather than crashing on its own
@@ -132,7 +132,7 @@ Absence of Other Failure Indicators
 
 This evidence strongly supports that the pod was killed due to memory exhaustion rather than
 crashing on its own. Let me know if you'd like further analysis or a specific fix applied.
-kube-q  (5.8s · 11,427 tokens)
+leadsman-cli  (5.8s · 11,427 tokens)
 
   32,667 tok  ·  cost unknown
 You: what memory limit would you set, and what are you basing that on?
@@ -164,7 +164,7 @@ Next Steps
 
 Would you like me to prepare and apply a patch to update the memory limits for the report-worker
 deployment?
-kube-q  (8.3s · 11,535 tokens)
+leadsman-cli  (8.3s · 11,535 tokens)
 
   44,202 tok  ·  cost unknown
 You:

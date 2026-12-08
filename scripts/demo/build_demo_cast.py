@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Build a *scripted* demo cast from the real kq renderer.
+"""Build a *scripted* demo cast from the real ld renderer.
 
-SUPERSEDED as the source of the README hero. ``.github/assets/kubeintellect-demo.gif``
+SUPERSEDED as the source of the README hero. ``.github/assets/leadsman-demo.gif``
 is now rendered straight from ``scripts/demo/casts-kq/06-approval-gate.cast`` — a
 genuine end-to-end session against a live cluster — so do not point this script at
 that path; doing so would replace a recording with a reconstruction.
 
 It is kept because it still builds an illustrative frame without a cluster: every
 panel, icon, colour and footer comes from the shipping code in
-``v4/packages/kube-q/kube_q/cli/renderer.py``, and the assistant's answer text is
+``v4/packages/leadsman-cli/leadsman_cli/cli/renderer.py``, and the assistant's answer text is
 taken verbatim from a real recorded session — but the *sequence* is assembled here
 rather than observed, and the spinner beats are shortened so the story fits in ~19
 seconds. No latency or cost claim may be made from this asset.
@@ -26,14 +26,14 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(REPO / "v4" / "packages" / "kube-q"))
+sys.path.insert(0, str(REPO / "v4" / "packages" / "leadsman-cli"))
 os.environ.pop("NO_COLOR", None)
 
 from rich.console import Console  # noqa: E402
 from rich.panel import Panel  # noqa: E402
 
-from kube_q.cli import renderer  # noqa: E402
-from kube_q.cli.theme import get_theme  # noqa: E402
+from leadsman_cli.cli import renderer  # noqa: E402
+from leadsman_cli.cli.theme import get_theme  # noqa: E402
 
 COLS, ROWS = 100, 30
 
@@ -80,7 +80,7 @@ def type_out(text: str, cps: float = 42.0) -> None:
     emit("\r\n", 0.35)
 
 
-def spinner(seconds: float, label: str = "KubeIntellect is thinking…") -> None:
+def spinner(seconds: float, label: str = "Leadsman is thinking…") -> None:
     frames = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
     step = 0.09
     for i in range(int(seconds / step)):
@@ -122,7 +122,7 @@ def build() -> None:
     emit("\r\n", 0.5)
 
     emit_block(markup(
-        "[agent]KubeIntellect:[/agent]\n"
+        "[agent]Leadsman:[/agent]\n"
         "The backend-api pods are in [error]CrashLoopBackOff[/error]. "
         "Their logs all end with:\n"
         "\n"
@@ -135,7 +135,7 @@ def build() -> None:
 
     emit_block(capture(
         renderer.render_status_footer,
-        kube_context="kind-kubeintellect", namespace="staging",
+        kube_context="kind-leadsman", namespace="staging",
         total_tokens=4821, cost="$0.011",
     ), 0.3)
     emit("\r\n", 1.1)
@@ -158,14 +158,14 @@ def build() -> None:
 
 
 def main() -> None:
-    out = sys.argv[1] if len(sys.argv) > 1 else "kubeintellect-demo.cast"
+    out = sys.argv[1] if len(sys.argv) > 1 else "leadsman-demo.cast"
     build()
     with open(out, "w", encoding="utf-8") as fh:
         fh.write(json.dumps({
             "version": 2, "width": COLS, "height": ROWS,
             "timestamp": 1785000000, "idle_time_limit": 2.0,
             "env": {"SHELL": "/bin/bash", "TERM": "xterm-256color"},
-            "title": "KubeIntellect — diagnose, then ask before acting",
+            "title": "Leadsman — diagnose, then ask before acting",
         }) + "\n")
         for ev in events:
             fh.write(json.dumps(ev) + "\n")

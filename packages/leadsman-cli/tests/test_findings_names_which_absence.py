@@ -1,4 +1,4 @@
-"""`kq findings` must name WHICH absence, not print one word for four situations.
+"""`ld findings` must name WHICH absence, not print one word for four situations.
 
 The server classifies a missing detector engine four ways — switched off, no compiled
 detectors, a FAILED start, and a leader-election standby — and sends the sentence in
@@ -19,7 +19,7 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import findings_cmd
+from leadsman_cli.cli import findings_cmd
 
 # The exact sentences `app/detectors/perception.py::_absence_phrase` emits.
 FLAG = ("the sensorium is switched off (SENSORIUM_ENABLED=false) — no detector "
@@ -38,9 +38,9 @@ ALL_REASONS = [FLAG, NO_DETECTORS, START_FAILED, STANDBY]
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
 
 
 def _flat(text: str) -> str:
@@ -170,8 +170,8 @@ def test_the_fixture_sentences_match_the_server_source():
     from pathlib import Path
 
     src = Path(__file__).resolve().parents[3] / (
-        "packages/kubeintellect-server/app/detectors/perception.py")
-    if not src.exists():  # kube-q is installable on its own
+        "packages/leadsman-server/app/detectors/perception.py")
+    if not src.exists():  # leadsman-cli is installable on its own
         pytest.skip("server source not present in this checkout")
     body = _flat(src.read_text(encoding="utf-8"))
     for probe in ("the sensorium is switched off (SENSORIUM_ENABLED=false)",

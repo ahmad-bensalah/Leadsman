@@ -1,5 +1,5 @@
 """
-help_text.py — Structured, topic-based help for the kube-q REPL.
+help_text.py — Structured, topic-based help for the leadsman-cli REPL.
 
 ``/help`` shows a compact overview plus the list of topics; ``/help <topic>``
 drills into one area. Content lives here as data (a dict of topics) rather than
@@ -9,12 +9,12 @@ one monolithic f-string, so each section is easy to find and edit.
 from rich.panel import Panel
 from rich.table import Table
 
-from kube_q.cli.renderer import console
-from kube_q.invocation import as_invoked
+from leadsman_cli.cli.renderer import console
+from leadsman_cli.invocation import as_invoked
 
 # ── Topics ──────────────────────────────────────────────────────────────────
 # Each entry: key → (short one-line summary for the overview, full body markup).
-# Bodies use the shared console theme (see kube_q.cli.theme) for colour roles.
+# Bodies use the shared console theme (see leadsman_cli.cli.theme) for colour roles.
 
 _TOPICS: dict[str, tuple[str, str]] = {
     "messages": (
@@ -56,8 +56,8 @@ _TOPICS: dict[str, tuple[str, str]] = {
         "  [accent]/title <text>[/accent]    Rename the current session\n"
         "  [accent]/save [file][/accent]     Save conversation to markdown  [muted](Tab completes paths)[/muted]\n"
         "  [accent]/clear[/accent]           Clear the terminal screen\n"
-        "  [accent]/version[/accent]         Print the installed kube-q version\n"
-        "  [accent]/quit[/accent]  [muted]/exit /q[/muted]   Exit kube-q"),
+        "  [accent]/version[/accent]         Print the installed leadsman-cli version\n"
+        "  [accent]/quit[/accent]  [muted]/exit /q[/muted]   Exit leadsman-cli"),
     ),
     "namespace": (
         "/ns — set the active namespace",
@@ -97,56 +97,56 @@ _TOPICS: dict[str, tuple[str, str]] = {
     "profiles": (
         "/profile and /plugins",
         ("[accent.bold]Profiles & plugins[/accent.bold]\n\n"
-        "  [accent]/profile[/accent]              List profiles in ~/.kube-q/profiles/\n"
+        "  [accent]/profile[/accent]              List profiles in ~/.leadsman-cli/profiles/\n"
         "  [accent]/profile new <name>[/accent]   Create a profile .env from template\n"
         "  [accent]/profile show <name>[/accent]  Print a profile's contents\n"
         "  [accent]/profile delete <name>[/accent] Delete a profile file\n"
-        "  [muted]Switching profiles requires a restart: [accent]kq --profile <name>[/accent][/muted]\n\n"
-        "  [accent]/plugins[/accent]              List loaded plugins from ~/.kube-q/plugins/"),
+        "  [muted]Switching profiles requires a restart: [accent]ld --profile <name>[/accent][/muted]\n\n"
+        "  [accent]/plugins[/accent]              List loaded plugins from ~/.leadsman-cli/plugins/"),
     ),
     "tokens": (
         "/tokens — usage and cost",
         ("[accent.bold]Token usage[/accent.bold]\n\n"
         "  [accent]/tokens[/accent]  [muted]/cost[/muted]    Token counts and estimated cost for this session\n\n"
-        "  Override rates via [muted]KUBE_Q_COST_PER_1K_PROMPT[/muted] / "
-        "[muted]KUBE_Q_COST_PER_1K_COMPLETION[/muted]."),
+        "  Override rates via [muted]LEADSMAN_CLI_COST_PER_1K_PROMPT[/muted] / "
+        "[muted]LEADSMAN_CLI_COST_PER_1K_COMPLETION[/muted]."),
     ),
     "hitl": (
         "Human-in-the-loop approvals",
         ("[accent.bold]Human-in-the-Loop (HITL)[/accent.bold]\n\n"
-        "  When kube-q proposes a [warn]write action[/warn] (deploy, delete, scale…) it pauses\n"
+        "  When leadsman-cli proposes a [warn]write action[/warn] (deploy, delete, scale…) it pauses\n"
         "  and shows the command. The prompt changes to [warn]HITL>[/warn].\n\n"
         "  [accent]/approve[/accent]         Execute the pending action\n"
         "  [accent]/deny[/accent]            Cancel it — nothing is applied"),
     ),
     "config": (
-        "/config and ~/.kube-q/.env keys",
+        "/config and ~/.leadsman-cli/.env keys",
         ("[accent.bold]Connection & config[/accent.bold]\n\n"
         "  [accent]/config[/accent]                Print all keys, values, and their sources\n"
-        "  [accent]/config set KEY=VALUE[/accent]  Write a key to ~/.kube-q/.env  [muted](takes effect now)[/muted]\n"
-        "  [muted]    /config set url=https://kubeintellect.example.com[/muted]\n"
+        "  [accent]/config set KEY=VALUE[/accent]  Write a key to ~/.leadsman-cli/.env  [muted](takes effect now)[/muted]\n"
+        "  [muted]    /config set url=https://leadsman.example.com[/muted]\n"
         "  [muted]    /config set api_key=your-key-here[/muted]\n"
-        "  [muted]    /config set model=kubeintellect-v2[/muted]\n"
+        "  [muted]    /config set model=leadsman-v2[/muted]\n"
         "  [accent]/config reset KEY[/accent]      Remove a single key\n"
-        "  [accent]/config reset[/accent]          Wipe ~/.kube-q/.env entirely\n\n"
-        "  [muted]Common keys: KUBE_Q_URL, KUBE_Q_API_KEY, KUBE_Q_MODEL, KUBE_Q_STREAM,[/muted]\n"
-        "  [muted]KUBE_Q_OUTPUT, KUBE_Q_USER_NAME, KUBE_Q_AGENT_NAME, KUBE_Q_CONTEXT.[/muted]\n"
-        "  [muted]Logs: ~/.kube-q/kube-q.log[/muted]"),
+        "  [accent]/config reset[/accent]          Wipe ~/.leadsman-cli/.env entirely\n\n"
+        "  [muted]Common keys: LEADSMAN_CLI_URL, LEADSMAN_CLI_API_KEY, LEADSMAN_CLI_MODEL, LEADSMAN_CLI_STREAM,[/muted]\n"
+        "  [muted]LEADSMAN_CLI_OUTPUT, LEADSMAN_CLI_USER_NAME, LEADSMAN_CLI_AGENT_NAME, LEADSMAN_CLI_CONTEXT.[/muted]\n"
+        "  [muted]Logs: ~/.leadsman-cli/leadsman-cli.log[/muted]"),
     ),
     "flags": (
-        "Useful launch flags (kq --...)",
+        "Useful launch flags (ld --...)",
         ("[accent.bold]Useful launch flags[/accent.bold]\n\n"
-        "  [muted]kq --query \"...\"[/muted]            One-shot query, then exit\n"
-        "  [muted]kq --url <URL>[/muted]              Connect to a specific API server\n"
-        "  [muted]kq --api-key <key>[/muted]          Authenticate with an API key\n"
-        "  [muted]kq --output plain[/muted]           Plain text output (no markdown)\n"
-        "  [muted]kq --no-stream[/muted]              Wait for the full response\n"
-        "  [muted]kq --no-banner[/muted]              Suppress logo (screen recordings)\n"
-        "  [muted]kq --session-id <id>[/muted]        Resume a previous session by ID\n"
-        "  [muted]kq --model <name>[/muted]           Override the model name\n"
-        "  [muted]kq --profile <name>[/muted]         Load ~/.kube-q/profiles/<name>.env\n"
-        "  [muted]kq --backend kube-q|openai|azure[/muted]  Pick the LLM backend\n"
-        "  [muted]kq --debug[/muted]                  Show raw HTTP request/response log"),
+        "  [muted]ld --query \"...\"[/muted]            One-shot query, then exit\n"
+        "  [muted]ld --url <URL>[/muted]              Connect to a specific API server\n"
+        "  [muted]ld --api-key <key>[/muted]          Authenticate with an API key\n"
+        "  [muted]ld --output plain[/muted]           Plain text output (no markdown)\n"
+        "  [muted]ld --no-stream[/muted]              Wait for the full response\n"
+        "  [muted]ld --no-banner[/muted]              Suppress logo (screen recordings)\n"
+        "  [muted]ld --session-id <id>[/muted]        Resume a previous session by ID\n"
+        "  [muted]ld --model <name>[/muted]           Override the model name\n"
+        "  [muted]ld --profile <name>[/muted]         Load ~/.leadsman-cli/profiles/<name>.env\n"
+        "  [muted]ld --backend leadsman-cli|openai|azure[/muted]  Pick the LLM backend\n"
+        "  [muted]ld --debug[/muted]                  Show raw HTTP request/response log"),
     ),
 }
 
@@ -167,11 +167,11 @@ def _overview() -> None:
         table.add_row(f"/help {key}", as_invoked(summary))
 
     console.print(Panel(
-        "[accent.bold]kube-q[/accent.bold] — chat with your Kubernetes cluster.\n\n"
+        "[accent.bold]leadsman-cli[/accent.bold] — chat with your Kubernetes cluster.\n\n"
         "[muted]Type your question and press [accent]Enter[/accent]. "
         "Use [accent]/help <topic>[/accent] for details on any area below,\n"
         "or [accent]@file[/accent] to attach manifests. [accent]/quit[/accent] to exit.[/muted]\n",
-        title="[accent.bold]kube-q Help[/accent.bold]",
+        title="[accent.bold]leadsman-cli Help[/accent.bold]",
         border_style="accent",
         padding=(1, 2),
         expand=False,

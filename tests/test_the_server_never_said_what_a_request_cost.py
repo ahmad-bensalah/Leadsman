@@ -210,10 +210,10 @@ class TestTheStreamActuallyCarriesIt:
 class TestTheUsageFrameGoesOutThroughTheDeclaredModel:
     """The usage frame was the one event built by hand instead of by a wire model.
 
-    `ki_protocol/__init__.py` calls `wire` "canonical for what the server sends", and
+    `leadsman_protocol/__init__.py` calls `wire` "canonical for what the server sends", and
     `chat_completions.py` emitted `{"type": "usage", **meter.as_dict()}` directly — so the one
     module making that claim did not describe the ninth thing the server sends. The cost was not
-    cosmetic: the frame was validated by nothing, and `packages/kube-q/tests/core/
+    cosmetic: the frame was validated by nothing, and `packages/leadsman-cli/tests/core/
     test_the_wire_has_two_halves.py` is generative over `wire`, so an event outside `wire` was
     invisible to the very sweep that exists to catch this. `llm_calls` was dropped on arrival and
     the client's `model` field was never populated, both unnoticed for that reason.

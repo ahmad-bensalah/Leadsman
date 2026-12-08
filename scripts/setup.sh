@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# KubeIntellect — laptop quickstart
+# Leadsman — laptop quickstart
 #
-# This script sets up KubeIntellect on your local machine.
+# This script sets up Leadsman on your local machine.
 # Your machine needs access to a Kubernetes cluster via ~/.kube/config.
-# KubeIntellect runs locally; it does NOT get deployed into your cluster.
+# Leadsman runs locally; it does NOT get deployed into your cluster.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/MSKazemi/kubeintellect/main/scripts/setup.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/MSKazemi/leadsman/main/scripts/setup.sh | bash
 #   # or locally:
 #   bash scripts/setup.sh
 
@@ -24,7 +24,7 @@ error() { echo -e "${RED}✗${RESET} $*" >&2; }
 bold()  { echo -e "${BOLD}$*${RESET}"; }
 
 echo ""
-bold "KubeIntellect — laptop quickstart"
+bold "Leadsman — laptop quickstart"
 echo "────────────────────────────────────────────────────────────────"
 echo ""
 
@@ -56,7 +56,7 @@ fi
 # Check kubeconfig
 if [ -z "${KUBECONFIG:-}" ] && [ ! -f "$HOME/.kube/config" ]; then
     warn "No kubeconfig found at ~/.kube/config and KUBECONFIG is not set"
-    warn "Make sure your cluster credentials are configured before running kubeintellect"
+    warn "Make sure your cluster credentials are configured before running leadsman"
 else
     info "kubeconfig found"
 fi
@@ -123,28 +123,28 @@ ${LLM_LINES}
 
 POSTGRES_PASSWORD=${PG_PASS}
 POSTGRES_HOST=postgres
-POSTGRES_DB=kubeintellectdb
+POSTGRES_DB=leadsmandb
 POSTGRES_USER=kubeuser
 
-KUBEINTELLECT_ADMIN_KEYS=${ADMIN_KEY}
+LEADSMAN_ADMIN_KEYS=${ADMIN_KEY}
 LOG_LEVEL=INFO
 EOF
 
     info ".env written to ${ENV_FILE}"
 
-    bold "Starting KubeIntellect..."
+    bold "Starting Leadsman..."
     docker compose pull --quiet
     docker compose up -d
 
     echo ""
-    bold "Waiting for KubeIntellect to be healthy..."
+    bold "Waiting for Leadsman to be healthy..."
     for i in $(seq 1 30); do
         if curl -sf http://localhost:8000/healthz &>/dev/null; then
-            info "KubeIntellect is up!"
+            info "Leadsman is up!"
             break
         fi
         if [ "$i" -eq 30 ]; then
-            warn "Server not responding after 30s — check: docker compose logs kubeintellect"
+            warn "Server not responding after 30s — check: docker compose logs leadsman"
         fi
         sleep 2
     done
@@ -152,47 +152,47 @@ EOF
 # ── method 2: pip install ─────────────────────────────────────────────────────
 
 else
-    mkdir -p "$HOME/.kubeintellect"
-    ENV_FILE="$HOME/.kubeintellect/.env"
+    mkdir -p "$HOME/.leadsman"
+    ENV_FILE="$HOME/.leadsman/.env"
 
     cat > "$ENV_FILE" <<EOF
 ${LLM_LINES}
 
 POSTGRES_PASSWORD=${PG_PASS}
 POSTGRES_HOST=localhost
-POSTGRES_DB=kubeintellectdb
+POSTGRES_DB=leadsmandb
 POSTGRES_USER=kubeuser
 
-KUBEINTELLECT_ADMIN_KEYS=${ADMIN_KEY}
+LEADSMAN_ADMIN_KEYS=${ADMIN_KEY}
 LOG_LEVEL=INFO
 EOF
 
     info "Config written to ${ENV_FILE}"
 
     if [ "$HAVE_PYTHON" = true ]; then
-        bold "Installing kubeintellect..."
-        pip install kubeintellect --quiet
-        info "kubeintellect installed"
+        bold "Installing leadsman..."
+        pip install leadsman --quiet
+        info "leadsman installed"
     else
-        warn "Python not found — install manually: pip install kubeintellect"
+        warn "Python not found — install manually: pip install leadsman"
     fi
 
     warn "You need a running PostgreSQL instance."
     warn "Quick option: docker run -d -p 5432:5432 \\"
-    warn "  -e POSTGRES_DB=kubeintellectdb -e POSTGRES_USER=kubeuser \\"
+    warn "  -e POSTGRES_DB=leadsmandb -e POSTGRES_USER=kubeuser \\"
     warn "  -e POSTGRES_PASSWORD=${PG_PASS} postgres:15-alpine"
 fi
 
-# ── install kube-q ────────────────────────────────────────────────────────────
+# ── install leadsman-cli ────────────────────────────────────────────────────────────
 
 echo ""
-bold "Installing kube-q CLI..."
+bold "Installing leadsman-cli CLI..."
 if command -v pip3 &>/dev/null; then
-    pip3 install kube-q --quiet && info "kube-q installed"
+    pip3 install leadsman-cli --quiet && info "leadsman-cli installed"
 elif command -v pip &>/dev/null; then
-    pip install kube-q --quiet && info "kube-q installed"
+    pip install leadsman-cli --quiet && info "leadsman-cli installed"
 else
-    warn "pip not found — install kube-q manually: pip install kube-q"
+    warn "pip not found — install leadsman-cli manually: pip install leadsman-cli"
 fi
 
 # ── summary ───────────────────────────────────────────────────────────────────
@@ -204,15 +204,15 @@ echo ""
 if [ "$METHOD" = "1" ]; then
     echo "  Backend: http://localhost:8000  (docker compose)"
 else
-    echo "  Backend: run 'kubeintellect serve' to start"
+    echo "  Backend: run 'leadsman serve' to start"
 fi
 echo ""
-echo "  Connect with kube-q:"
-echo "    KUBE_Q_API_KEY=${ADMIN_KEY} kq"
+echo "  Connect with leadsman-cli:"
+echo "    LEADSMAN_CLI_API_KEY=${ADMIN_KEY} ld"
 echo ""
 echo "  Or set it permanently:"
-echo "    mkdir -p ~/.kube-q"
-echo "    echo 'KUBE_Q_URL=http://localhost:8000' >> ~/.kube-q/.env"
-echo "    echo 'KUBE_Q_API_KEY=${ADMIN_KEY}' >> ~/.kube-q/.env"
-echo "    kq"
+echo "    mkdir -p ~/.leadsman-cli"
+echo "    echo 'LEADSMAN_CLI_URL=http://localhost:8000' >> ~/.leadsman-cli/.env"
+echo "    echo 'LEADSMAN_CLI_API_KEY=${ADMIN_KEY}' >> ~/.leadsman-cli/.env"
+echo "    ld"
 echo "────────────────────────────────────────────────────────────────"

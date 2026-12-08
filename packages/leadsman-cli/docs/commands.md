@@ -6,23 +6,23 @@ All commands start with `/`. Press `Tab` after `/` to see completions with descr
 
 ## Connection & config
 
-Configure the backend URL, API key, and other settings without leaving `kq`. Settings are written to `~/.kube-q/.env` and take effect **immediately** in the current session.
+Configure the backend URL, API key, and other settings without leaving `ld`. Settings are written to `~/.leadsman-cli/.env` and take effect **immediately** in the current session.
 
 | Command | Description |
 |---|---|
 | `/config` | Print every config key, its value, and where it came from |
-| `/config set KEY=VALUE` | Write a key to `~/.kube-q/.env` (validated, takes effect immediately) |
-| `/config reset KEY` | Remove a single key from `~/.kube-q/.env` |
-| `/config reset` | Wipe `~/.kube-q/.env` entirely |
+| `/config set KEY=VALUE` | Write a key to `~/.leadsman-cli/.env` (validated, takes effect immediately) |
+| `/config reset KEY` | Remove a single key from `~/.leadsman-cli/.env` |
+| `/config reset` | Wipe `~/.leadsman-cli/.env` entirely |
 
-`KEY` accepts either the full env-var name (`KUBE_Q_URL`) or the short alias (`url`).
+`KEY` accepts either the full env-var name (`LEADSMAN_CLI_URL`) or the short alias (`url`).
 
 **Examples**
 
 ```
-/config set url=https://kube-q.example.com
+/config set url=https://leadsman-cli.example.com
 /config set api_key=your-key-here
-/config set model=kubeintellect-v2
+/config set model=leadsman-v2
 
 /config reset api_key
 /config
@@ -43,8 +43,8 @@ Configure the backend URL, API key, and other settings without leaving `kq`. Set
 | `/clear` | Clear the terminal screen |
 | `/help` | Show the help overview and topic list |
 | `/help <topic>` | Drill into one area — e.g. `/help sessions`, `/help config`, `/help hitl` |
-| `/version` | Print the installed kube-q version |
-| `/quit` / `/exit` / `/q` | Exit kube-q |
+| `/version` | Print the installed leadsman-cli version |
+| `/quit` / `/exit` / `/q` | Exit leadsman-cli |
 
 **Examples**
 
@@ -83,7 +83,7 @@ The active namespace is shown in the prompt. Tab-completes from the cluster (cac
 | `/context <name>` | Set active kubectl context — prepended to every query as `[context: X]` |
 | `/context` | Clear the active context |
 
-Context names Tab-complete from your kubeconfig. Set at launch with `--context <name>` or `KUBE_Q_CONTEXT=<name>`.
+Context names Tab-complete from your kubeconfig. Set at launch with `--context <name>` or `LEADSMAN_CLI_CONTEXT=<name>`.
 
 **Examples**
 
@@ -151,12 +151,12 @@ FTS5 boolean syntax is supported:
 
 | Command | Description |
 |---|---|
-| `/profile` | List profiles in `~/.kube-q/profiles/` and show which is active |
+| `/profile` | List profiles in `~/.leadsman-cli/profiles/` and show which is active |
 | `/profile new <name>` | Create a new profile `.env` from the template |
 | `/profile show <name>` | Print a profile's contents |
 | `/profile delete <name>` | Delete a profile file |
 | `/profile <name>` | Show the restart command to activate a profile |
-| `/plugins` | List slash commands registered by plugins in `~/.kube-q/plugins/` |
+| `/plugins` | List slash commands registered by plugins in `~/.leadsman-cli/plugins/` |
 
 Profiles are `.env` fragments — one per cluster or environment. Switching profiles requires a restart. See [Configuration](configuration.md#profiles-per-cluster) for details.
 
@@ -169,7 +169,7 @@ Profiles are `.env` fragments — one per cluster or environment. Switching prof
 /profile delete old-profile
 
 # To switch, restart with:
-kq --profile staging
+ld --profile staging
 ```
 
 ---
@@ -181,7 +181,7 @@ kq --profile staging
 | `/tokens` | Show token counts and estimated cost for this session |
 | `/cost` | Alias for `/tokens` |
 
-Override cost rates via `KUBE_Q_COST_PER_1K_PROMPT` and `KUBE_Q_COST_PER_1K_COMPLETION` env vars. See [Token Tracking](token-tracking.md) for details.
+Override cost rates via `LEADSMAN_CLI_COST_PER_1K_PROMPT` and `LEADSMAN_CLI_COST_PER_1K_COMPLETION` env vars. See [Token Tracking](token-tracking.md) for details.
 
 **Examples**
 
@@ -243,30 +243,30 @@ Supported types: YAML, JSON, Python, Shell, Go, Terraform, text, logs, and more.
 
 ## Launch flags (quick reference)
 
-These are CLI flags passed when starting `kq`, not REPL commands. See [Configuration](configuration.md) for the full list.
+These are CLI flags passed when starting `ld`, not REPL commands. See [Configuration](configuration.md) for the full list.
 
 ```bash
 # Connect to a specific backend
-kq --url https://kube-q.example.com --api-key sk-your-key
+ld --url https://leadsman-cli.example.com --api-key sk-your-key
 
 # One-shot query, no REPL
-kq --query "why are payment pods crashlooping?"
+ld --query "why are payment pods crashlooping?"
 
 # Resume a previous session
-kq --session-id abc123
+ld --session-id abc123
 
 # Search past sessions
-kq --search "oom killed"
+ld --search "oom killed"
 
 # Use a profile
-kq --profile staging
+ld --profile staging
 
 # Skip the startup health check
-kq --no-health-check
+ld --no-health-check
 
 # Plain text output (no markdown rendering)
-kq --output plain
+ld --output plain
 
 # Show raw HTTP traffic
-kq --debug
+ld --debug
 ```

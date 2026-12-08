@@ -13,7 +13,7 @@ four that sentence is **false**, and they are the two that matter:
 
 * **a start that raised** — `main.py` catches every exception from `start_sensorium` and logs one
   `WARNING` (correctly: perception failing must not cost availability). The operator reading
-  `/v1/findings` or `kq digest` was then told their blindness was a configuration choice.
+  `/v1/findings` or `ld digest` was then told their blindness was a configuration choice.
 * **a leader-election standby** — a replica that lost the lock serves the API normally and
   watches nothing *by design*. Half the responses in a two-replica deployment carried an
   explanation naming two causes that were both untrue, and made a healthy standby read as an

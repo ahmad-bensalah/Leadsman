@@ -1,7 +1,7 @@
 """
 Server emission models — the canonical flat wire shape (protocol 1.0).
 
-These models define exactly what the KubeIntellect server serialises onto the
+These models define exactly what the Leadsman server serialises onto the
 SSE `ki_event` side-channel:
 
     {"type": "status", "phase": "...", "message": "...", "session_id": "...", "ts": ...}
@@ -9,7 +9,7 @@ SSE `ki_event` side-channel:
 Moved verbatim from `app/streaming/emitter.py` in the V4 monorepo merge
 (ADR-004) so server and clients share one protocol definition. The client-side
 typed view (envelope + `data`, with normalisation of this flat shape) lives in
-`ki_protocol.events`. Wire-format changes must update both modules together.
+`leadsman_protocol.events`. Wire-format changes must update both modules together.
 """
 from __future__ import annotations
 

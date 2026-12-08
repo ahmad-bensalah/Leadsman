@@ -64,7 +64,7 @@ class TestTheSpaceCanReachNothing:
     @pytest.mark.parametrize("name", ["app.py", "playground.py", "README.md", "requirements.txt"])
     def test_no_retired_server_and_no_shared_key(self, name):
         text = (_SPACE / name).read_text(encoding="utf-8")
-        assert "api.kubeintellect.com" not in text
+        assert "api.leadsman.com" not in text
         assert "ki-ro-dev" not in text
         assert "KI_API_KEY" not in text
 

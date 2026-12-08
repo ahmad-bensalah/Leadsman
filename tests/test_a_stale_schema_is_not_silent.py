@@ -1,7 +1,7 @@
 """A11 — the database now says which schema it has, and drift is loud.
 
 `schema.sql` is idempotent (`CREATE TABLE IF NOT EXISTS`, `ADD COLUMN IF NOT EXISTS`) and applied
-by hand with `kubeintellect db-init`. Until 2026-08-28 nothing recorded that it had ever been
+by hand with `leadsman db-init`. Until 2026-08-28 nothing recorded that it had ever been
 run, so three states were indistinguishable:
 
 * upgraded the image, forgot `db-init` — the columns this build writes to do not exist;

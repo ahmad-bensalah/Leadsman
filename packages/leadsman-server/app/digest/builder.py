@@ -42,7 +42,7 @@ async def build_digest(hours: float = 24.0) -> dict:
     because nothing was ever looking, so the **perception** sources are checked
     too (:mod:`app.detectors.perception`) — the same classification
     ``GET /v1/findings`` returns, so the digest cannot call a window quiet that
-    ``kq findings`` refuses to call clear.
+    ``ld findings`` refuses to call clear.
 
     ``degraded_reasons`` names every source that could not answer. It is empty
     exactly when the digest is a real observation of the window.
@@ -82,7 +82,7 @@ async def build_digest(hours: float = 24.0) -> dict:
     # The checks above are about the *record*. A perfectly healthy recorder holds
     # nothing when nothing was ever looking, so the sensing side is asked too —
     # through the same classifier `GET /v1/findings` uses, so the digest and
-    # `kq findings` cannot give different answers about the same window.
+    # `ld findings` cannot give different answers about the same window.
     from app.detectors.perception import perception_gaps, perception_state
 
     try:
@@ -232,7 +232,7 @@ def _one_liner(digest: dict) -> str:
 
 
 def render_markdown(digest: dict) -> str:
-    lines = [f"# KubeIntellect digest — last {digest['window_hours']:.0f}h", ""]
+    lines = [f"# Leadsman digest — last {digest['window_hours']:.0f}h", ""]
     lines.append(digest["summary"])
     if digest.get("degraded_reasons"):
         lines += ["", "> **⚠️ This digest is incomplete — do not read it as an all-clear.**"]

@@ -2,10 +2,10 @@
 
 `subprocess.run(..., check=False)` with the result thrown away is silent by construction: the
 command fails, Python continues to the next line, and the next line is usually a `✓`. Four of
-these were live in `kubeintellect`: `kind-setup` printed a table of five RCA scenarios that
+these were live in `leadsman`: `kind-setup` printed a table of five RCA scenarios that
 kubectl had refused to create, printed "Sample pods deployed" over an empty namespace,
 `service uninstall` printed "Service removed" while the server was still running, and
-`kubeintellect set` printed "service restarted to apply changes" for a restart systemd never
+`leadsman set` printed "service restarted to apply changes" for a restart systemd never
 performed — the last one being the only signal a user gets that new configuration took effect.
 
 Reviewing the four sites fixes those four. This file is what stops the fifth being written: a
@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-_APP = Path(__file__).resolve().parents[1] / "packages" / "kubeintellect-server" / "app"
+_APP = Path(__file__).resolve().parents[1] / "packages" / "leadsman-server" / "app"
 
 # Discarded results that were read and judged honest. The key is (file, first three command
 # words); the value is why no success claim rides on it.
@@ -38,7 +38,7 @@ _REVIEWED: dict[tuple[str, str], str] = {
     ("cli.py", "kubectl patch svc"): (
         "exposes Loki on a NodePort. The `✓ Loki installed.` above it is gated on the helm "
         "install's returncode and stays true regardless; a failed patch surfaces as an "
-        "unreachable Loki in `kubeintellect status`"
+        "unreachable Loki in `leadsman status`"
     ),
     ("cli.py", "systemctl --user status"): (
         "`service status` is a query: systemctl may return non-zero for a valid service state "
@@ -176,9 +176,9 @@ class TestTheCommandsThemselves:
         """A missing kubectl must be a False, not a traceback out of a best-effort installer."""
         from app.cli import _run_quietly
 
-        ok, detail = _run_quietly(["kubeintellect-no-such-binary-2f9c"])
+        ok, detail = _run_quietly(["leadsman-no-such-binary-2f9c"])
         assert ok is False
-        assert "kubeintellect-no-such-binary-2f9c" in detail
+        assert "leadsman-no-such-binary-2f9c" in detail
 
     def test_run_quietly_returns_what_the_tool_said(self):
         from app.cli import _run_quietly
@@ -238,7 +238,7 @@ class TestTheCommandsThemselves:
 
         from app import cli
 
-        unit = tmp_path / "kubeintellect.service"
+        unit = tmp_path / "leadsman.service"
         unit.write_text("[Unit]\n", encoding="utf-8")
         monkeypatch.setattr(cli, "_SERVICE_FILE", unit)
 
@@ -264,7 +264,7 @@ class TestTheCommandsThemselves:
 
         from app import cli
 
-        unit = tmp_path / "kubeintellect.service"
+        unit = tmp_path / "leadsman.service"
         unit.write_text("[Unit]\n", encoding="utf-8")
         monkeypatch.setattr(cli, "_SERVICE_FILE", unit)
 
@@ -281,7 +281,7 @@ class TestTheCommandsThemselves:
         assert "Interactive authentication required." in out
 
     def test_set_does_not_claim_a_restart_that_did_not_happen(self, tmp_path, monkeypatch, capsys):
-        """`kubeintellect set` is how configuration changes; this line is the only signal that
+        """`leadsman set` is how configuration changes; this line is the only signal that
         the running server picked the change up."""
         import argparse
 
@@ -295,12 +295,12 @@ class TestTheCommandsThemselves:
         def fake_run(cmd, **kwargs):
             if "is-active" in cmd:
                 return subprocess.CompletedProcess(cmd, 0, "active\n", "")
-            return subprocess.CompletedProcess(cmd, 1, "", "Job for kubeintellect.service failed.")
+            return subprocess.CompletedProcess(cmd, 1, "", "Job for leadsman.service failed.")
 
         monkeypatch.setattr(cli.subprocess, "run", fake_run)
         cli.cmd_set(argparse.Namespace(assignments=["LOG_LEVEL=DEBUG"]))
         out = capsys.readouterr().out
         assert "service restarted to apply changes" not in out
         assert "previous configuration" in out
-        assert "Job for kubeintellect.service failed." in out
+        assert "Job for leadsman.service failed." in out
         assert "LOG_LEVEL=DEBUG" in config.read_text(encoding="utf-8")

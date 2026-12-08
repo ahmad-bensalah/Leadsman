@@ -1,13 +1,13 @@
 """
-costs.py — Token usage counting and cost estimation for kube-q.
+costs.py — Token usage counting and cost estimation for leadsman-cli.
 
 Cost data is stored locally; never exact, always labeled "Est."
-Model rates can be overridden via KUBE_Q_COST_PER_1K_PROMPT /
-KUBE_Q_COST_PER_1K_COMPLETION env vars for custom backends.
+Model rates can be overridden via LEADSMAN_CLI_COST_PER_1K_PROMPT /
+LEADSMAN_CLI_COST_PER_1K_COMPLETION env vars for custom backends.
 """
 
 DEFAULT_COST_PER_1K: dict[str, dict[str, float]] = {
-    "kubeintellect-v2":  {"prompt": 0.003,   "completion": 0.006},
+    "leadsman-v2":  {"prompt": 0.003,   "completion": 0.006},
     "gpt-4o":            {"prompt": 0.005,   "completion": 0.015},
     "gpt-4o-mini":       {"prompt": 0.00015, "completion": 0.0006},
     "claude-sonnet-4-6": {"prompt": 0.003,   "completion": 0.015},
@@ -28,7 +28,7 @@ def estimate_cost(
     """Return estimated cost in USD, or None if model is unknown and no override provided.
 
     Override values (from env vars) take precedence over the model lookup table.
-    Prefix matching: "kubeintellect-v2-20260401" matches "kubeintellect-v2".
+    Prefix matching: "leadsman-v2-20260401" matches "leadsman-v2".
     """
     base_rates: dict[str, float] | None = None
     if model:

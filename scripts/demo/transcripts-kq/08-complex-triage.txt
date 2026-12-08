@@ -25,7 +25,7 @@ NAME                  ENDPOINTS                     AGE
 endpoints/inventory   <none>                        53m
 endpoints/web         10.244.1.7:80,10.244.1.8:80   53m
 
-$ kq
+$ ld
 
     __ __      __         ____      __       ____          __
    / //_/_  __/ /_  ___  /  _/___  / /____  / / /__  _____/ /_
@@ -128,7 +128,7 @@ Each incident requires targeted investigation and resolution:
 │ issues.                                                                                          │
 │   ✓ 4. Categorize failures into distinct incidents based on their root causes.                   │
 ╰──────────────────────────────────────────────────────────────────────────────────────────────────╯
-kube-q  (14.8s · 22,615 tokens)
+leadsman-cli  (14.8s · 22,615 tokens)
 
   22,615 tok  ·  cost unknown
 You: rank them by user impact and tell me which to fix first
@@ -178,7 +178,7 @@ Next Step
 
 I recommend starting with the Payments API investigation to identify the root cause of the crashes.
 Shall I proceed?
-kube-q  (9.7s · 12,339 tokens)
+leadsman-cli  (9.7s · 12,339 tokens)
 
   34,954 tok  ·  cost unknown
 You: which of these would page someone at 3am, and which can wait until morning?
@@ -224,7 +224,7 @@ Wait Until Morning:
  • Report Worker
 
 Shall I proceed with investigating the Payments API first?
-kube-q  (5.7s · 12,675 tokens)
+leadsman-cli  (5.7s · 12,675 tokens)
 
   47,629 tok  ·  cost unknown
 You:

@@ -33,7 +33,7 @@ import pytest
 
 _ROOT = Path(__file__).resolve().parents[1]
 _DOCS = _ROOT / "docs"
-_SERVER = _ROOT / "packages" / "kubeintellect-server"
+_SERVER = _ROOT / "packages" / "leadsman-server"
 _ARCH = _DOCS / "architecture.md"
 
 #: Floors for the non-vacuity checks. A regex that stops matching must fail, not pass silently —

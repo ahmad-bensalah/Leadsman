@@ -1,0 +1,20 @@
+# Artifact Hub repository metadata.
+#
+# Publishing this file alongside the chart in the OCI registry is what earns the
+# "Verified Publisher" label on https://artifacthub.io/packages/helm/leadsman/leadsman
+# — it proves whoever controls the registry is the same person who registered
+# the repository on Artifact Hub.
+#
+# It is pushed as a separate OCI artifact tagged `artifacthub.io` by
+# .github/workflows/helm-publish.yml; it is NOT part of the chart itself.
+#
+# repositoryID comes from the Artifact Hub control panel and is not a secret.
+# Read it from the API, not the control-panel screen — the two are the same
+# value, but a mistyped character fails silently: Artifact Hub simply leaves
+# verified_publisher false with no error anywhere.
+#   curl -s https://artifacthub.io/api/v1/packages/helm/leadsman/leadsman \
+#     | python3 -c 'import sys,json;print(json.load(sys.stdin)["repository"]["repository_id"])'
+repositoryID: 38553280-cd24-4ff4-bc0f-f23ee642faac
+owners:
+  - name: Mohsen Seyedkazemi Ardebili
+    email: mohsen.seyedkazemi@gmail.com

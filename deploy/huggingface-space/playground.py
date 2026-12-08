@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-# The Hub dataset `mskazemi/kubeintellect-synthetic-incidents`, shipped beside this file.
+# The Hub dataset `mskazemi/leadsman-synthetic-incidents`, shipped beside this file.
 DATA = Path(__file__).parent / "incidents.jsonl"
 
 BANNER = (

@@ -6,24 +6,24 @@ recordings show — and what they failed to show — is [`DEMOS.md`](DEMOS.md).
 
 | Script | What it does | Needs |
 |---|---|---|
-| `kq_pty_driver.py` | Drives the real `kq` REPL through a pty and answers the gate | a running server, `pyte` |
+| `kq_pty_driver.py` | Drives the real `ld` REPL through a pty and answers the gate | a running server, `pyte` |
 | `record_all_kq.sh` | Records one cast per scenario, gate log beside each | a cluster at **A2** |
 | `render_all_kq.sh` | Rebuilds transcripts and GIFs from the casts | nothing but the casts |
 | `cast_to_gif.py` | Renders an asciinema v2 cast to a GIF | `pyte`, `pillow` |
 | `cast_to_text.py` | Renders a cast to plain text, for reading and grepping | `pyte` |
 | `auto_approve_driver.py` | The older driver: same job, but over the HTTP/SSE API | a running server |
-| `build_demo_cast.py` | Builds a *scripted* cast from the shipping `kq` renderer | `rich` |
+| `build_demo_cast.py` | Builds a *scripted* cast from the shipping `ld` renderer | `rich` |
 
 ---
 
 ## `kq_pty_driver.py` — record what a user actually sees
 
 The first corpus was driven against the HTTP/SSE API, so the casts showed literal `###` and
-`**bold**` where a user sees rendered output. `kq` renders through rich's Markdown, but it takes
+`**bold**` where a user sees rendered output. `ld` renders through rich's Markdown, but it takes
 input through prompt_toolkit and refuses to run without a terminal. This driver allocates one.
 
 ```bash
-KUBE_Q_API_KEY="$(cat ~/.ki-demo-operator-key)" \
+LEADSMAN_CLI_API_KEY="$(cat ~/.ki-demo-operator-key)" \
   python scripts/demo/kq_pty_driver.py \
     --scenario scripts/demo/scenarios/06-approval-gate.txt \
     --url http://127.0.0.1:30080 --json-log gates.jsonl
@@ -55,7 +55,7 @@ defect would be hidden rather than exposed.
 
 It also does not treat prose as a gate. A model that writes *"this requires approval… shall I
 proceed?"* has narrated, not gated: the run continues whatever you answer. The driver matches the
-server's `Approval Required` banner **and** `kq`'s own `HITL>` prompt, which the client draws only
+server's `Approval Required` banner **and** `ld`'s own `HITL>` prompt, which the client draws only
 once it has really entered the approval state.
 
 | Flag | Why |
@@ -79,18 +79,18 @@ bash scripts/demo/render_all_kq.sh     # transcripts and GIFs; needs only the ca
 disagree with the pty, and freezes each scenario's prompts as `<stem>.prompts.txt` beside the
 cast. A recording has to stay checkable against what was sent to *it*; scenario files get edited.
 
-`render_all_kq.sh` uses `cast_to_text.py --emulate`, not the append-only path: `kq` repaints in
+`render_all_kq.sh` uses `cast_to_text.py --emulate`, not the append-only path: `ld` repaints in
 place, so stripping escape sequences from the byte stream yields overwritten garbage. Only a
 terminal emulator can say what was on screen.
 
 ## The README hero image
 
-`.github/assets/kubeintellect-demo.gif` is a real recorded session — scenario 06, diagnose →
+`.github/assets/leadsman-demo.gif` is a real recorded session — scenario 06, diagnose →
 propose → gate → approve → check — rendered straight from its cast:
 
 ```bash
 python scripts/demo/cast_to_gif.py scripts/demo/casts-kq/06-approval-gate.cast \
-    .github/assets/kubeintellect-demo.gif \
+    .github/assets/leadsman-demo.gif \
     --fps 8 --font-size 16 --speed 0.8 --min-frame-ms 300 --max-frame-ms 1500 --tail-hold 2.5
 ```
 

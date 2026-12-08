@@ -1,13 +1,13 @@
 # Python SDK
 
-`kube_q.core` exposes a typed SDK you can use directly in scripts, notebooks, and other tools — no CLI required.
+`leadsman_cli.core` exposes a typed SDK you can use directly in scripts, notebooks, and other tools — no CLI required.
 
 ---
 
 ## Installation
 
 ```bash
-pip install kube-q
+pip install leadsman-cli
 ```
 
 ---
@@ -15,14 +15,14 @@ pip install kube-q
 ## KubeQClient
 
 ```python
-from kube_q.core.client import KubeQClient
+from leadsman_cli.core.client import KubeQClient
 
 client = KubeQClient(
     url="http://localhost:8000",
     api_key="your-key",           # optional
     ca_cert="/path/to/ca.pem",    # optional, for custom TLS
     timeout=120.0,
-    model="kubeintellect-v2",
+    model="leadsman-v2",
 )
 ```
 
@@ -40,7 +40,7 @@ print(result["text"])
 ### Streaming
 
 ```python
-from kube_q.core.events import TokenEvent, StatusEvent, FinalEvent
+from leadsman_cli.core.events import TokenEvent, StatusEvent, FinalEvent
 
 for event in client.stream("list all deployments in default namespace"):
     match event:
@@ -66,8 +66,8 @@ An async variant using `httpx.AsyncClient` for non-blocking use in web servers a
 
 ```python
 import asyncio
-from kube_q.core.client import AsyncKubeQClient
-from kube_q.core.events import TokenEvent, FinalEvent
+from leadsman_cli.core.client import AsyncKubeQClient
+from leadsman_cli.core.events import TokenEvent, FinalEvent
 
 async def ask(question: str) -> str:
     async with AsyncKubeQClient(url="http://localhost:8000") as client:
@@ -87,7 +87,7 @@ print(asyncio.run(ask("show all namespaces")))
 
 ## Event types
 
-All backend events are modelled as a typed Pydantic discriminated union in `kube_q.core.events`:
+All backend events are modelled as a typed Pydantic discriminated union in `leadsman_cli.core.events`:
 
 | Event type | Key fields |
 |---|---|
@@ -122,7 +122,7 @@ if stats and not stats.lossless:
 
 `last_stream_stats` is set before the first event is yielded, so it is readable even if you
 `break` out of the loop early — as the examples above do. A `WARNING` is also logged on
-`kube_q.core.client`; until 2026-08-24 that log line was the only record and it was emitted only
+`leadsman_cli.core.client`; until 2026-08-24 that log line was the only record and it was emitted only
 when the loop ran to completion, so the documented `case FinalEvent(): break` pattern discarded
 it, and `last_stream_stats` did not exist at all.
 

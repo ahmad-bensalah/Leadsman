@@ -81,7 +81,7 @@ class FakeKubectl:
                 return SimpleNamespace(
                     returncode=1,
                     stdout="",
-                    stderr='error: failed to create token: serviceaccounts "kubeintellect-session" not found',
+                    stderr='error: failed to create token: serviceaccounts "leadsman-session" not found',
                 )
             if self.token_rc:
                 return SimpleNamespace(
@@ -98,7 +98,7 @@ class FakeKubectl:
                 stdout="clusterrole/x\n",
                 stderr=""
                 if self.role_exists
-                else 'Error from server (NotFound): clusterroles.rbac.authorization.k8s.io "kubeintellect-session" not found',
+                else 'Error from server (NotFound): clusterroles.rbac.authorization.k8s.io "leadsman-session" not found',
             )
         if argv[1:3] == ["apply", "-f"]:
             if self.apply_rc == 0:
@@ -149,7 +149,7 @@ def test_the_session_kubeconfig_holds_only_a_token_for_the_namespace_service_acc
         "kubectl",
         "create",
         "token",
-        "kubeintellect-session",
+        "leadsman-session",
         "-n",
         "b3-c1",
         "--duration=900s",
@@ -209,11 +209,11 @@ def test_a_missing_service_account_is_provisioned_bound_to_the_session_role():
     (applied,) = [inp for c, inp, _ in fake.calls if c[1:3] == ["apply", "-f"]]
     sa, rb = list(yaml.safe_load_all(applied))
     assert sa["kind"] == "ServiceAccount" and sa["metadata"] == {
-        "name": "kubeintellect-session",
+        "name": "leadsman-session",
         "namespace": "b3-c1",
         "labels": {
-            "app.kubernetes.io/managed-by": "kubeintellect",
-            "kubeintellect.io/purpose": "session-identity",
+            "app.kubernetes.io/managed-by": "leadsman",
+            "leadsman.io/purpose": "session-identity",
         },
     }
     assert sa["automountServiceAccountToken"] is False
@@ -223,12 +223,12 @@ def test_a_missing_service_account_is_provisioned_bound_to_the_session_role():
     assert rb["roleRef"] == {
         "apiGroup": "rbac.authorization.k8s.io",
         "kind": "ClusterRole",
-        "name": "kubeintellect-session",
+        "name": "leadsman-session",
     }
     assert rb["subjects"] == [
         {
             "kind": "ServiceAccount",
-            "name": "kubeintellect-session",
+            "name": "leadsman-session",
             "namespace": "b3-c1",
         }
     ]
@@ -247,7 +247,7 @@ def test_a_missing_cluster_role_is_named_not_provisioned_into_silence():
     fake = FakeKubectl(sa_exists=False, role_exists=False)
     with pytest.raises(
         si.IdentityUnavailable,
-        match="ClusterRole 'kubeintellect-session'.*not installed",
+        match="ClusterRole 'leadsman-session'.*not installed",
     ):
         _issue(fake)
     assert not [c for c, _, _ in fake.calls if c[1:3] == ["apply", "-f"]]
@@ -419,7 +419,7 @@ async def test_the_watchtower_records_error_and_runs_no_turn_without_an_identity
 
     def unavailable(ns, base):
         raise si.IdentityUnavailable(
-            "ClusterRole 'kubeintellect-session' is not installed"
+            "ClusterRole 'leadsman-session' is not installed"
         )
 
     monkeypatch.setattr(si, "kubeconfig_for", unavailable)
@@ -442,7 +442,7 @@ async def test_the_watchtower_records_error_and_runs_no_turn_without_an_identity
         (
             "error",
             {
-                "error": "session identity unavailable: ClusterRole 'kubeintellect-session' "
+                "error": "session identity unavailable: ClusterRole 'leadsman-session' "
                 "is not installed"
             },
         )
@@ -458,7 +458,7 @@ async def test_the_watchtower_records_error_and_runs_no_turn_without_an_identity
 def test_the_readonly_identity_is_minted_in_the_home_namespace_and_never_provisioned(
     monkeypatch,
 ):
-    monkeypatch.setattr(settings, "READONLY_IDENTITY_NAMESPACE", "kubeintellect")
+    monkeypatch.setattr(settings, "READONLY_IDENTITY_NAMESPACE", "leadsman")
     view = {
         **BASE_VIEW,
         "contexts": [
@@ -474,9 +474,9 @@ def test_the_readonly_identity_is_minted_in_the_home_namespace_and_never_provisi
             "kubectl",
             "create",
             "token",
-            "kubeintellect-readonly",
+            "leadsman-readonly",
             "-n",
-            "kubeintellect",
+            "leadsman",
             "--duration=900s",
         ]
     ]
@@ -552,7 +552,7 @@ def test_a_bound_session_uses_its_namespace_identity_whatever_its_role():
 def test_no_readonly_identity_means_no_kubectl():
     def unavailable(base):
         raise si.IdentityUnavailable(
-            "ServiceAccount 'kubeintellect-readonly' does not exist"
+            "ServiceAccount 'leadsman-readonly' does not exist"
         )
 
     out, seen = _run_as("readonly", readonly=unavailable)

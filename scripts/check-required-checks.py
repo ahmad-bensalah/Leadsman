@@ -34,7 +34,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 CI = ROOT / ".github" / "workflows" / "ci.yml"
 RECORD = ROOT / ".github" / "required-checks.yml"
-REPO = "MSKazemi/kubeintellect"
+REPO = "MSKazemi/leadsman"
 
 
 def ci_check_names() -> list[str]:

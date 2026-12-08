@@ -49,8 +49,8 @@ def _from_kubeconfig_file() -> list[str]:
     #
     #     contexts:
     #     - context:
-    #         cluster: kind-kubeintellect
-    #       name: kind-kubeintellect      <- the dash is on `context:`, not on `name:`
+    #         cluster: kind-leadsman
+    #       name: kind-leadsman      <- the dash is on `context:`, not on `name:`
     #
     # This used to match only ``- name:``, the *other* valid ordering, so against a kubeconfig
     # written by kubectl it returned no contexts at all — and this is the branch that runs when

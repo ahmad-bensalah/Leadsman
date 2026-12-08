@@ -153,7 +153,7 @@ def node_box(d: ImageDraw.ImageDraw, nd, box, lit: float, appear: float) -> None
     sub = _mix(R.BG, R.MUTED if not off else R.BORDER_HARD, appear)
 
     d.text((x0 + 14, y0 + 10), nd.label, font=R.sans(21, "SemiBold"), fill=fg)
-    d.text((x0 + 14, y0 + 38), nd.module.replace("v4/packages/kubeintellect-server/", ""),
+    d.text((x0 + 14, y0 + 38), nd.module.replace("v4/packages/leadsman-server/", ""),
            font=R.mono(12), fill=sub)
 
     chip = None
@@ -242,7 +242,7 @@ def frame(t: float) -> Image.Image:
 
     # header
     R.logo(im, PAD_X, 40, 58)
-    d.text((PAD_X + 76, 44), "KubeIntellect", font=R.sans(30, "Bold", display=True), fill=R.TEXT)
+    d.text((PAD_X + 76, 44), "Leadsman", font=R.sans(30, "Bold", display=True), fill=R.TEXT)
     d.text((PAD_X + 76, 80), "architecture and data flow", font=R.sans(17), fill=R.MUTED)
 
     if phase:

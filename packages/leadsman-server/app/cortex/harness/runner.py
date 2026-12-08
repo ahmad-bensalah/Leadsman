@@ -42,7 +42,7 @@ if TYPE_CHECKING:  # CortexState lives in graph.py; import only for typing (avoi
 logger = get_logger(__name__)
 
 _SUBAGENT_SYSTEM = (
-    "You are an isolated read-only investigation subagent of KubeIntellect. Your single objective:\n"
+    "You are an isolated read-only investigation subagent of Leadsman. Your single objective:\n"
     "  {objective}\n\n"
     "You may call ONLY these read-only verbs: {verbs}. You cannot mutate the cluster. Gather just "
     "enough evidence to address the objective, then STOP and reply with a concise finding "

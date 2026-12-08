@@ -1,7 +1,7 @@
 """
 store.py — Local SQLite cache for session and message history.
 
-DB location: ~/.kube-q/history.db
+DB location: ~/.leadsman-cli/history.db
 This is a best-effort local mirror; the server remains source of truth.
 Persistence failures are logged as warnings and never crash the REPL.
 
@@ -19,7 +19,7 @@ from collections.abc import Generator
 from contextlib import contextmanager
 from datetime import datetime, timezone
 
-from kube_q.core.config import CONFIG_DIR
+from leadsman_cli.core.config import CONFIG_DIR
 
 _logger = logging.getLogger(__name__)
 
@@ -28,9 +28,9 @@ DB_PATH = CONFIG_DIR / "history.db"
 # Why the last failure is remembered, and not only logged ─────────────────────
 # Every operation below swallows `sqlite3.Error` so a broken local cache can never crash the
 # REPL — that part is right, and the docstring above promises it. But the reads return `[]`,
-# and `[]` is also what a brand-new install returns, so `kq --list` printed "No sessions found."
+# and `[]` is also what a brand-new install returns, so `ld --list` printed "No sessions found."
 # for a `history.db` that was corrupt, unreadable or on a full disk. The warning that was
-# supposed to say otherwise goes to a `kube_q` logger with no stderr handler outside `--debug`,
+# supposed to say otherwise goes to a `leadsman_cli` logger with no stderr handler outside `--debug`,
 # so stdout said "empty", stderr said nothing, and the exit code said success — for a user whose
 # history was in fact still there and unreachable.
 #

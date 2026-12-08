@@ -1,8 +1,8 @@
 """
-theme.py — Centralized semantic colour palette for the kube-q CLI.
+theme.py — Centralized semantic colour palette for the leadsman-cli CLI.
 
 Colours are defined once here as a Rich ``Theme`` and applied to the shared
-console in :mod:`kube_q.cli.renderer`. New code references *semantic role* names
+console in :mod:`leadsman_cli.cli.renderer`. New code references *semantic role* names
 (``[accent]``, ``[success]``, ``[plan.done]`` …) rather than raw colours, so the
 palette can change in one place. Existing literal markup (``[cyan]`` etc.) keeps
 working unchanged.

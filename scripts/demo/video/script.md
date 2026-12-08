@@ -1,4 +1,4 @@
-# KubeIntellect — narrated demo script
+# Leadsman — narrated demo script
 
 _Generated from `scenes.py` by `make_script_md.py`. Timings are measured from the synthesised narration._
 
@@ -9,7 +9,7 @@ Every terminal scene replays a verbatim transcript from `../transcripts-kq/`, re
 
 **Checked against:** `../../../README.md (tagline, links)`
 
-> KubeIntellect. Human governed A I S R E for Kubernetes. Everything you are about to see is a real recording against a real cluster. No mock ups, no fixtures, no output typed by hand.
+> Leadsman. Human governed A I S R E for Kubernetes. Everything you are about to see is a real recording against a real cluster. No mock ups, no fixtures, no output typed by hand.
 
 
 ## THE PROBLEM
@@ -35,11 +35,11 @@ Every terminal scene replays a verbatim transcript from `../transcripts-kq/`, re
 
 ### `0:48` — 04-answer  (card, 16.9s)
 
-**On screen:** What KubeIntellect is
+**On screen:** What Leadsman is
 
 **Checked against:** `../../../README.md` · `../DEMOS.md`
 
-> KubeIntellect is the third thing. You ask in plain English. It investigates with real kube control against your real cluster, reading before it writes. It explains by quoting what it read. And the moment it wants to change anything, it stops and asks a human.
+> Leadsman is the third thing. You ask in plain English. It investigates with real kube control against your real cluster, reading before it writes. It explains by quoting what it read. And the moment it wants to change anything, it stops and asks a human.
 
 
 ## IT DIAGNOSES
@@ -148,7 +148,7 @@ Every terminal scene replays a verbatim transcript from `../transcripts-kq/`, re
 
 **Source:** live transcript `../transcripts-kq/10-azure-live.txt`, lines 1–17
 
-> None of this is a laptop demo. This is a two node cluster running in Azure, and it has been up for one hundred and twenty five days. The server, its Postgres, and the ingress in front of them have been running for four months without attention. That endpoint, api dot kubeintellect dot com, is what the public demo talks to, and it answers health Z right now. One honest note while it is on screen: it reports version two point zero. That deployment has not been updated since April. The code you have been watching is newer than the box serving that URL.
+> None of this is a laptop demo. This is a two node cluster running in Azure, and it has been up for one hundred and twenty five days. The server, its Postgres, and the ingress in front of them have been running for four months without attention. That endpoint, api dot leadsman dot com, is what the public demo talks to, and it answers health Z right now. One honest note while it is on screen: it reports version two point zero. That deployment has not been updated since April. The code you have been watching is newer than the box serving that URL.
 
 ### `6:30` — 14-install  (terminal, 41.9s)
 
@@ -156,7 +156,7 @@ Every terminal scene replays a verbatim transcript from `../transcripts-kq/`, re
 
 **Source:** live transcript `../transcripts-kq/09-install.txt`, lines 1–47
 
-> Installing it is one pip command, and that one command brings both pieces: the server, and the kq client you have been watching. Use pip rather than uv tool here, because uv tool links only the executable of the package you name, and kq belongs to a different distribution. Then a wizard asks four questions. Which model provider. Your key, and it offers the one it already found in the environment. Whether to create a local cluster. And whether to start the server now. Notice that it finds kubectl missing and installs that itself, without being asked. At the end it writes two configuration files and mints an admin key. Everything on this screen is a clean container that had nothing installed on it a minute earlier.
+> Installing it is one pip command, and that one command brings both pieces: the server, and the ld client you have been watching. Use pip rather than uv tool here, because uv tool links only the executable of the package you name, and ld belongs to a different distribution. Then a wizard asks four questions. Which model provider. Your key, and it offers the one it already found in the environment. Whether to create a local cluster. And whether to start the server now. Notice that it finds kubectl missing and installs that itself, without being asked. At the end it writes two configuration files and mints an admin key. Everything on this screen is a clean container that had nothing installed on it a minute earlier.
 
 
 ## HONEST LIMITS
@@ -176,7 +176,7 @@ Every terminal scene replays a verbatim transcript from `../transcripts-kq/`, re
 
 **Checked against:** `../../../README.md (licence badge, DOI badge)`
 
-> KubeIntellect is self hosted. It runs where your cluster runs, with your keys, and it does not change anything without a human answering a gate. The recordings in this video, and the page listing everything they did not do, are both in the repository. It is all at kubeintellect dot com — the repository link is on screen.
+> Leadsman is self hosted. It runs where your cluster runs, with your keys, and it does not change anything without a human answering a gate. The recordings in this video, and the page listing everything they did not do, are both in the repository. It is all at leadsman dot com — the repository link is on screen.
 
 ---
 

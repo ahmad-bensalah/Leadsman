@@ -1,16 +1,16 @@
-"""`kubeintellect status` must name every `.env` it read, not only the user one.
+"""`leadsman status` must name every `.env` it read, not only the user one.
 
-`_load_effective_config` reads **two** files — `~/.kubeintellect/.env` and a `./.env` in the
+`_load_effective_config` reads **two** files — `~/.leadsman/.env` and a `./.env` in the
 working directory — and until 2026-08-28 the Config row named only the first. Run from a
 directory that happens to hold a `.env` and every row underneath described a configuration
 assembled partly from a file the board never mentioned; a checkout that followed the
-documented `cp .env.example .env` printed *"Config ✗ … run: kubeintellect init"* directly
+documented `cp .env.example .env` printed *"Config ✗ … run: leadsman init"* directly
 above rows filled in from the file sitting next to it.
 
 The reason it has to be *named* rather than quietly merged is that the two loaders disagree
 about which file wins, measured on one key present in both:
 
-    kubeintellect serve  ->  the HOME value  (the CLI exports it first, and a real environment
+    leadsman serve  ->  the HOME value  (the CLI exports it first, and a real environment
                              variable outranks any .env)
     uvicorn / container / Helm chart
                          ->  the WORKING-DIRECTORY value (Settings lists ./.env last, and
@@ -90,4 +90,4 @@ class TestTheConfigRowNamesWhatWasActuallyRead:
         out = run()
         config_row = next(line for line in out.splitlines() if "Config:" in line)
         assert "✗" in config_row
-        assert "kubeintellect init" in out
+        assert "leadsman init" in out

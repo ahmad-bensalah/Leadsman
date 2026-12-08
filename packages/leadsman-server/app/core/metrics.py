@@ -1,4 +1,4 @@
-"""KubeIntellect's own domain metrics.
+"""Leadsman's own domain metrics.
 
 `/metrics` already served twenty families before this module existed, and every one of them came
 from the FastAPI instrumentator: request counts, request latency, process RSS, GC statistics. All
@@ -12,11 +12,11 @@ and the only reason per-request tokens exist for them is that the SSE stream car
 
 Four families, chosen because each answers a question the generic ones structurally cannot:
 
-  * `kubeintellect_tool_calls_total{tool, outcome}` — what the agent did, and whether it worked.
-  * `kubeintellect_tool_duration_seconds{tool}` — where a slow investigation actually went.
-  * `kubeintellect_hitl_interrupts_total{tool}` — how often the approval gate fires, which is the
+  * `leadsman_tool_calls_total{tool, outcome}` — what the agent did, and whether it worked.
+  * `leadsman_tool_duration_seconds{tool}` — where a slow investigation actually went.
+  * `leadsman_hitl_interrupts_total{tool}` — how often the approval gate fires, which is the
     safety property the product is sold on and was previously observable only in the audit log.
-  * `kubeintellect_llm_calls_total` / `kubeintellect_llm_tokens_total{direction}` — the cost axis.
+  * `leadsman_llm_calls_total` / `leadsman_llm_tokens_total{direction}` — the cost axis.
 
 LABELS ARE BOUNDED ON PURPOSE
 -----------------------------
@@ -57,12 +57,12 @@ try:
     from prometheus_client import Counter, Histogram
 
     _TOOL_CALLS = Counter(
-        "kubeintellect_tool_calls_total",
+        "leadsman_tool_calls_total",
         "Tool invocations by the agent, by tool and outcome.",
         ("tool", "outcome"),
     )
     _TOOL_DURATION = Histogram(
-        "kubeintellect_tool_duration_seconds",
+        "leadsman_tool_duration_seconds",
         "Wall-clock duration of a single tool invocation.",
         ("tool",),
         # A kubectl call lands near 0.1 s and an LLM-backed subagent near 60 s; the default
@@ -70,16 +70,16 @@ try:
         buckets=(0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300),
     )
     _HITL = Counter(
-        "kubeintellect_hitl_interrupts_total",
+        "leadsman_hitl_interrupts_total",
         "Human-in-the-loop approval gates raised, by the tool that raised one.",
         ("tool",),
     )
     _LLM_CALLS = Counter(
-        "kubeintellect_llm_calls_total",
+        "leadsman_llm_calls_total",
         "Completed model calls, summed across every node of a request.",
     )
     _LLM_TOKENS = Counter(
-        "kubeintellect_llm_tokens_total",
+        "leadsman_llm_tokens_total",
         "Tokens consumed, by direction.",
         ("direction",),
     )

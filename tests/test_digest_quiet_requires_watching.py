@@ -1,7 +1,7 @@
 """A quiet watch is a claim about perception, not about the record.
 
 Two surfaces answer the same question over the same window — `GET /v1/findings`
-(rendered by `kq findings`) and the morning digest (`kq digest`) — and they computed
+(rendered by `ld findings`) and the morning digest (`ld digest`) — and they computed
 it separately, so they disagreed.
 
 Measured 2026-08-20 with a stub Postgres pool that answers every query truthfully with
@@ -9,9 +9,9 @@ zero rows (a genuinely fully-recorded night), `FLIGHT_RECORDER_ENABLED=true`,
 `USE_SQLITE=false`, `WATCHTOWER_ENABLED=true`, and **nothing watching**:
 
     GET /v1/findings  ->  {"sensorium": "starting", "findings": []}
-    kq findings       ->  "Sensorium is not watching … an empty result here does NOT
+    ld findings       ->  "Sensorium is not watching … an empty result here does NOT
                            mean the cluster is healthy"
-    kq digest         ->  "Quiet watch: no findings in the last 24h."
+    ld digest         ->  "Quiet watch: no findings in the last 24h."
 
 The digest validated its *recording* sources — recorder flag, SQLite mode, watchtower
 flag, pool, and both queries — and never asked whether anything had been looking. A

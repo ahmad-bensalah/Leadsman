@@ -1,14 +1,14 @@
-"""`kq postmortem` must not exit 0 while printing AUDIT CHAIN BROKEN.
+"""`ld postmortem` must not exit 0 while printing AUDIT CHAIN BROKEN.
 
-Three commands render the same flight-recorder verdict. `kq replay` and `kq export` both map it
+Three commands render the same flight-recorder verdict. `ld replay` and `ld export` both map it
 to the project's documented convention — 0 intact and complete · 1 fetch failed · 2 usage ·
 3 chain BROKEN · 4 chain NOT VERIFIED · 5 intact but INCOMPLETE — and `docs/cli-reference.md`
-states it twice, once per command, the second saying "same convention as `kq replay`".
+states it twice, once per command, the second saying "same convention as `ld replay`".
 
-`kq postmortem` returned **0** in all of those cases. It could not do better: it asks the server
+`ld postmortem` returned **0** in all of those cases. It could not do better: it asks the server
 for `format=markdown`, which used to return `{"markdown": ...}` only, so the verdict arrived as
 one of four English banners and nothing the code could branch on. Measured 2026-08-24, this is
-what `kq postmortem X > report.md && publish` could not distinguish.
+what `ld postmortem X > report.md && publish` could not distinguish.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ import inspect
 import pytest
 from rich.console import Console
 
-from kube_q.cli import postmortem_cmd, replay_cmd
+from leadsman_cli.cli import postmortem_cmd, replay_cmd
 
 _INTACT = {"markdown": "# Incident postmortem", "chain_verified": True, "chain_valid": True,
            "events_lost": 0, "gaps": []}
@@ -110,7 +110,7 @@ class TestTheConventionIsShared:
         pm_src = inspect.getsource(postmortem_cmd._verdict_exit)
         for code, marker in ((3, "chain_valid"), (4, "chain_verified"), (5, "events_lost")):
             assert f"return {code}" in replay_src, (
-                f"`kq replay` no longer returns {code}; the shared convention moved and "
+                f"`ld replay` no longer returns {code}; the shared convention moved and "
                 f"postmortem_cmd must be re-checked against it")
             assert f"return {code}" in pm_src, f"postmortem lost its exit {code} ({marker})"
 

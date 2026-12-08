@@ -1,8 +1,8 @@
 #!/usr/bin/env python
-"""Verify KubeIntellect can talk to its configured LLM — any provider, no cluster needed.
+"""Verify Leadsman can talk to its configured LLM — any provider, no cluster needed.
 
 Runs the REAL LLM factory (``app.core.llm``) so it exercises exactly the code path the agent
-uses, and checks the two things that decide whether KubeIntellect works at all:
+uses, and checks the two things that decide whether Leadsman works at all:
 
   1. A chat completion against the coordinator model.
   2. **Tool / function calling** against the subagent model — the ReAct subagents cannot
@@ -89,7 +89,7 @@ def main() -> None:
 
     endpoint = _describe_endpoint(settings.OPENAI_BASE_URL)
 
-    print("── KubeIntellect ↔ LLM connectivity check ──")
+    print("── Leadsman ↔ LLM connectivity check ──")
     print(f"provider    : {settings.LLM_PROVIDER}")
     print(f"endpoint    : {endpoint}")
     print(f"base_url    : {settings.OPENAI_BASE_URL or '(default api.openai.com)'}")
@@ -148,7 +148,7 @@ def main() -> None:
     _ok(f"tool calling works — model called: {calls[0].get('name')}({calls[0].get('args')})")
 
     print()
-    _ok(f"{endpoint} is ready for KubeIntellect.")
+    _ok(f"{endpoint} is ready for Leadsman.")
 
 
 if __name__ == "__main__":

@@ -23,9 +23,9 @@ async def get_postmortem(
     if format == "markdown":
         # The verdict fields ride ALONGSIDE the prose, not instead of it. `format=markdown` used
         # to return `{"markdown": ...}` only, so the audit-chain verdict reached the caller as
-        # four possible English banners and nothing else — `kq postmortem` could render the
-        # tamper warning and still exit 0, because it had no datum to decide on. `kq replay` and
-        # `kq export` both map the same verdict to exit 3/4/5; this is what lets the third
+        # four possible English banners and nothing else — `ld postmortem` could render the
+        # tamper warning and still exit 0, because it had no datum to decide on. `ld replay` and
+        # `ld export` both map the same verdict to exit 3/4/5; this is what lets the third
         # command follow the same documented convention. Additive: existing callers that read
         # only "markdown" are unaffected.
         return {

@@ -28,7 +28,7 @@ import pytest
 import yaml
 
 ADMIN = os.environ.get("KI_TEST_KIND_KUBECONFIG", "")
-_CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+_CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
 
 pytestmark = pytest.mark.skipif(
     not ADMIN or shutil.which("helm") is None or shutil.which("kubectl") is None,
@@ -68,7 +68,7 @@ def world(tmp_path_factory):
         [
             "helm",
             "template",
-            "kubeintellect",
+            "leadsman",
             str(_CHART),
             "--namespace",
             home,
@@ -127,7 +127,7 @@ def world(tmp_path_factory):
                 home,
                 "create",
                 "token",
-                "kubeintellect-sa",
+                "leadsman-sa",
                 "--duration=3600s",
             )
         ).stdout.strip()
@@ -177,7 +177,7 @@ def session(world):
 
 def test_the_least_privilege_server_provisioned_and_minted(world, session):
     assert _ok(
-        kc(ADMIN, "-n", world["a"], "get", "serviceaccount", "kubeintellect-session")
+        kc(ADMIN, "-n", world["a"], "get", "serviceaccount", "leadsman-session")
     )
     rb = yaml.safe_load(
         _ok(
@@ -187,13 +187,13 @@ def test_the_least_privilege_server_provisioned_and_minted(world, session):
                 world["a"],
                 "get",
                 "rolebinding",
-                "kubeintellect-session",
+                "leadsman-session",
                 "-o",
                 "yaml",
             )
         ).stdout
     )
-    assert rb["roleRef"]["name"] == "kubeintellect-session"
+    assert rb["roleRef"]["name"] == "leadsman-session"
     assert _forbidden(
         kc(world["server"], "-n", "kube-system", "create", "token", "default")
     ), "the issuer can mint the session account's tokens only"
@@ -230,9 +230,9 @@ def test_the_least_privilege_server_provisioned_and_minted(world, session):
             "rolebinding",
             "x",
             "--clusterrole=admin",
-            "--serviceaccount={a}:kubeintellect-session",
+            "--serviceaccount={a}:leadsman-session",
         ],
-        ["create", "token", "kubeintellect-session"],
+        ["create", "token", "leadsman-session"],
     ],
 )
 def test_the_api_server_refuses_what_the_string_gates_once_missed(world, session, args):
@@ -358,4 +358,4 @@ def test_kubectl_itself_cannot_rewrite_the_session_kubeconfig(world, session):
     p = kc(session, "config", "set-context", "--current", f"--namespace={world['b']}")
     assert p.returncode != 0, p.stdout
     assert Path(session).read_bytes() == before
-    assert "kubeintellect-session" in _ok(kc(session, "auth", "whoami")).stdout
+    assert "leadsman-session" in _ok(kc(session, "auth", "whoami")).stdout

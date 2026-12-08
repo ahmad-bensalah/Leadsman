@@ -96,7 +96,7 @@ class TestRecallAndRender:
         Failing open buys something real when a prompt path depends on the read — pass 46 kept
         exactly that property for episode recall. It buys nothing here: `recall_preferences` has a
         single consumer, `GET /v1/preferences`, and no agent turn depends on it. All the `[]` did
-        was make `kq preference list` print "No preferences remembered for user 'u1'" during a
+        was make `ld preference list` print "No preferences remembered for user 'u1'" during a
         database outage — inviting the operator to re-enter preferences that already exist.
         """
         pool = FakePool()

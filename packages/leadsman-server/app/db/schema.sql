@@ -1,4 +1,4 @@
--- KubeIntellect V2 database schema
+-- Leadsman V2 database schema
 -- Run once: psql -v ON_ERROR_STOP=1 --single-transaction $POSTGRES_DSN -f app/db/schema.sql
 -- (both flags matter: psql otherwise exits 0 after a failed statement)
 
@@ -111,7 +111,7 @@ CREATE INDEX IF NOT EXISTS idx_failure_patterns_active
 -- ── API request audit log ────────────────────────────────────────────────────
 -- Every POST /v1/chat/completions is recorded here so you can see who ran what.
 -- user_role tells you if it was an admin, operator, or readonly user.
--- This is KubeIntellect's own Postgres (POSTGRES_DSN), NOT Langfuse's Postgres.
+-- This is Leadsman's own Postgres (POSTGRES_DSN), NOT Langfuse's Postgres.
 CREATE TABLE IF NOT EXISTS request_log (
     id           BIGSERIAL    PRIMARY KEY,
     request_id   TEXT,
@@ -601,7 +601,7 @@ CREATE TRIGGER effect_log_head_no_truncate BEFORE TRUNCATE ON effect_log_head
 -- pipes this file straight into psql and never touches the Python CLI, so the stamp has to live
 -- in the file itself or a chart-installed cluster would report `unrecorded` for ever.
 -- `fingerprint` is left empty here on purpose: it is a sha256 OF THIS FILE, so embedding it
--- would be self-referential. `kubeintellect db-init` fills it in; the build-time gate in
+-- would be self-referential. `leadsman db-init` fills it in; the build-time gate in
 -- `tests/test_a_stale_schema_is_not_silent.py` is what actually forces the version below to be
 -- bumped whenever this file changes.
 INSERT INTO schema_migrations (version, fingerprint, applied_by)

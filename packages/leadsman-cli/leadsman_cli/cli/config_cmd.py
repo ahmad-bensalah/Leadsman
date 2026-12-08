@@ -1,13 +1,13 @@
 """
-config_cmd.py — `kq config` subcommand: show / set / reset values in ~/.kube-q/.env.
+config_cmd.py — `ld config` subcommand: show / set / reset values in ~/.leadsman-cli/.env.
 
 Subcommands:
-  kq config show                  Print effective config with each value's source.
-  kq config set KEY=VAL           Write KEY=VAL to ~/.kube-q/.env (creates file).
-  kq config reset KEY             Remove KEY from ~/.kube-q/.env.
-  kq config reset                 Wipe ~/.kube-q/.env entirely (asks for confirmation).
+  ld config show                  Print effective config with each value's source.
+  ld config set KEY=VAL           Write KEY=VAL to ~/.leadsman-cli/.env (creates file).
+  ld config reset KEY             Remove KEY from ~/.leadsman-cli/.env.
+  ld config reset                 Wipe ~/.leadsman-cli/.env entirely (asks for confirmation).
 
-KEY may be the full env var (``KUBE_Q_URL``) or its config-field alias (``url``).
+KEY may be the full env var (``LEADSMAN_CLI_URL``) or its config-field alias (``url``).
 """
 
 from __future__ import annotations
@@ -18,8 +18,8 @@ from pathlib import Path
 
 from rich.table import Table
 
-from kube_q.cli.renderer import console
-from kube_q.core.config import (
+from leadsman_cli.cli.renderer import console
+from leadsman_cli.core.config import (
     _ENV_MAP,
     CONFIG_DIR,
     PROFILES_DIR,
@@ -28,19 +28,19 @@ from kube_q.core.config import (
     load_config,
     validate_config,
 )
-from kube_q.invocation import as_invoked, command_name
+from leadsman_cli.invocation import as_invoked, command_name
 
 ENV_FILE = CONFIG_DIR / ".env"
 
 _PROFILE_TEMPLATE = """\
-# kube-q profile — loaded after ~/.kube-q/.env, before ./.env.
+# leadsman-cli profile — loaded after ~/.leadsman-cli/.env, before ./.env.
 # Uncomment and edit the keys you want to override for this profile.
 #
-# KUBE_Q_URL=http://prod-cluster.example.com:8000
-# KUBE_Q_API_KEY=
-# KUBE_Q_MODEL=kubeintellect-v2
-# KUBE_Q_BACKEND=kube-q
-# KUBE_Q_CONTEXT=prod
+# LEADSMAN_CLI_URL=http://prod-cluster.example.com:8000
+# LEADSMAN_CLI_API_KEY=
+# LEADSMAN_CLI_MODEL=leadsman-v2
+# LEADSMAN_CLI_BACKEND=leadsman-cli
+# LEADSMAN_CLI_CONTEXT=prod
 """
 
 
@@ -48,9 +48,9 @@ _PROFILE_TEMPLATE = """\
 
 
 def _normalize_key(raw: str) -> str | None:
-    """Return the canonical ``KUBE_Q_*`` env var for a user-supplied key.
+    """Return the canonical ``LEADSMAN_CLI_*`` env var for a user-supplied key.
 
-    Accepts either the env var (``KUBE_Q_URL``) or the field name (``url``).
+    Accepts either the env var (``LEADSMAN_CLI_URL``) or the field name (``url``).
     Returns None if the key is not recognised.
     """
     raw = raw.strip()
@@ -94,14 +94,14 @@ def _remove_key(path: Path, env_key: str) -> bool:
     return True
 
 
-# ── `kq config show` ──────────────────────────────────────────────────────────
+# ── `ld config show` ──────────────────────────────────────────────────────────
 
 
 def _value_source(env_key: str) -> str:
     """Report where the current value came from: shell env / file / profile / default.
 
     Read from the loader, which knows which layer won. Deriving it here by comparing the
-    environment against `~/.kube-q/.env` — as this did until 2026-08-24 — cannot see a profile or
+    environment against `~/.leadsman-cli/.env` — as this did until 2026-08-24 — cannot see a profile or
     a project-local `./.env` at all, so it reported both of those as "shell env" while the
     documented column claims to name them.
     """
@@ -132,7 +132,7 @@ def _print_errors(errors: list[str]) -> None:
     valid value looks like" — and the last two live on lines 2 and 3. Both call sites here used
     to print `err.splitlines()[0]`, which kept the complaint and dropped the remedy: the user
     saw `Invalid URL: 'not-a-url' — must start with http://` and never saw
-    `Fix: set KUBE_Q_URL in ~/.kube-q/.env`. `load_config(strict=True)` has always printed the
+    `Fix: set LEADSMAN_CLI_URL in ~/.leadsman-cli/.env`. `load_config(strict=True)` has always printed the
     whole message; these two are now consistent with it.
     """
     for err in errors:
@@ -148,7 +148,7 @@ def cmd_show() -> int:
 
     table = Table(
         "Key", "Value", "Source",
-        title=f"[bold cyan]kube-q config[/bold cyan]  [dim]({ENV_FILE})[/dim]",
+        title=f"[bold cyan]leadsman-cli config[/bold cyan]  [dim]({ENV_FILE})[/dim]",
         border_style="dim cyan",
     )
 
@@ -169,22 +169,22 @@ def cmd_show() -> int:
         _print_errors(errors)
         # Exit non-zero. Printing "⚠ Invalid values detected" and then reporting success is the
         # human-readable and the machine-readable answer disagreeing, and only one of them is
-        # read by `kq config show || …` in an install script or a CI pre-flight. 2 is the code
+        # read by `ld config show || …` in an install script or a CI pre-flight. 2 is the code
         # `load_config(strict=True)` already uses for a configuration error, so a caller does
         # not have to learn a second one.
         return 2
     return 0
 
 
-# ── `kq config set KEY=VAL` ───────────────────────────────────────────────────
+# ── `ld config set KEY=VAL` ───────────────────────────────────────────────────
 
 
 def cmd_set(assignment: str) -> int:
     if "=" not in assignment:
         console.print(
             as_invoked(
-                "[red]Usage:[/red] kq config set KEY=VALUE  "
-                "[dim](example: kq config set url=https://kubeintellect.example.com)[/dim]"
+                "[red]Usage:[/red] ld config set KEY=VALUE  "
+                "[dim](example: ld config set url=https://leadsman.example.com)[/dim]"
             )
         )
         return 2
@@ -222,7 +222,7 @@ def cmd_set(assignment: str) -> int:
     return 0
 
 
-# ── `kq config reset [KEY]` ───────────────────────────────────────────────────
+# ── `ld config reset [KEY]` ───────────────────────────────────────────────────
 
 
 def cmd_reset(raw_key: str | None) -> int:
@@ -263,21 +263,21 @@ def cmd_reset(raw_key: str | None) -> int:
 
 _HELP = """\
 Usage:
-  kq config show                  Print effective config with each value's source.
-  kq config set KEY=VALUE         Write KEY=VALUE to ~/.kube-q/.env.
-  kq config reset KEY             Remove KEY from ~/.kube-q/.env.
-  kq config reset                 Delete ~/.kube-q/.env entirely.
+  ld config show                  Print effective config with each value's source.
+  ld config set KEY=VALUE         Write KEY=VALUE to ~/.leadsman-cli/.env.
+  ld config reset KEY             Remove KEY from ~/.leadsman-cli/.env.
+  ld config reset                 Delete ~/.leadsman-cli/.env entirely.
 
-  kq config profile list          List profiles in ~/.kube-q/profiles/.
-  kq config profile new NAME      Create a new profile (~/.kube-q/profiles/NAME.env).
-  kq config profile delete NAME   Delete ~/.kube-q/profiles/NAME.env.
-  kq config profile show NAME     Print the contents of a profile.
+  ld config profile list          List profiles in ~/.leadsman-cli/profiles/.
+  ld config profile new NAME      Create a new profile (~/.leadsman-cli/profiles/NAME.env).
+  ld config profile delete NAME   Delete ~/.leadsman-cli/profiles/NAME.env.
+  ld config profile show NAME     Print the contents of a profile.
 
-KEY may be the full env var (KUBE_Q_URL) or its alias (url).
+KEY may be the full env var (LEADSMAN_CLI_URL) or its alias (url).
 """
 
 
-# ── `kq config profile` subcommand ────────────────────────────────────────────
+# ── `ld config profile` subcommand ────────────────────────────────────────────
 
 
 def _profile_path(name: str) -> Path:
@@ -289,7 +289,7 @@ def cmd_profile_list() -> int:
         console.print(f"[dim]{PROFILES_DIR} does not exist yet.[/dim]")
         console.print(
             as_invoked(
-                "[dim]Create a profile with [yellow]kq config profile new <name>[/yellow].[/dim]"
+                "[dim]Create a profile with [yellow]ld config profile new <name>[/yellow].[/dim]"
             )
         )
         return 0
@@ -298,12 +298,12 @@ def cmd_profile_list() -> int:
         console.print(f"[dim]No profiles in {PROFILES_DIR}.[/dim]")
         return 0
     console.print(f"[bold cyan]Profiles[/bold cyan] [dim]({PROFILES_DIR})[/dim]")
-    active = os.environ.get("KUBE_Q_PROFILE")
+    active = os.environ.get("LEADSMAN_CLI_PROFILE")
     for name in profiles:
         mark = "→ " if name == active else "  "
         console.print(f"  {mark}[bold]{name}[/bold]")
     if active:
-        console.print(f"\n[dim]Active: KUBE_Q_PROFILE={active}[/dim]")
+        console.print(f"\n[dim]Active: LEADSMAN_CLI_PROFILE={active}[/dim]")
     return 0
 
 
@@ -323,7 +323,7 @@ def cmd_profile_new(name: str) -> int:
     console.print(f"[green]✓[/green] Created [bold]{path}[/bold]")
     console.print(
         f"[dim]Use it with:[/dim]\n  [yellow]{command_name()} --profile {name}[/yellow]\n"
-        f"  [yellow]KUBE_Q_PROFILE={name} {command_name()}[/yellow]"
+        f"  [yellow]LEADSMAN_CLI_PROFILE={name} {command_name()}[/yellow]"
     )
     return 0
 

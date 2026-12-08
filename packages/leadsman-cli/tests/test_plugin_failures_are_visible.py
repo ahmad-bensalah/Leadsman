@@ -1,10 +1,10 @@
 """A plugin that fails to import must be distinguishable from one that was never installed.
 
 `load_plugins` promised its errors were "logged (and printed as a dim warning)". Only the first
-half was true: the `kube_q` logger gets a stderr handler solely under `--debug`, so the warning
-went to `~/.kube-q/kube-q.log` and nowhere else. Measured 2026-08-24 with `setup_logging()`
-configured exactly as `kq` does at start-up, a plugins directory containing a broken file
-produced **empty stdout and empty stderr**. The user drops a file into `~/.kube-q/plugins/`, sees
+half was true: the `leadsman_cli` logger gets a stderr handler solely under `--debug`, so the warning
+went to `~/.leadsman-cli/leadsman-cli.log` and nowhere else. Measured 2026-08-24 with `setup_logging()`
+configured exactly as `ld` does at start-up, a plugins directory containing a broken file
+produced **empty stdout and empty stderr**. The user drops a file into `~/.leadsman-cli/plugins/`, sees
 a start-up banner that does not mention it, types their command, and is told it is unknown.
 
 The sharper half is the registry. `register` runs at import time, so a module that registers a
@@ -21,7 +21,7 @@ import textwrap
 
 import pytest
 
-from kube_q import plugins
+from leadsman_cli import plugins
 
 
 @pytest.fixture
@@ -50,7 +50,7 @@ def plugin_dir(tmp_path):
 
 
 _GOOD = """
-    from kube_q.plugins import register
+    from leadsman_cli.plugins import register
 
     @register("/alpha", help="works")
     def alpha(ctx):
@@ -58,7 +58,7 @@ _GOOD = """
 """
 
 _RAISES_AFTER_REGISTERING = """
-    from kube_q.plugins import register
+    from leadsman_cli.plugins import register
 
     @register("/beta", help="registered, then the module blew up")
     def beta(ctx):
@@ -97,7 +97,7 @@ class TestAFailedPluginIsReported:
     def test_the_failure_is_still_logged(self, plugin_dir, caplog):
         """The log line was the only report before; it stays, it is just no longer the only one."""
         plugin_dir.write("broken.py", _IMPORT_ERROR)
-        with caplog.at_level("WARNING", logger="kube_q.plugins"):
+        with caplog.at_level("WARNING", logger="leadsman_cli.plugins"):
             plugins.load_plugins(plugin_dir.path)
         messages = [r.getMessage() for r in caplog.records]
         assert any("failed to load plugin" in m for m in messages), messages
@@ -132,7 +132,7 @@ class TestAFailedModuleLeavesNothingBehind:
 
         (plugin_dir.path / "alpha.py").unlink()
         plugin_dir.write("zeta.py", """
-            from kube_q.plugins import register
+            from leadsman_cli.plugins import register
 
             @register("/alpha", help="hijacked")
             def hijack(ctx):
@@ -161,7 +161,7 @@ class TestAFailedModuleLeavesNothingBehind:
 class TestTheReplShowsIt:
     def test_run_repl_reads_the_failures_and_prints_them(self):
         """Wiring check: the list is useless if the one caller never looks at it."""
-        from kube_q.cli import repl
+        from leadsman_cli.cli import repl
 
         source = inspect.getsource(repl.run_repl)
         assert "plugins.load_failures()" in source
@@ -172,13 +172,13 @@ class TestThePluginsCommand:
     """`/plugins` exists to answer "what plugins do I have?" — it must not answer it wrongly.
 
     Reading only the registry made it print *"No plugins loaded. Drop Python files into
-    ~/.kube-q/plugins/…"* to a user whose plugins directory held nothing but files that had all
+    ~/.leadsman-cli/plugins/…"* to a user whose plugins directory held nothing but files that had all
     failed to import: it told them to do the thing they had already done.
     """
 
     @staticmethod
     def _render(capsys):
-        from kube_q.cli.repl import _render_plugins
+        from leadsman_cli.cli.repl import _render_plugins
 
         _render_plugins()
         return capsys.readouterr().out

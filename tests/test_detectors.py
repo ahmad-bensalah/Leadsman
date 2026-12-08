@@ -487,7 +487,7 @@ class TestDetectorInventoryNeverFakesAnEmptyAnswer:
     """"No detectors" and "I could not read the detector store" must not look identical.
 
     `review.list_detectors` returned `[]` for a missing pool AND for a failed query, so
-    `GET /v1/detectors` answered `200 {"detectors": []}` either way and `kq detector list` printed
+    `GET /v1/detectors` answered `200 {"detectors": []}` either way and `ld detector list` printed
     "No detectors." — telling an operator their cluster has no coverage when the truth was that the
     question was never answered. The only trace was a server-side log warning.
     """

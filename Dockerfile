@@ -60,8 +60,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 
 # Layer 2: bring in the workspace source trees (copied to the final stage below).
 COPY packages/leadsman-server/app packages/leadsman-server/app
-COPY packages/leadsman-cli/kube_q packages/leadsman-cli/kube_q
-COPY packages/leadsman-protocol/ki_protocol packages/leadsman-protocol/ki_protocol
+COPY packages/leadsman-cli/leadsman_cli packages/leadsman-cli/leadsman_cli
+COPY packages/leadsman-protocol/leadsman_protocol packages/leadsman-protocol/leadsman_protocol
 
 # ── Web console builder (Node never enters the runtime image) ─────────────────
 FROM node:26-bookworm-slim AS web
@@ -102,7 +102,7 @@ LABEL org.opencontainers.image.title="Leadsman" \
       org.opencontainers.image.version="${VERSION}" \
       org.opencontainers.image.revision="${GIT_SHA}" \
       org.opencontainers.image.description="AI-powered Kubernetes management" \
-      org.opencontainers.image.source="https://github.com/MSKazemi/leadsman" \
+      org.opencontainers.image.source="https://github.com/ahmad-bensalah/Leadsman" \
       org.opencontainers.image.url="https://leadsman.com" \
       org.opencontainers.image.documentation="https://mskazemi.github.io/leadsman/"
 
@@ -128,8 +128,8 @@ COPY --from=builder --chown=app:app /build/.venv /app/.venv
 COPY --from=builder --chown=app:app /build/packages/leadsman-server/app ./app
 # Served at /ui/ only when WEB_CONSOLE_ENABLED=true.
 COPY --from=web --chown=app:app /build/packages/leadsman-server/app/web_dist ./app/web_dist
-COPY --from=builder --chown=app:app /build/packages/leadsman-protocol/ki_protocol  ./ki_protocol
-COPY --from=builder --chown=app:app /build/packages/leadsman-cli/kube_q            ./kube_q
+COPY --from=builder --chown=app:app /build/packages/leadsman-protocol/leadsman_protocol  ./leadsman_protocol
+COPY --from=builder --chown=app:app /build/packages/leadsman-cli/leadsman_cli            ./leadsman_cli
 
 # The same VERSION that stamps the OCI label, also handed to the running app. The image
 # installs dependencies but not the workspace packages (module trees are copied in flat and

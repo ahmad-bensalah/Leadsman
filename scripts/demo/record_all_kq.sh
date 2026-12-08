@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Record one cast per scenario through the real `kq` REPL.
+# Record one cast per scenario through the real `ld` REPL.
 #
 # Supersedes record_all.sh, which drove the HTTP API directly and therefore recorded the raw
 # SSE stream -- literal `###` and `**bold**` where a user sees rendered markdown. This drives
@@ -16,7 +16,7 @@ COLS="${COLS:-100}"
 ROWS="${ROWS:-34}"
 
 export PATH="$REPO/v4/.venv/bin:$PATH"
-export KUBE_Q_API_KEY; KUBE_Q_API_KEY="$(cat "$KEY_FILE")"
+export LEADSMAN_CLI_API_KEY; LEADSMAN_CLI_API_KEY="$(cat "$KEY_FILE")"
 mkdir -p "$CASTS"
 
 SCENARIOS=(
@@ -39,9 +39,9 @@ for entry in "${SCENARIOS[@]}"; do
   echo "=== $stem -- $title ==="
   # --cols/--rows pin the recorded geometry instead of inheriting whatever terminal
   # happened to launch this. The driver sizes the REPL's pty from the same terminal,
-  # so the layout kq renders for and the geometry the cast header declares are the
+  # so the layout ld renders for and the geometry the cast header declares are the
   # same number by construction, not by coincidence.
-  asciinema rec "$cast" --title "KubeIntellect -- $title" --idle-time-limit 2.5 --overwrite \
+  asciinema rec "$cast" --title "Leadsman -- $title" --idle-time-limit 2.5 --overwrite \
     --cols "$COLS" --rows "$ROWS" \
     --command "bash $REPO/scripts/demo/_one_cast_kq.sh '$REPO' '$scen' '$URL' '$CONTEXT' '$NS' '$gates' $extra" \
     </dev/null

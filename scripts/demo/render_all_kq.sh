@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the reading copies and the GIFs from the kq casts.
+# Rebuild the reading copies and the GIFs from the ld casts.
 #
 # Separate from record_all_kq.sh on purpose: recording needs a live cluster and an LLM budget,
 # rendering needs neither. The casts are the source of record; everything this writes is a
@@ -28,7 +28,7 @@ rc=0
 for cast in "$CASTS"/*.cast; do
   [ -e "$cast" ] || { echo "no casts in $CASTS"; exit 1; }
   stem="$(basename "$cast" .cast)"
-  # --emulate, not the append-only path: kq repaints in place through rich and
+  # --emulate, not the append-only path: ld repaints in place through rich and
   # prompt_toolkit, so stripping CSI from the byte stream yields overwritten garbage.
   # A terminal emulator is the only thing that can say what was on screen.
   "$PY" "$REPO/scripts/demo/cast_to_text.py" --emulate "$cast" > "$TEXT/$stem.txt" || rc=1

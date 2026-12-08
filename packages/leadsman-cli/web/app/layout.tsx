@@ -9,7 +9,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "kube_q — AI Kubernetes client",
+  title: "leadsman_cli — AI Kubernetes client",
   description: "AI-powered Kubernetes assistant running in your browser",
 };
 

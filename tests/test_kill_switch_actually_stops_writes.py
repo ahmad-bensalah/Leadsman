@@ -1,7 +1,7 @@
 """The brakes an operator can see must be the brakes that actually hold.
 
 `GET /v1/v5/status` reports `kill_switch_engaged` — annotated in the response model as
-"⇒ all autonomous writes denied" — and `kq v5-status` prints it in red. Until 2026-08-20
+"⇒ all autonomous writes denied" — and `ld v5-status` prints it in red. Until 2026-08-20
 `auto_write_permitted()` returned *allow* when `KI_V5_BLAST_RADIUS_BUDGET` was false, **before**
 consulting the kill switch, and that flag defaults to False. So in the default configuration an
 operator who broke glass mid-incident was shown a red, engaged kill switch by both the API and the

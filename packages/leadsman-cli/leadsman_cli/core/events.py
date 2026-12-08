@@ -1,9 +1,9 @@
 """
-events.py — Typed event protocol for kube_q.
+events.py — Typed event protocol for leadsman_cli.
 
 Since the V4 monorepo merge the protocol definition lives in the shared
-``ki-protocol`` package (single source of truth for server and clients).
-This module re-exports it so existing ``kube_q.core.events`` imports keep
+``leadsman-protocol`` package (single source of truth for server and clients).
+This module re-exports it so existing ``leadsman_cli.core.events`` imports keep
 working unchanged.
 """
 

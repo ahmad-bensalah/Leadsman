@@ -1,12 +1,12 @@
 """A dropped observation is a gap in perception, so the digest has to say so too.
 
 `app.detectors.perception` exists because two surfaces answered the same question about the
-same window separately and disagreed: on 2026-08-20 `kq findings` refused to call a window
-clear while `kq digest` said *"Quiet watch: no findings in the last 24h."* Its module
+same window separately and disagreed: on 2026-08-20 `ld findings` refused to call a window
+clear while `ld digest` said *"Quiet watch: no findings in the last 24h."* Its module
 docstring states the remedy — *"the classification lives here once, and both surfaces read
 it."*
 
-On 2026-08-24 `kq findings` learned a third way to be blind: the watch queue sheds the
+On 2026-08-24 `ld findings` learned a third way to be blind: the watch queue sheds the
 **oldest** observation when it overflows, rather than applying backpressure to `kubectl`, so
 a fully connected sensorium can be losing perception with every other field reading healthy.
 That rule was added to the CLI alone — which recreated precisely the divergence this module
@@ -14,9 +14,9 @@ was written to end. Measured immediately after, with one connected stream, Prome
 play and `queue_stats() == {"shed_total": 4271, "high_water": 512}`:
 
     perception_gaps(...)  ->  []
-    kq findings           ->  "Perception is lossy — the sensorium dropped 4271
+    ld findings           ->  "Perception is lossy — the sensorium dropped 4271
                                observation(s) … not an all-clear"
-    kq digest             ->  "Quiet watch: no findings in the last 24h."   (degraded: False)
+    ld digest             ->  "Quiet watch: no findings in the last 24h."   (degraded: False)
 
 `perception_gaps` promises to be *"empty exactly when every instrument was able to look"*.
 The instrument looked; the observations were discarded between the watch and the detectors.

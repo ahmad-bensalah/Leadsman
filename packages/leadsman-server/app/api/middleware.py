@@ -1,4 +1,4 @@
-"""HTTP middleware for KubeIntellect."""
+"""HTTP middleware for Leadsman."""
 from __future__ import annotations
 
 import time

@@ -1,4 +1,4 @@
-"""Assemble the KubeIntellect narrated demo: frames -> ffmpeg, narration -> WAV, mux.
+"""Assemble the Leadsman narrated demo: frames -> ffmpeg, narration -> WAV, mux.
 
 Adapted from `nova/experiments/azure-2026-08-27/video/build.py`. Two changes: scenes with
 `enabled=False` are skipped (their footage does not exist), and a terminal scene is loaded
@@ -20,7 +20,7 @@ import scenes as S  # noqa: E402
 FPS = R.FPS
 PAD_IN, PAD_OUT = 0.45, 0.85
 OUT = V / "out"; OUT.mkdir(exist_ok=True)
-VIDEO = OUT / "kubeintellect-demo.mp4"
+VIDEO = OUT / "leadsman-demo.mp4"
 
 
 def build_audio(plan) -> pathlib.Path:

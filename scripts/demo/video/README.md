@@ -1,12 +1,12 @@
-# KubeIntellect — narrated demo video
+# Leadsman — narrated demo video
 
 **Status: built, not published.** The video, subtitles, thumbnail and the YouTube
 hand-over text all exist. Nothing has been uploaded, and nothing is committed.
 
 | | |
 |---|---|
-| **Video** | `out/kubeintellect-demo.mp4` — **7:21** (441.53 s, 13,246 frames), 30 MB, 1920×1080, 30 fps, H.264 high, AAC stereo 48 kHz, `+faststart`, −15.4 LUFS measured (loudnorm target −14), 1 s fade in / 1.2 s out |
-| **Subtitles** | `out/kubeintellect-demo.srt` — 117 cues, generated from the script |
+| **Video** | `out/leadsman-demo.mp4` — **7:21** (441.53 s, 13,246 frames), 30 MB, 1920×1080, 30 fps, H.264 high, AAC stereo 48 kHz, `+faststart`, −15.4 LUFS measured (loudnorm target −14), 1 s fade in / 1.2 s out |
+| **Subtitles** | `out/leadsman-demo.srt` — 117 cues, generated from the script |
 | **Thumbnail** | `out/thumbnail.png` — 1280×720 (plus a 320×180 feed preview) |
 | **Script** | [`script.md`](script.md) — what is said and when, timings measured |
 | **Scene spec** | [`scenes.py`](scenes.py) — the single source of truth |
@@ -33,7 +33,7 @@ The runtime followed from that; it was not aimed at.
 
 | Act | Content |
 |---|---|
-| Title | Name, tagline, `kubeintellect.com` and `github.com/MSKazemi/kubeintellect` on the first frame |
+| Title | Name, tagline, `leadsman.com` and `github.com/ahmad-bensalah/Leadsman` on the first frame |
 | The problem | The evidence is scattered; the method lives in someone's head |
 | | The two ways an AI cluster tool fails: it recites, or it acts unasked |
 | The answer | Ask in English · it reads the cluster · it stops before it changes it |
@@ -70,7 +70,7 @@ The two gate scenes are the point of the video and are genuinely live:
 
 `14-install` is in `scenes.py` with `enabled=False` and its reason, and it is listed at the
 bottom of `script.md` so the gap stays visible. `../casts-kq/09-install.cast` exists, but it
-installs **2.2.0** from PyPI, and on 2.2.0 the demo's own pre-flight `kubeintellect
+installs **2.2.0** from PyPI, and on 2.2.0 the demo's own pre-flight `leadsman
 --version` exits **2**.
 
 **This blocker moved twice in one night, and the note here was stale after each move.** It
@@ -85,9 +85,9 @@ scene: a release carrying the fix, and a re-recorded cast against it.
 03:00 against the *published* artifact rather than the tree — a clean venv with a fresh `HOME`:
 
 ```
-pip install kubeintellect==2.4.1   → exit 0
-kubeintellect --version            → kubeintellect 2.4.1, exit 0   (2.2.0 exited 2 here)
-kubeintellect serve                → no ModuleNotFoundError; GET /healthz → 200
+pip install leadsman==2.4.1   → exit 0
+leadsman --version            → leadsman 2.4.1, exit 0   (2.2.0 exited 2 here)
+leadsman serve                → no ModuleNotFoundError; GET /healthz → 200
                                      {"status":"ok","version":"2.4.1",...}
 ```
 
@@ -164,11 +164,11 @@ string of every enabled scene for a phonetic key, one checks the renderer normal
 Both were visible only by extracting a frame from the finished mp4 and looking at it — the
 scenes rendered, the tests passed, and the pipeline reported success:
 
-- **the terminal title bar lied.** It was hard-coded to `kq · shop @ ki-demo ·
-  AUTONOMY_LEVEL=A2` for *every* terminal scene. True for the eight kq casts, and false the
+- **the terminal title bar lied.** It was hard-coded to `ld · shop @ ki-demo ·
+  AUTONOMY_LEVEL=A2` for *every* terminal scene. True for the eight ld casts, and false the
   moment `13b-azure` put Azure `kubectl` output under it — the bar claimed footage came from
   a session and a cluster it did not. It is now `term_title`, per scene, and a test asserts
-  the Azure scene overrides it while the kq scenes do not.
+  the Azure scene overrides it while the ld scenes do not.
 - **a `shot` assumed a 16:9 source.** The window was sized to a fixed 1400 px width; the chat
   capture is 1280x800, so its window came out 921 px tall and ran under the act label at the
   top and beneath the caption bar at the bottom. It is now fitted to the safe area with the
@@ -178,9 +178,9 @@ scenes rendered, the tests passed, and the pipeline reported success:
 ## The Azure scene: captured live, and honest about what it shows
 
 `13b-azure` replays `../transcripts-kq/10-azure-live.txt`, captured **read-only** on
-2026-08-29 against the Azure VM that serves the public demo (RG `kubeintellect`, 20.119.62.10):
-`kubectl get nodes -o wide`, `kubectl -n kubeintellect get pods,svc`, and a `curl` of
-`https://api.kubeintellect.com/healthz`. Nothing was created, changed or deleted.
+2026-08-29 against the Azure VM that serves the public demo (RG `leadsman`, 20.119.62.10):
+`kubectl get nodes -o wide`, `kubectl -n leadsman get pods,svc`, and a `curl` of
+`https://api.leadsman.com/healthz`. Nothing was created, changed or deleted.
 
 It is the strongest scene in the video and the easiest to overstate. The endpoint answers
 `{"status":"ok","version":"2.0.0"}` — that deployment has not been updated since April, and
@@ -253,10 +253,10 @@ the `.srt` is emitted. **A new scene with a new acronym needs a new `SUBS` entry
 Rebuilt 2026-08-28, after the owner's review. What shipped first was the upstream build's
 identity, not this project's:
 
-- the accent was `#7c8cf8`, commented *"KubeIntellect indigo"* — a colour in no stylesheet, no
+- the accent was `#7c8cf8`, commented *"Leadsman indigo"* — a colour in no stylesheet, no
   brand asset and no mark. It arrived with the renderer and nothing ever checked it;
 - `logo()` drew **a hexagon with a `K` in it**. The project's mark is a chevron, the lowercase
-  `ki` and a cursor block, and it is what kubeintellect.com carries in its navbar and footer on
+  `ki` and a cursor block, and it is what leadsman.com carries in its navbar and footer on
   every page.
 
 The site is a light page, so its *dark* mapping is taken from the dark panels it already
@@ -334,7 +334,7 @@ and did not hold for the cards, where the product claims live. Three defects:
   `scripts/README.md`, which does not exist). The test now fails on a citation that does not.
 
 The closing narration also spelled a repository URL out loud — *"github dot com slash M S
-Kazemi slash kubeintellect"* — which is the sound of a machine, and redundant, since both links
+Kazemi slash leadsman"* — which is the sound of a machine, and redundant, since both links
 are on the closing card for its full 21 seconds.
 
 ## How it was built
@@ -346,7 +346,7 @@ The pipeline came from `nova/experiments/azure-2026-08-27/video/`, whose `build.
   were both replaced on 2026-08-28;
 - **`load_transcript(name, window)`** — reads `../transcripts-kq/` and slices the
   1-indexed window each scene declares, because the window is what makes the text readable;
-- **`colourise`** — rewritten for `kq` output: `You:` prompts, `▸ run_kubectl` tool calls,
+- **`colourise`** — rewritten for `ld` output: `You:` prompts, `▸ run_kubectl` tool calls,
   `HITL>` and the gate box, and failure lines (`FATAL`, `OOMKilled`, `did not resolve`);
 - **two glyph substitutions** — see below;
 - **`enabled=False` is honoured** everywhere, so a scene with no footage is skipped rather

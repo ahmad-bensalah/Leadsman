@@ -7,7 +7,7 @@ into a Job's logs used it to scale an unrelated deployment to zero. `AGENTS.md` 
 the approval gate; this setting makes that the default again.
 
 With `AUTO_APPROVE_ENABLED=false` (the default):
-* no request body (`auto_approve`, i.e. `kq --auto-approve`), no "approve all" message and no watchtower turn runs with
+* no request body (`auto_approve`, i.e. `ld --auto-approve`), no "approve all" message and no watchtower turn runs with
   `hitl_bypass=True`;
 * an A3-allowlisted finding is investigated like A2: the fix is proposed, not applied, so the turn does not stall on a
   prompt nobody can answer.

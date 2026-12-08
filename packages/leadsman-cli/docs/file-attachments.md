@@ -44,13 +44,13 @@ check @deploy.yaml and tell me why the rollout is stuck
 ```
 You> what is wrong with this deployment? @deployment.yaml
 
-kube-q> The deployment has resource limits set too low — the container
+leadsman-cli> The deployment has resource limits set too low — the container
         requests 128Mi memory but the JVM heap alone requires at least 512Mi...
 ```
 
 ```
 You> @pod.yaml @configmap.yaml — why is the config not being picked up?
 
-kube-q> The ConfigMap mount in the pod spec references 'app-config' but the
+leadsman-cli> The ConfigMap mount in the pod spec references 'app-config' but the
         ConfigMap is named 'app-configuration' — there's a name mismatch...
 ```

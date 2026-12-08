@@ -1,17 +1,17 @@
-"""`kq preference` — view and manage the agent's memory of your preferences.
+"""`ld preference` — view and manage the agent's memory of your preferences.
 
-KubeIntellect remembers how you like to operate (explicit + behaviour-inferred)
+Leadsman remembers how you like to operate (explicit + behaviour-inferred)
 and recalls it across sessions. This command manages the explicit ones.
 
 Usage:
-  kq preference list [--user U]
-  kq preference set <key> <value> [--user U]
-  kq preference forget <key> [--user U]
+  ld preference list [--user U]
+  ld preference set <key> <value> [--user U]
+  ld preference forget <key> [--user U]
 
 Examples:
-  kq preference set default_namespace payments
-  kq preference set remediation dry-run-first
-  kq preference list
+  ld preference set default_namespace payments
+  ld preference set remediation dry-run-first
+  ld preference list
 """
 from __future__ import annotations
 
@@ -21,9 +21,9 @@ import uuid
 from rich.console import Console
 from rich.table import Table
 
-from kube_q.core.config import load_config
-from kube_q.core.transport import build_headers, explain, make_client
-from kube_q.invocation import as_invoked
+from leadsman_cli.core.config import load_config
+from leadsman_cli.core.transport import build_headers, explain, make_client
+from leadsman_cli.invocation import as_invoked
 
 
 def _peek_user(argv: list[str]) -> tuple[list[str], str]:

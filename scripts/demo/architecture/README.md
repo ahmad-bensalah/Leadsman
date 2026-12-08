@@ -1,6 +1,6 @@
 # The architecture animation
 
-A 37.5-second silent animation of what KubeIntellect is made of and how data moves through it:
+A 37.5-second silent animation of what Leadsman is made of and how data moves through it:
 seven layers, twenty-six components, four phases.
 
 ```bash

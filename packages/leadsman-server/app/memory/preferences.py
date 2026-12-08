@@ -111,7 +111,7 @@ async def set_preference(
 class PreferenceStoreUnavailable(RuntimeError):
     """Preferences could not be read — distinct from the user having none.
 
-    Both used to return `[]`, so `kq preference list` printed "No preferences remembered" during a
+    Both used to return `[]`, so `ld preference list` printed "No preferences remembered" during a
     database outage. Preferences shape how the agent behaves, so an operator reading that has every
     reason to re-enter them or conclude the feature is broken. Same treatment as
     `detectors.review.DetectorStoreUnavailable` (pass 45).

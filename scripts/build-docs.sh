@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Build the published KubeIntellect documentation site into ./site.
+# Build the published Leadsman documentation site into ./site.
 #
-# The site at https://mskazemi.com/kubeintellect/ is NOT a single mkdocs config: it is
+# The site at https://mskazemi.com/leadsman/ is NOT a single mkdocs config: it is
 # v2 at the root plus v1 published underneath at /v1/. That assembly used to live only in
 # whoever ran it — the docs workflow was lost when the repo was restructured into v1..v4,
 # the gh-pages branch was deleted, and GitHub Pages kept serving a frozen artifact that no

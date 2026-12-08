@@ -1,4 +1,4 @@
-"""Tests for the `kq <command>` registry and main() dispatch/discovery."""
+"""Tests for the `ld <command>` registry and main() dispatch/discovery."""
 
 from __future__ import annotations
 
@@ -6,15 +6,15 @@ import os
 
 import pytest
 
-from kube_q.cli import main as cli_main
-from kube_q.cli import subcommands
+from leadsman_cli.cli import main as cli_main
+from leadsman_cli.cli import subcommands
 
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    # Keep KUBE_Q_* config env vars from leaking between tests — the argparse
+    # Keep LEADSMAN_CLI_* config env vars from leaking between tests — the argparse
     # `--help` path calls load_config(), which validates them.
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
 
 
@@ -92,10 +92,10 @@ def test_known_subcommand_dispatches_and_returns_exit_code(monkeypatch):
 
     # get_runner imports the module and reads .run at call time, so patching the
     # module attribute is enough.
-    from kube_q.cli import findings_cmd
+    from leadsman_cli.cli import findings_cmd
 
     monkeypatch.setattr(findings_cmd, "run", fake_run)
-    monkeypatch.setattr("sys.argv", ["kq", "findings", "--limit", "5"])
+    monkeypatch.setattr("sys.argv", ["ld", "findings", "--limit", "5"])
 
     with pytest.raises(SystemExit) as exc:
         cli_main.main()
@@ -105,7 +105,7 @@ def test_known_subcommand_dispatches_and_returns_exit_code(monkeypatch):
 
 
 def test_help_alias_lists_commands(monkeypatch, capsys):
-    monkeypatch.setattr("sys.argv", ["kq", "help"])
+    monkeypatch.setattr("sys.argv", ["ld", "help"])
     with pytest.raises(SystemExit) as exc:
         cli_main.main()
     assert exc.value.code == 0
@@ -115,7 +115,7 @@ def test_help_alias_lists_commands(monkeypatch, capsys):
 
 
 def test_unknown_command_suggests_and_exits_2(monkeypatch, capsys):
-    monkeypatch.setattr("sys.argv", ["kq", "fndings"])
+    monkeypatch.setattr("sys.argv", ["ld", "fndings"])
     with pytest.raises(SystemExit) as exc:
         cli_main.main()
     assert exc.value.code == 2
@@ -125,7 +125,7 @@ def test_unknown_command_suggests_and_exits_2(monkeypatch, capsys):
 
 
 def test_help_block_appears_in_argparse_help(monkeypatch, capsys):
-    monkeypatch.setattr("sys.argv", ["kq", "--help"])
+    monkeypatch.setattr("sys.argv", ["ld", "--help"])
     with pytest.raises(SystemExit) as exc:
         cli_main.main()
     assert exc.value.code == 0

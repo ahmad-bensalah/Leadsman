@@ -1,9 +1,9 @@
-# kubeintellect (server)
+# leadsman (server)
 
-The KubeIntellect server — FastAPI app, agent graph, tools, memory, and the
-`kubeintellect` CLI entry point. This is the `kubeintellect` distribution on
-PyPI; it depends on its sibling workspace packages `kube-q` (the `kq` client)
-and `ki-protocol` (the shared SSE wire protocol), so installing it gives the
+The Leadsman server — FastAPI app, agent graph, tools, memory, and the
+`leadsman` CLI entry point. This is the `leadsman` distribution on
+PyPI; it depends on its sibling workspace packages `leadsman-cli` (the `ld` client)
+and `leadsman-protocol` (the shared SSE wire protocol), so installing it gives the
 full stack.
 
 The Python module name remains `app` (V2 heritage); see the repo root README

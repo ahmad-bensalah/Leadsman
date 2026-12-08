@@ -1,12 +1,12 @@
 """
 plugins.py — Extensible slash-command registry.
 
-Users can drop Python files into ``~/.kube-q/plugins/`` (or the directory named
-by ``KUBE_Q_PLUGIN_DIR``) to add their own ``/commands``. Each file may call
+Users can drop Python files into ``~/.leadsman-cli/plugins/`` (or the directory named
+by ``LEADSMAN_CLI_PLUGIN_DIR``) to add their own ``/commands``. Each file may call
 :func:`register` any number of times::
 
-    # ~/.kube-q/plugins/hello.py
-    from kube_q.plugins import register
+    # ~/.leadsman-cli/plugins/hello.py
+    from leadsman_cli.plugins import register
 
     @register("/hello", help="Say hello")
     def hello(ctx):
@@ -22,7 +22,7 @@ The handler receives a :class:`PluginContext` with:
 Plugins run in-process and have full Python access — only install files you
 trust. A plugin that fails to import never stops the REPL from starting, but the failure is
 **reported on screen** and the module's registrations are rolled back: until 2026-08-24 the
-failure went to ``~/.kube-q/kube-q.log`` and nowhere else, so a broken plugin was
+failure went to ``~/.leadsman-cli/leadsman-cli.log`` and nowhere else, so a broken plugin was
 indistinguishable from one that was never installed — and a module that raised *after* calling
 :func:`register` left its commands in the registry, so ``/plugins`` listed them, tab-completion
 offered them and dispatch ran them — all while the start-up banner said the module had not
@@ -40,11 +40,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from kube_q.core.config import CONFIG_DIR
+from leadsman_cli.core.config import CONFIG_DIR
 
 _logger = logging.getLogger(__name__)
 
-PLUGINS_DIR = Path(os.environ.get("KUBE_Q_PLUGIN_DIR") or (CONFIG_DIR / "plugins"))
+PLUGINS_DIR = Path(os.environ.get("LEADSMAN_CLI_PLUGIN_DIR") or (CONFIG_DIR / "plugins"))
 
 # name → (handler, help_text)
 _REGISTRY: dict[str, tuple[Callable[[PluginContext], None], str]] = {}

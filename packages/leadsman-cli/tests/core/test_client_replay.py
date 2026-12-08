@@ -12,8 +12,8 @@ import httpx
 import pytest
 import respx
 
-from kube_q.core.client import KubeQClient
-from kube_q.core.events import (
+from leadsman_cli.core.client import KubeQClient
+from leadsman_cli.core.events import (
     FinalEvent,
     StatusEvent,
     TokenEvent,
@@ -178,7 +178,7 @@ def test_stream_retries_on_transport_error_then_succeeds(client: KubeQClient) ->
             httpx.Response(200, text=_sse(chunks)),
         ]
     )
-    with patch("kube_q.core.client.time") as mock_time:
+    with patch("leadsman_cli.core.client.time") as mock_time:
         mock_time.sleep = lambda _: None
         events = list(client.stream("retry query"))
 
@@ -193,7 +193,7 @@ def test_stream_raises_after_all_retries_fail(client: KubeQClient) -> None:
     respx.post(f"{BASE_URL}/v1/chat/completions").mock(
         side_effect=httpx.ConnectError("refused")
     )
-    with patch("kube_q.core.client.time") as mock_time:
+    with patch("leadsman_cli.core.client.time") as mock_time:
         mock_time.sleep = lambda _: None
         with pytest.raises(httpx.TransportError):
             list(client.stream("failing query"))
@@ -215,7 +215,7 @@ def test_stream_does_not_retry_after_partial_delivery(client: KubeQClient) -> No
     )
 
     collected: list = []
-    with patch("kube_q.core.client.iter_sse", side_effect=broken_iter_sse):
+    with patch("leadsman_cli.core.client.iter_sse", side_effect=broken_iter_sse):
         with pytest.raises(httpx.TransportError):
             for event in client.stream("partial query"):
                 collected.append(event)
@@ -237,7 +237,7 @@ def test_query_retries_on_transport_error(client: KubeQClient) -> None:
             httpx.Response(200, json={"choices": [{"message": {"content": "ok"}}]}),
         ]
     )
-    with patch("kube_q.core.client.time") as mock_time:
+    with patch("leadsman_cli.core.client.time") as mock_time:
         mock_time.sleep = lambda _: None
         result = client.query("test")
     assert result["text"] == "ok"
@@ -248,7 +248,7 @@ def test_query_returns_empty_after_all_retries(client: KubeQClient) -> None:
     respx.post(f"{BASE_URL}/v1/chat/completions").mock(
         side_effect=httpx.ConnectError("refused")
     )
-    with patch("kube_q.core.client.time") as mock_time:
+    with patch("leadsman_cli.core.client.time") as mock_time:
         mock_time.sleep = lambda _: None
         result = client.query("test")
     assert result["text"] == ""

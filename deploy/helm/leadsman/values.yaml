@@ -1,0 +1,386 @@
+namespace: leadsman
+
+image:
+  repository: ghcr.io/ahmad-bensalah/leadsman
+  # Empty means "use the chart's appVersion", which is the release this chart
+  # was published for. Set it only to pin a different image than the chart
+  # expects. (It used to default to `dev-latest`, a tag that has never existed
+  # in the registry, so every default install failed to pull.)
+  tag: ""
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# How long the pod sleeps in its preStop hook before Kubernetes sends SIGTERM. This — not
+# the readiness probe — is what drains a rolling update. Removing a pod from Endpoints is
+# asynchronous: kube-proxy on every node has to observe it, and until it does, traffic keeps
+# arriving on the old route. The sleep holds the listening socket open across that gap.
+#
+# It cannot be done with readiness instead: uvicorn closes the socket the moment SIGTERM
+# arrives and only then runs the app's shutdown hook, so a probe mid-drain gets
+# ECONNREFUSED rather than a 503 and the late request is dropped, not served. Verified by
+# sending a real SIGTERM and probing (2026-08-19), not inferred.
+#
+# Set to 0 to disable the hook (single-replica dev, or a runtime with no /bin/sleep).
+drainSeconds: 5
+
+# Total shutdown budget: preStop sleep + in-flight requests + closing pools. Kubernetes
+# SIGKILLs at this deadline, and the preStop sleep is spent inside it — so this must stay
+# comfortably above `drainSeconds`, or the grace period expires mid-drain and the abrupt
+# kill reintroduces exactly the dropped requests the hook exists to prevent.
+terminationGracePeriodSeconds: 45
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  className: nginx
+  hosts:
+    - api.leadsman.local
+  annotations: {}
+  tls: []
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+
+# ── Container hardening ───────────────────────────────────────────────────────
+# The pod-level securityContext further up only sets the UID. These are the controls that stop a
+# code-execution bug in a transitive dependency from becoming node compromise.
+#
+# readOnlyRootFilesystem defaults to FALSE and is opt-in: turning it on mounts emptyDirs at /tmp
+# and the kubectl cache (see deployment.yaml). Verify it in staging before production — a missed
+# write path fails on the first kubectl call and reads like an RBAC error.
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  capabilities:
+    drop:
+      - ALL
+  seccompProfile:
+    type: RuntimeDefault
+
+# ── Availability ──────────────────────────────────────────────────────────────
+# Only rendered when replicaCount > 1. A PDB over a single replica makes that pod unevictable and
+# `kubectl drain` hangs forever — an availability feature that becomes an operational deadlock.
+# Multi-replica requires LEADER_ELECTION_ENABLED (the default), or the extra replicas duplicate
+# perception instead of sharing it. See app/core/leader.py.
+podDisruptionBudget:
+  enabled: true
+  maxUnavailable: 1
+  # minAvailable: 1        # set this OR maxUnavailable, not both
+
+# ── Network ───────────────────────────────────────────────────────────────────
+# Default-deny egress with an explicit allowlist. Off by default: a NetworkPolicy on a cluster
+# whose CNI does not enforce them (or with the wrong CIDRs) silently breaks the agent, and the
+# quickstart must not depend on the cluster's network plugin.
+networkPolicy:
+  enabled: false
+  ingressFrom:
+    - namespaceSelector: {}
+  apiServerCIDR: "0.0.0.0/0"        # narrow to the API server endpoint in production
+  monitoringNamespace: monitoring
+  databaseTo:
+    - podSelector:
+        matchLabels:
+          app.kubernetes.io/name: leadsman-postgres
+  # A hosted LLM API has no stable IP range, so this cannot be pinned in general. Excluding
+  # RFC1918 still blocks lateral movement inside the cluster, which is the part that matters
+  # most here. Point it at your egress proxy to close outbound too.
+  llmEgressCIDR: "0.0.0.0/0"
+  llmEgressExcept:
+    - "10.0.0.0/8"
+    - "172.16.0.0/12"
+    - "192.168.0.0/16"
+
+# ── Metrics scraping ──────────────────────────────────────────────────────────
+# Requires the Prometheus Operator CRDs; installing the ServiceMonitor without them fails the
+# release outright, so this stays off unless the cluster runs the operator.
+# Leadsman's two Grafana dashboards as a ConfigMap, for a Grafana sidecar that loads
+# labelled ConfigMaps (kube-prometheus-stack). See docs/dashboard.md.
+grafanaDashboard:
+  enabled: false
+  namespace: ""            # empty means the namespace the chart installs into
+  labels:
+    grafana_dashboard: "1"
+  headlampUrl: ""          # e.g. https://headlamp.example.com — used by the links on detections
+  # The datasource the overview reads the server through, as a Secret for Grafana's sidecar.
+  # Grafana also needs the yesoreyeram-infinity-datasource plugin. Needs replicaCount 1.
+  datasource:
+    enabled: false
+    key: ""                # one of secrets.dashboardApiKeys; any other key is refused
+    namespace: ""          # Grafana's namespace; empty means networkPolicy.monitoringNamespace
+    labels:
+      grafana_datasource: "1"
+
+# The read-only web console, served by the server itself under /ui/. See docs/web-console.md.
+webConsole:
+  enabled: false
+
+serviceMonitor:
+  enabled: false
+  interval: 30s
+  scrapeTimeout: 10s
+  # A ServiceMonitor Prometheus ignores looks exactly like one it is using: the object exists,
+  # `kubectl get servicemonitor` lists it, and no target is ever scraped. kube-prometheus-stack
+  # ships `serviceMonitorSelector: {matchLabels: {release: kube-prometheus-stack}}`, so a
+  # ServiceMonitor without that label is silently invisible to it. Set the label to whatever your
+  # Prometheus selects on, and then CHECK a target appeared -- creating the object proves nothing:
+  #
+  #   --set serviceMonitor.enabled=true \
+  #   --set serviceMonitor.additionalLabels.release=kube-prometheus-stack
+  #
+  # Verify with: kubectl -n <prom-ns> get prometheus -o jsonpath='{.items[0].spec.serviceMonitorSelector}'
+  # then confirm the target is UP in Prometheus, not merely that the ServiceMonitor exists.
+  additionalLabels: {}
+
+serviceAccount:
+  name: leadsman-sa
+  # Empty by default. On EKS, IRSA needs a role-arn annotation here, e.g.:
+  #   --set serviceAccount.annotations."eks\.amazonaws\.com/role-arn"=arn:aws:iam::<account>:role/<role>
+  annotations: {}
+
+rbac:
+  clusterAdmin: false
+  createNamespaced: true
+  createClusterReadOnly: true
+  createClusterOps: false      # write actions (delete/patch/scale…) — enable per env, always behind HITL
+  allowExec: false             # pods/exec — separate flag; off by default to protect secrets from exec+env
+  enableNamespaceManagement: false
+
+# ADR-007 Phase 6 — every namespace-bound (watchtower) investigation runs kubectl as its own short-lived identity, a
+# ServiceAccount token confined by RBAC to that namespace, with no Secret access, no workload creation and no exec.
+# The session role is never broader than the server's own rbac.* grants (templates/session-identity.yaml). Fails
+# closed: an investigation that cannot get its identity does not run. docs/security.md#session-identity
+sessionIdentity:
+  enabled: true
+  serviceAccount: leadsman-session
+  clusterRole: leadsman-session
+  # Create the ServiceAccount + RoleBinding in a namespace on its first investigation. false: pre-create them
+  # (then the server only needs serviceaccounts/token on that name).
+  provision: true
+  # TokenRequest lifetime in seconds (API server minimum 600); also used for the read-only identity.
+  tokenSeconds: 900
+
+# Multi-cluster (plan Phase 6b). Empty = one cluster, this one: a command cannot name another (`--context` is refused).
+# To let Leadsman reach other clusters, put a kubeconfig holding their contexts in a Secret (key `config`) and list
+# the context names a command may select with `--context=<name>`. The home cluster keeps the pod's own identity; a
+# write on another cluster always asks, naming it; investigations stay on the home cluster; kubeconfig editing stays
+# refused, so nothing outside this list is reachable. docs/configuration.md#multi-cluster
+multiCluster:
+  allowedContexts: []
+  kubeconfigSecret: ""
+
+# The `readonly` role's kubectl runs as this ServiceAccount, bound to read-only rules with the server's own read scope:
+# cluster-wide to the chart's cluster-ro role (reads, no Secrets; rendered for it even when the server itself is
+# cluster-admin) when the server reads cluster-wide, else the server's namespaced read Role in its own namespace. So a
+# read-only API key cannot write or read a Secret whatever command it sends. Fails closed. docs/security.md#session-identity
+readonlyIdentity:
+  enabled: true
+  serviceAccount: leadsman-readonly
+
+# Startup window — rendered ONLY when config.llmProvider is `local`; every other provider keeps
+# exactly the liveness/readiness behaviour it always had (no startupProbe is emitted).
+#
+# Why: with a local provider the server's startup check makes one real tool call per distinct
+# model BEFORE it opens its port, and the first request to a cold local server loads the model
+# into memory. The liveness probe alone allows 15s + 3 x 30s = 105s, so a slow load means the
+# kubelet kills the pod mid-check and it restarts forever. A startupProbe holds liveness and
+# readiness off until /healthz first answers.
+#
+# Budget (seconds) = config.localLlmProbeTimeoutSeconds x models + marginSeconds
+#   defaults: 180 x 2 + 120 = 480s  ->  failureThreshold = ceil(480 / periodSeconds 10) = 48
+# `models` is the number of DISTINCT models the check probes: 2 when the coordinator and
+# subagent models differ, 1 when secrets.openaiCoordinatorModel == openaiSubagentModel (the
+# default 2 is the safe upper bound). marginSeconds covers imports, DB connect and schema checks.
+# failureThreshold 0 means "compute it". Set it explicitly only to go HIGHER; the chart refuses
+# a value whose window (periodSeconds x failureThreshold) is below the budget above.
+startupProbe:
+  models: 2
+  marginSeconds: 120
+  periodSeconds: 10
+  failureThreshold: 0
+
+# Non-secret config injected via ConfigMap
+config:
+  logLevel: info
+  # Names this cluster in memory, findings and learned patterns. Leave empty for a single
+  # cluster; set it (e.g. "prod-eks-eu") whenever several clusters write to one database —
+  # an in-cluster pod cannot derive a name on its own. See docs/configuration.md.
+  clusterId: ""
+  llmProvider: openai         # openai | azure | qwen | anthropic | local (anthropic needs cortexV4Enabled: true — the pod refuses to start otherwise; local = self-hosted OpenAI-compatible server, see docs/local-llm.md)
+  azureApiVersion: "2024-02-01"
+  # Reject unauthenticated callers. On by default: without it, a server with no keys
+  # resolves every anonymous caller to `admin` — HITL-gated, but with write access to the
+  # cluster. That is not hypothetical; it was live on the public API until 2026-09.
+  # Supply at least one key under `secrets` below; the pod refuses to start without one.
+  # Set false ONLY for a throwaway local cluster that nothing else can reach (the
+  # values-kind.yaml and values-local.yaml profiles do).
+  requireAuth: true
+  # Serve /docs, /redoc, and /openapi.json. Those routes mount unauthenticated by construction
+  # (FastAPI wires them before any dependency runs), so on an internet-reachable ingress they
+  # hand out the full route map — including that POST /v1/auth/demo-keys exists and what it
+  # needs — before an attacker has made one authenticated call. The routes behind it still
+  # reject every unauthenticated request either way; this only removes the map. Leave true for
+  # local development, where interactive docs are worth the exposure.
+  disableApiDocs: false
+  # Browser origins allowed to call the API (comma-separated, no trailing slash, no spaces).
+  # Empty keeps the app default of http://localhost:3080. A value with a stray leading space
+  # matches no browser Origin and fails as a CORS rejection rather than a config error.
+  allowedOrigins: ""
+  # Observability — URLs of Prometheus and Loki in the target cluster.
+  # Leadsman queries these to answer metric/log questions.
+  # Leave empty if you don't have them; the app still works for kubectl-based queries.
+  prometheusUrl: ""
+  lokiUrl: ""
+  # Langfuse — URL of the Langfuse server this app sends LLM traces to.
+  # Install the langfuse chart separately (charts/langfuse/) or point at an external instance.
+  # Leave empty to disable tracing.
+  langfuseEnabled: false
+  langfuseHost: ""
+  # V4 platform flags. CORTEX_V4_ENABLED toggles the tiered explicit-node Cortex
+  # graph (the "operator" reasoning path) vs the lean V2 coordinator. Same image,
+  # so the cross-version campaign deploys this chart twice: cortexV4Enabled=true
+  # for the V4 arm, false (default) for the V2 arm. Watchtower/autonomy default on.
+  cortexV4Enabled: false
+  watchtowerEnabled: true
+  autonomyLevel: "A1"
+  # V4 showcase layers (all opt-in, fail-open). Flip all three true for the full
+  # MemoryAgent demo: anticipatory detection, NL detector authoring, narrated postmortems.
+  predictiveDetectionEnabled: false
+  nlDetectorAuthoringEnabled: false
+  postmortemLlmNarrative: false
+  # Claim-level grounding floor for the LLM postmortem narrative (0.0-1.0). Each sentence is
+  # checked against the recorded evidence; if the share of supported claims falls below this,
+  # the narrative is withheld and the deterministic postmortem is returned with the reason.
+  # Only matters when postmortemLlmNarrative is true. Matches the server default (0.9).
+  postmortemMinGrounding: 0.9
+  # Self-governance (ADR-007/008/009): exactly-once irreversible kubectl calls via the
+  # `effect_log` ledger, single-use approval tokens, and a grounding check on the Cortex graph.
+  # Default off. Needs the Postgres flight recorder with schema v3 (the `effect_log` table):
+  # this chart always provides Postgres (in-cluster or postgres.external), and the db-init Job
+  # applies the schema. Without the ledger every irreversible call falls back to a fresh human
+  # approval. The grounding check runs only on the Cortex graph (cortexV4Enabled: true).
+  selfGovernEnabled: false
+  # Evaluate the instant `promql:` queries in playbook `detect:` blocks (zero tokens). Default
+  # off: most shipped playbooks carry queries that were never run before, so enabling this
+  # changes what fires on every cluster. Needs prometheusUrl — the chart refuses to render
+  # without it. An unreachable Prometheus shows as `promql: blind` on GET /v1/findings, never
+  # as "nothing fired". The server floors the interval at 5 seconds.
+  promqlDetectionEnabled: false
+  promqlDetectionIntervalSeconds: 30
+  # llmProvider: local only — how long the server's startup check waits for EACH model's
+  # tool-calling probe (a cold CPU model load can take minutes). Server default is 180.
+  # The pod's startupProbe (top-level `startupProbe` above) is sized from this value, so raising
+  # it here widens the window the kubelet allows before restarting the pod.
+  localLlmProbeTimeoutSeconds: 180
+  # Arbitrary extra environment keys, merged verbatim into the ConfigMap.
+  #
+  # The named settings above cover the supported product surface. This is the escape hatch for
+  # the additive, default-off experimental flags (`MEMORY_*`, `KI_V5_*`, ADR-019) that exist in
+  # the image but have no dedicated value: without it an experiment arm cannot be deployed by
+  # Helm at all, only by editing the ConfigMap out of band — which `helm upgrade` then reverts.
+  #
+  # Keys are emitted as-is and quoted; booleans must be given as strings ("true"/"false"), which
+  # `--set-string` does for you. Anything set here is part of what distinguishes one build's
+  # BEHAVIOUR from another's, so it is reported by /healthz and belongs in a run's provenance.
+  #
+  #   helm upgrade ... --set-string config.extraEnv.MEMORY_KG_PPR=true
+  extraEnv: {}
+  # Namespaces the agent kubectl tool will never read or modify.
+  #
+  # ⚠️ Overriding this REPLACES the list — Helm does not merge lists. To add a namespace you
+  # must repeat every entry you still want blocked, or you will silently unblock the rest.
+  # There is deliberately no enforced floor here: deciding the agent may investigate
+  # `monitoring` is a legitimate operator choice.
+  #
+  # List each namespace in full. Case and surrounding whitespace do not matter, but there is
+  # NO glob support here (unlike autonomy.a3Allowlist): `kube-*` matches nothing and protects
+  # nothing. Entries that cannot match are logged at startup as `guard_config_unenforceable`
+  # and listed under `unenforceable_guard_config` in `GET /v1/v5/status` / `ld v5-status`.
+  blockedNamespaces:
+    - leadsman
+    - monitoring
+    - kube-system
+    - kube-public
+    - kube-node-lease
+    - ingress-nginx
+    - cert-manager
+  # Kubernetes resource types the agent will never access.
+  #
+  # Case and singular/plural do not matter (`ConfigMap`, `configmap` and `configmaps` are the
+  # same entry). kubectl SHORT NAMES are not derived — blocking `configmaps` does not block
+  # `cm`, so list the short name too if you want it covered.
+  #
+  # ⚠️ This also REPLACES rather than extends — but unlike namespaces, the four credential
+  # types below are re-added unconditionally by the server (`ALWAYS_BLOCKED_RESOURCES` in
+  # app/core/config.py) and cannot be configured away. Before that floor existed, adding
+  # `configmap` here removed `secret`, silently exposing every Secret in the cluster
+  # including this release's own API keys.
+  blockedResources:
+    - secret
+    - secrets
+    - serviceaccount
+    - serviceaccounts
+
+# Secret keys — values supplied via --set or a gitignored values override file (never committed)
+secrets:
+  # ── LLM: OpenAI / OpenAI-compatible (used when config.llmProvider: openai) ─
+  # For Alibaba DashScope / Qwen, set:
+  #   openaiBaseUrl: https://dashscope-intl.aliyuncs.com/compatible-mode/v1
+  #   openaiCoordinatorModel: qwen-max   openaiSubagentModel: qwen-plus
+  openaiApiKey: ""
+  openaiBaseUrl: ""                  # OpenAI-compatible endpoint; empty → api.openai.com (llmProvider: local → http://localhost:11434/v1, which in a pod is the pod itself — set the server's Service URL)
+  openaiCoordinatorModel: gpt-4o
+  openaiSubagentModel: gpt-4o-mini
+  # ── LLM: Azure OpenAI (used when config.llmProvider: azure) ──────────────
+  azureOpenaiApiKey: ""
+  azureOpenaiEndpoint: ""
+  azureCoordinatorDeployment: gpt-4o
+  azureSubagentDeployment: gpt-4o-mini
+  # ── LLM: Anthropic / Claude (used when config.llmProvider: anthropic) ─────
+  anthropicApiKey: ""
+  anthropicLargeModel: claude-sonnet-4-6
+  anthropicSmallModel: claude-haiku-4-5-20251001
+  # ── API key auth — comma-separated keys per role tier (empty = auth disabled)
+  #   admin    — high + medium risk ops, HITL-gated
+  #   operator — medium risk only (create, apply, scale, exec…), HITL-gated; delete/drain blocked
+  #   readonly — read-only; all writes rejected
+  # Example: --set secrets.adminApiKeys="ki-admin-abc123"
+  adminApiKeys: ""
+  operatorApiKeys: ""
+  readonlyApiKeys: ""
+  #   dashboard — for a dashboard to hold: GET findings, digest, status and whoami only
+  dashboardApiKeys: ""
+  # ── Langfuse API keys — must match initProject.publicKey / secretKey seeded
+  #    in the langfuse chart (or your cloud Langfuse project).
+  langfusePublicKey: ""
+  langfuseSecretKey: ""
+
+postgres:
+  image: postgres:16-alpine
+  storage: 10Gi
+  storageClass: ""
+  database: leadsman
+  user: leadsman
+  # password supplied via --set postgres.password=... (never default in prod)
+  password: ""
+  # ── External database (Azure Database for PostgreSQL, RDS, CloudSQL, etc.) ──
+  # Set external.enabled: true to skip deploying the in-cluster StatefulSet.
+  # Provide the full connection URL in external.url.
+  external:
+    enabled: false
+    url: ""   # postgresql://user:password@host:5432/dbname
+
+# Hot-reload: mount live source into the container so uvicorn --reload picks up changes.
+# Only for local Kind dev. Disabled in production.
+hotReload:
+  enabled: false
+  # Path on the Kind node where the host's app/ directory is mounted.
+  hostPath: ""

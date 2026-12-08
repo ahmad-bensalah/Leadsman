@@ -1,4 +1,4 @@
-"""`kubeintellect service install` must not report a service systemd refused.
+"""`leadsman service install` must not report a service systemd refused.
 
 Both systemctl calls ran with `check=False, capture_output=True` — return code discarded, stderr
 swallowed — and the caller then printed unconditionally:
@@ -12,7 +12,7 @@ and wherever the user manager is not running. Reproduced 2026-08-24 with a syste
 
 The wizard path was worse. `cmd_init` printed the same ✓, called `_open_kq()` and returned —
 skipping the fallback immediately below it that starts a server for the session. So the user got
-a `kq` prompt with nothing behind it, on a first run, having answered "yes" to the only question
+a `ld` prompt with nothing behind it, on a first run, having answered "yes" to the only question
 that was asked.
 
 Two things are pinned here: the report matches what systemd did, and a missing config file
@@ -34,7 +34,7 @@ def home(tmp_path, monkeypatch):
     monkeypatch.setattr(cli, "_SERVICE_DIR", tmp_path / ".config" / "systemd" / "user")
     monkeypatch.setattr(cli, "_SERVICE_FILE", tmp_path / ".config" / "systemd" / "user"
                         / f"{cli._SERVICE_NAME}.service")
-    monkeypatch.setattr(cli, "_CONFIG_FILE", tmp_path / ".kubeintellect" / ".env")
+    monkeypatch.setattr(cli, "_CONFIG_FILE", tmp_path / ".leadsman" / ".env")
     return tmp_path
 
 
@@ -89,7 +89,7 @@ class TestTheInstallerReportsWhatSystemdDid:
         cli._print_service_failure(cli._install_service())
         out = capsys.readouterr().out
         assert "enable-linger" in out
-        assert "kubeintellect serve" in out
+        assert "leadsman serve" in out
 
 
 class TestTheUnitCanStart:
@@ -107,5 +107,5 @@ class TestTheUnitCanStart:
         cli._install_service()
         exec_line = [line for line in cli._SERVICE_FILE.read_text(encoding="utf-8").splitlines()
                      if line.startswith("ExecStart=")]
-        assert exec_line and exec_line[0].endswith("kubeintellect serve")
+        assert exec_line and exec_line[0].endswith("leadsman serve")
         assert len(exec_line[0]) > len("ExecStart= serve")

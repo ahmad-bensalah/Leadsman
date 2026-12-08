@@ -1,5 +1,5 @@
-# Re-export shim — real implementation is in kube_q.cli.store
-from kube_q.cli.store import (  # noqa: F401
+# Re-export shim — real implementation is in leadsman_cli.cli.store
+from leadsman_cli.cli.store import (  # noqa: F401
     DB_PATH,
     append_message,
     branch_session,

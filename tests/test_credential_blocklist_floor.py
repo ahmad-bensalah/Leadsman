@@ -24,7 +24,7 @@ from app.core.config import ALWAYS_BLOCKED_RESOURCES, Settings
 _CREDENTIAL_COMMANDS = [
     "kubectl get secrets -n prod -o yaml",
     "kubectl get secret my-secret -n default",
-    "kubectl describe secret ki-secrets -n kubeintellect",
+    "kubectl describe secret ki-secrets -n leadsman",
     "kubectl get serviceaccounts -n prod",
     "kubectl get serviceaccount default -n default",
 ]

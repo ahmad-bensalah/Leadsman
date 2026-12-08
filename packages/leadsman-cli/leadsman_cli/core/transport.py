@@ -1,5 +1,5 @@
 """
-transport.py — Rendering-free HTTP/SSE primitives for kube_q.core.
+transport.py — Rendering-free HTTP/SSE primitives for leadsman_cli.core.
 
 This module has zero UI dependencies. It provides:
   - HTTP client factory (_make_client)
@@ -8,7 +8,7 @@ This module has zero UI dependencies. It provides:
   - Health check
   - Namespace list fetch (used by CLI /ns command)
 
-The streaming loop lives in kube_q.transport (CLI layer) because it
+The streaming loop lives in leadsman_cli.transport (CLI layer) because it
 currently drives a Rich Live context.  It will move here once the
 KubeQClient async iterator is implemented (Phase 1 Step 8).
 """
@@ -100,7 +100,7 @@ def build_headers(
     """Build request headers.
 
     ``auth_scheme`` controls how the API key is sent:
-      * ``"bearer"`` — ``Authorization: Bearer <key>`` (kube-q, OpenAI)
+      * ``"bearer"`` — ``Authorization: Bearer <key>`` (leadsman-cli, OpenAI)
       * ``"api-key"`` — ``api-key: <key>`` (Azure OpenAI)
       * ``"none"`` — no auth header (even if api_key is set)
     """
@@ -122,7 +122,7 @@ def build_payload(
     messages: list[dict],
     user: str,
     stream: bool,
-    model: str = "kubeintellect-v2",
+    model: str = "leadsman-v2",
     auto_approve: bool = False,
 ) -> dict:
     payload: dict = {
@@ -147,7 +147,7 @@ class SseStats:
     `iter_sse` used to answer a malformed frame with `except JSONDecodeError: pass`, so a
     truncated or corrupted frame was indistinguishable from a frame the server never sent.
     Every command built on SSE inherited that, and the consequence is worst where the frame
-    carries a verdict rather than prose: `kq replay`'s `replay_meta` holds `chain_valid`, so a
+    carries a verdict rather than prose: `ld replay`'s `replay_meta` holds `chain_valid`, so a
     dropped one turned "the audit chain is broken" into "the audit chain was never mentioned".
 
     Counting rather than raising is deliberate. Raising would abort the interactive chat
@@ -216,7 +216,7 @@ def health_status_reason(url: str, status_code: int, health_path: str) -> tuple[
     if status_code == 200:
         return True, ""
     if status_code == 401:
-        return False, "Authentication required — set KUBE_Q_API_KEY or pass --api-key"
+        return False, "Authentication required — set LEADSMAN_CLI_API_KEY or pass --api-key"
     return False, f"HTTP {status_code} from {url}{health_path}"
 
 

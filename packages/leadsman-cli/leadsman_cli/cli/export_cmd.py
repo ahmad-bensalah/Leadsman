@@ -1,9 +1,9 @@
-"""`kq export <session-id> [--format json|yaml] [--output PATH]` — export a diagnosis report.
+"""`ld export <session-id> [--format json|yaml] [--output PATH]` — export a diagnosis report.
 
 Serializes the server's grounded postmortem (ADR-011) for one episode to JSON or
 YAML, for archiving, attaching to a ticket, or feeding another tool.
 
-The exported document is the *same* structure `kq postmortem` renders — a view
+The exported document is the *same* structure `ld postmortem` renders — a view
 over the hash-chained decision_log. Nothing is synthesized here: if the recorder
 has no events for the episode, this command exports nothing and says so, rather
 than emitting a plausible-looking empty report.
@@ -12,10 +12,10 @@ Exit codes:
   0  exported, audit chain intact and the episode is complete
   1  fetch or write failed
   2  usage error
-  3  exported, but the audit chain is BROKEN (matches `kq replay`)
+  3  exported, but the audit chain is BROKEN (matches `ld replay`)
   4  no recorded events for that episode — nothing exported
   5  exported, chain intact, but the episode is INCOMPLETE — the recorder lost events
-     and recorded the loss (`recorder_gap`). Matches `kq replay`.
+     and recorded the loss (`recorder_gap`). Matches `ld replay`.
 """
 from __future__ import annotations
 
@@ -26,9 +26,9 @@ from pathlib import Path
 
 from rich.console import Console
 
-from kube_q.core.config import load_config
-from kube_q.core.transport import build_headers, explain, make_client
-from kube_q.invocation import as_invoked, command_name
+from leadsman_cli.core.config import load_config
+from leadsman_cli.core.transport import build_headers, explain, make_client
+from leadsman_cli.invocation import as_invoked, command_name
 
 _FORMATS = ("json", "yaml")
 

@@ -26,10 +26,10 @@ import httpx
 import pytest
 import respx
 
-import kube_q.cli.repl as repl_mod
-import kube_q.cli.store as store_mod
-from kube_q.cli.repl import ReplConfig, run_repl
-from kube_q.core.transport import check_health, fetch_namespaces
+import leadsman_cli.cli.repl as repl_mod
+import leadsman_cli.cli.store as store_mod
+from leadsman_cli.cli.repl import ReplConfig, run_repl
+from leadsman_cli.core.transport import check_health, fetch_namespaces
 
 BASE = "http://localhost:8000"
 
@@ -55,8 +55,8 @@ def _run(inputs: list[str]) -> None:
                      skip_health_check=True, show_header=False, quiet=True)
     with (
         patch.object(repl_mod, "_make_prompt_session", return_value=_FakePromptSession(inputs)),
-        patch("kube_q.transport.Live"),
-        patch("kube_q.cli.repl._print_logo"),
+        patch("leadsman_cli.transport.Live"),
+        patch("leadsman_cli.cli.repl._print_logo"),
     ):
         run_repl(cfg)
 
@@ -82,7 +82,7 @@ class TestFetchNamespacesOnlyAnswersWhenItKnows:
         def handler(_request):
             return httpx.Response(status, json=body)
 
-        with patch("kube_q.core.transport.make_client",
+        with patch("leadsman_cli.core.transport.make_client",
                    return_value=httpx.Client(transport=httpx.MockTransport(handler))):
             assert fetch_namespaces(BASE, "u1") == expected, label
 
@@ -90,7 +90,7 @@ class TestFetchNamespacesOnlyAnswersWhenItKnows:
         def handler(_request):
             raise httpx.ConnectError("refused")
 
-        with patch("kube_q.core.transport.make_client",
+        with patch("leadsman_cli.core.transport.make_client",
                    return_value=httpx.Client(transport=httpx.MockTransport(handler))):
             assert fetch_namespaces(BASE, "u1") is None
 
@@ -137,14 +137,14 @@ class TestTheReplRejectsOnlyOnProof:
 
 
 class TestHealthReportsTheTimeoutItActuallyUsed:
-    """`KUBE_Q_HEALTH_TIMEOUT` is configurable; the message used to say '5 s' regardless."""
+    """`LEADSMAN_CLI_HEALTH_TIMEOUT` is configurable; the message used to say '5 s' regardless."""
 
     @pytest.mark.parametrize("timeout", [2.0, 5.0, 30.0])
     def test_the_message_names_the_configured_timeout(self, timeout):
         def handler(_request):
             raise httpx.ConnectTimeout("too slow")
 
-        with patch("kube_q.core.transport.make_client",
+        with patch("leadsman_cli.core.transport.make_client",
                    return_value=httpx.Client(transport=httpx.MockTransport(handler))):
             ok, reason = check_health(BASE, timeout=timeout)
         assert ok is False

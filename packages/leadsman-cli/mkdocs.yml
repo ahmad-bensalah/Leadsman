@@ -1,11 +1,11 @@
-site_name: kube-q
+site_name: leadsman-cli
 site_description: AI-powered terminal client for Kubernetes — query, debug, and manage your cluster in plain English.
-site_url: https://mskazemi.com/kube_q/
-repo_url: https://github.com/MSKazemi/kubeintellect
-repo_name: MSKazemi/kubeintellect
-# Relative to repo_url. kube-q lives in the monorepo, so this must carry the
+site_url: https://mskazemi.com/leadsman_cli/
+repo_url: https://github.com/ahmad-bensalah/Leadsman
+repo_name: MSKazemi/leadsman
+# Relative to repo_url. leadsman-cli lives in the monorepo, so this must carry the
 # package path — `edit/main/docs/` would 404 now that repo_url is the monorepo.
-edit_uri: edit/main/v4/packages/kube-q/docs/
+edit_uri: edit/main/v4/packages/leadsman-cli/docs/
 
 theme:
   name: material
@@ -132,12 +132,12 @@ extra:
     deprecated: Deprecated
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/MSKazemi/kubeintellect
-      name: kube-q on GitHub
+      link: https://github.com/ahmad-bensalah/Leadsman
+      name: leadsman-cli on GitHub
     - icon: fontawesome/brands/python
-      link: https://pypi.org/project/kube-q/
-      name: kube-q on PyPI
+      link: https://pypi.org/project/leadsman-cli/
+      name: leadsman-cli on PyPI
     - icon: fontawesome/brands/docker
-      link: https://github.com/MSKazemi/kubeintellect/pkgs/container/kubeintellect
-      name: KubeIntellect container image
+      link: https://github.com/ahmad-bensalah/Leadsman/pkgs/container/leadsman
+      name: Leadsman container image
   generator: false

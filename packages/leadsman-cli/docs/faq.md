@@ -9,25 +9,25 @@ tags:
 
 ## General
 
-### What is kube-q?
+### What is leadsman-cli?
 
-kube-q is an AI-powered terminal client for Kubernetes. It lets you query, debug, and manage any Kubernetes cluster by typing in plain English — no kubectl syntax required. It connects to a kube-q backend server that has access to your cluster.
+leadsman-cli is an AI-powered terminal client for Kubernetes. It lets you query, debug, and manage any Kubernetes cluster by typing in plain English — no kubectl syntax required. It connects to a leadsman-cli backend server that has access to your cluster.
 
-### What does kube-q do, exactly?
+### What does leadsman-cli do, exactly?
 
-You ask a question in the terminal. kube-q sends it to a kube-q backend, which uses an AI model to run `kubectl` commands, read pod logs, inspect events, and assemble an expert-level answer. The response streams back to your terminal in real time.
+You ask a question in the terminal. leadsman-cli sends it to a leadsman-cli backend, which uses an AI model to run `kubectl` commands, read pod logs, inspect events, and assemble an expert-level answer. The response streams back to your terminal in real time.
 
-### Is kube-q a standalone tool or does it need a server?
+### Is leadsman-cli a standalone tool or does it need a server?
 
-kube-q is a **client**. It requires a running **kube-q backend server** that has Kubernetes API access. The client (`kq`) connects to that server over HTTP/SSE. The server is a separate component — see [Deployment & Hosting](deployment.md) for options.
+leadsman-cli is a **client**. It requires a running **leadsman-cli backend server** that has Kubernetes API access. The client (`ld`) connects to that server over HTTP/SSE. The server is a separate component — see [Deployment & Hosting](deployment.md) for options.
 
-### Does kube-q ever touch my cluster directly?
+### Does leadsman-cli ever touch my cluster directly?
 
-No. The `kq` client only talks to the kube-q HTTP/SSE API. All cluster operations happen on the backend server. The client never has `kubeconfig` or direct cluster access.
+No. The `ld` client only talks to the leadsman-cli HTTP/SSE API. All cluster operations happen on the backend server. The client never has `kubeconfig` or direct cluster access.
 
-### What AI models does kube-q support?
+### What AI models does leadsman-cli support?
 
-That depends on your backend. The client sends a `model` parameter (default: `kubeintellect-v2`) — the backend decides which model to use. You can override the model name with `--model` or `KUBE_Q_MODEL`.
+That depends on your backend. The client sends a `model` parameter (default: `leadsman-v2`) — the backend decides which model to use. You can override the model name with `--model` or `LEADSMAN_CLI_MODEL`.
 
 ---
 
@@ -35,44 +35,44 @@ That depends on your backend. The client sends a `model` parameter (default: `ku
 
 ### What Python version is required?
 
-Python **3.12 or later**. kube-q uses `match`/`case` structural pattern matching, `tomllib`, and other 3.12+ features.
+Python **3.12 or later**. leadsman-cli uses `match`/`case` structural pattern matching, `tomllib`, and other 3.12+ features.
 
-### Can I install kube-q without polluting my system Python?
+### Can I install leadsman-cli without polluting my system Python?
 
 Yes — use [pipx](https://pipx.pypa.io):
 
 ```bash
-pipx install kube-q
+pipx install leadsman-cli
 ```
 
-This installs `kq` in an isolated virtualenv and puts it on your `PATH` automatically.
+This installs `ld` in an isolated virtualenv and puts it on your `PATH` automatically.
 
 ### How do I upgrade to the latest version?
 
 === "pip"
     ```bash
-    pip install --upgrade kube-q
+    pip install --upgrade leadsman-cli
     ```
 
 === "pipx"
     ```bash
-    pipx upgrade kube-q
+    pipx upgrade leadsman-cli
     ```
 
 === "Homebrew"
     ```bash
-    brew upgrade kube-q
+    brew upgrade leadsman-cli
     ```
 
 ### Is there a Docker image I can use instead?
 
-Yes — the Docker image bundles the full `kq` CLI plus a browser-based terminal:
+Yes — the Docker image bundles the full `ld` CLI plus a browser-based terminal:
 
 ```bash
 docker run -p 3000:3000 \
-  -e KUBE_Q_URL=https://kube-q.example.com \
-  -e KUBE_Q_API_KEY=your-key \
-  ghcr.io/mskazemi/kube_q:latest
+  -e LEADSMAN_CLI_URL=https://leadsman-cli.example.com \
+  -e LEADSMAN_CLI_API_KEY=your-key \
+  ghcr.io/ahmad-bensalah/leadsman_cli:latest
 ```
 
 Open `http://localhost:3000` for a browser REPL. See [Web UI](web-ui.md).
@@ -81,14 +81,14 @@ Open `http://localhost:3000` for a browser REPL. See [Web UI](web-ui.md).
 
 ## Configuration
 
-### Where does kube-q store its data?
+### Where does leadsman-cli store its data?
 
 | Path | What's stored |
 |------|---------------|
-| `~/.kube-q/.env` | Your config (you create this) |
-| `~/.kube-q/user-id` | Auto-generated persistent user ID |
-| `~/.kube-q/history.db` | SQLite session history |
-| `~/.kube-q/kube-q.log` | Debug log (only in `--debug` mode) |
+| `~/.leadsman-cli/.env` | Your config (you create this) |
+| `~/.leadsman-cli/user-id` | Auto-generated persistent user ID |
+| `~/.leadsman-cli/history.db` | SQLite session history |
+| `~/.leadsman-cli/leadsman-cli.log` | Debug log (only in `--debug` mode) |
 
 ### How do I connect to multiple clusters?
 
@@ -96,45 +96,45 @@ Create a `.env` file per cluster directory:
 
 ```
 ~/clusters/
-  prod/.env        → KUBE_Q_URL=https://kube-q.prod.example.com
-  staging/.env     → KUBE_Q_URL=https://kube-q.staging.example.com
+  prod/.env        → LEADSMAN_CLI_URL=https://leadsman-cli.prod.example.com
+  staging/.env     → LEADSMAN_CLI_URL=https://leadsman-cli.staging.example.com
 ```
 
-Run `kq` from each directory and it picks up the local `.env` automatically.
+Run `ld` from each directory and it picks up the local `.env` automatically.
 
-### Can I use kube-q without an API key?
+### Can I use leadsman-cli without an API key?
 
-Yes, if your backend doesn't require authentication. Simply omit `KUBE_Q_API_KEY` and the `--api-key` flag.
+Yes, if your backend doesn't require authentication. Simply omit `LEADSMAN_CLI_API_KEY` and the `--api-key` flag.
 
 ### How do I set a default namespace?
 
 Either:
 
 1. Use `/ns <name>` inside the REPL to set it for that session.
-2. Or set it in your `.env` — there's no static `KUBE_Q_NAMESPACE` variable, but you can use a startup alias: `alias kq='kq --query "/ns production"'` is not ideal; instead just use `/ns` at the start of each session.
+2. Or set it in your `.env` — there's no static `LEADSMAN_CLI_NAMESPACE` variable, but you can use a startup alias: `alias ld='ld --query "/ns production"'` is not ideal; instead just use `/ns` at the start of each session.
 
 ---
 
 ## Usage
 
-### Does kube-q remember past conversations?
+### Does leadsman-cli remember past conversations?
 
-Yes. Every conversation is saved to a local SQLite database (`~/.kube-q/history.db`). Nothing is stored on the server.
+Yes. Every conversation is saved to a local SQLite database (`~/.leadsman-cli/history.db`). Nothing is stored on the server.
 
-- List sessions (table, exits): `kq --list`
+- List sessions (table, exits): `ld --list`
 - Resume interactively: type `/sessions` (or `/resume`) in the REPL — arrow-key picker, Enter to resume in place, Esc to cancel; the stored transcript is replayed so you see the conversation before continuing
-- Resume by ID from the shell: `kq --session-id <id>` — also replays the stored transcript on launch
-- Search history: `kq --search "pod crash"` or `/search pod crash`
+- Resume by ID from the shell: `ld --session-id <id>` — also replays the stored transcript on launch
+- Search history: `ld --search "pod crash"` or `/search pod crash`
 
-### Can I use kube-q in scripts and CI?
+### Can I use leadsman-cli in scripts and CI?
 
 Yes — use `--query` mode:
 
 ```bash
-kq --query "list all failing pods" --output plain
+ld --query "list all failing pods" --output plain
 ```
 
-`--output plain` disables Rich markdown rendering for clean stdout that pipes well. In `--query` mode, kube-q prints the response and exits immediately.
+`--output plain` disables Rich markdown rendering for clean stdout that pipes well. In `--query` mode, leadsman-cli prints the response and exits immediately.
 
 ### What file types can I attach with `@`?
 
@@ -142,7 +142,7 @@ kq --query "list all failing pods" --output plain
 
 ### Is the conversation context sent to the server on every message?
 
-Yes. kube-q maintains a client-side message history and sends the full conversation on each request. This is how the AI understands follow-up questions. History is stored locally.
+Yes. leadsman-cli maintains a client-side message history and sends the full conversation on each request. This is how the AI understands follow-up questions. History is stored locally.
 
 ### Can I fork a conversation without losing the original?
 
@@ -152,28 +152,28 @@ Yes — use `/branch`. It creates a new independent session at the current messa
 
 ## Security & Privacy
 
-### Are my cluster credentials stored anywhere by kube-q?
+### Are my cluster credentials stored anywhere by leadsman-cli?
 
-No. The `kq` client stores nothing about your cluster. All cluster access happens on the backend server. The client only stores session message history, token counts, and user preferences in `~/.kube-q/`.
+No. The `ld` client stores nothing about your cluster. All cluster access happens on the backend server. The client only stores session message history, token counts, and user preferences in `~/.leadsman-cli/`.
 
-### Can kube-q execute destructive commands without my approval?
+### Can leadsman-cli execute destructive commands without my approval?
 
 Only if the Human-in-the-Loop feature is disabled on the backend. When HITL is enabled, any destructive action (delete, scale, patch) is paused and shown to you — nothing runs until you type `/approve`.
 
 ### Is traffic between the client and backend encrypted?
 
-Use `https://` in `KUBE_Q_URL` to enable TLS. For custom CA certificates (corporate proxies, self-signed certs), use `--ca-cert /path/to/ca.pem`.
+Use `https://` in `LEADSMAN_CLI_URL` to enable TLS. For custom CA certificates (corporate proxies, self-signed certs), use `--ca-cert /path/to/ca.pem`.
 
 ---
 
 ## Troubleshooting
 
-### kube-q can't connect to my backend
+### leadsman-cli can't connect to my backend
 
-Check your `KUBE_Q_URL` and that the backend is reachable:
+Check your `LEADSMAN_CLI_URL` and that the backend is reachable:
 
 ```bash
-curl -s $KUBE_Q_URL/health
+curl -s $LEADSMAN_CLI_URL/health
 ```
 
 See the full [Troubleshooting Guide](troubleshooting.md).
@@ -183,9 +183,9 @@ See the full [Troubleshooting Guide](troubleshooting.md).
 This is usually a server-side timeout. Try:
 
 ```bash
-KUBE_Q_TIMEOUT=300 kq
+LEADSMAN_CLI_TIMEOUT=300 ld
 ```
 
 ### I'm getting a 401 Unauthorized error
 
-Your `KUBE_Q_API_KEY` is missing, wrong, or expired. See the [Troubleshooting Guide](troubleshooting.md#authentication-errors).
+Your `LEADSMAN_CLI_API_KEY` is missing, wrong, or expired. See the [Troubleshooting Guide](troubleshooting.md#authentication-errors).

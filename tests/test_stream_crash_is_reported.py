@@ -3,13 +3,13 @@
 `_stream()`'s failure path ends the SSE stream with exactly the frames a successful answer
 ends with — a `finish_reason: "stop"` chunk followed by `[DONE]` — and puts the reason in
 `content` as `[Error: …]`. Prose is not a signal. Measured on 2026-08-19 (pass 49) against the
-real client: `kq -q` scored that text as an answer and exited **0**, so a CI job could not tell
+real client: `ld -q` scored that text as an answer and exited **0**, so a CI job could not tell
 a server crash from a real result.
 
 The fix is a `ki_event` error frame carrying `fatal: true`. `fatal` matters as much as the
 frame: error events are also emitted mid-turn when one tool fails and the agent recovers and
 answers anyway, and those must keep counting as answers. The client half of this contract is
-pinned in `packages/kube-q/tests/test_transport.py`.
+pinned in `packages/leadsman-cli/tests/test_transport.py`.
 """
 
 from __future__ import annotations
@@ -53,7 +53,7 @@ async def test_a_crashed_stream_emits_a_fatal_error_event(monkeypatch):
     assert fatal, (
         "The stream crashed but emitted no fatal error event. The terminal frames are "
         "byte-identical to a successful answer's, so the only remaining evidence of failure is "
-        "prose inside `content` — which `kq -q` scores as an answer and exits 0 on."
+        "prose inside `content` — which `ld -q` scores as an answer and exits 0 on."
     )
     assert "connection to Postgres lost" in fatal[0]["message"]
 

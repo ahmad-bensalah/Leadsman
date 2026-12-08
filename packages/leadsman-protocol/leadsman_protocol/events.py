@@ -1,13 +1,13 @@
 """
-events.py — Typed client view of the KubeIntellect wire protocol.
+events.py — Typed client view of the Leadsman wire protocol.
 
-Moved here from `kube_q/core/events.py` in the V4 monorepo merge (ADR-004);
+Moved here from `leadsman_cli/core/events.py` in the V4 monorepo merge (ADR-004);
 the server emission models (the flat wire shape this module normalises) live
-in `ki_protocol.wire`. Wire-format changes must update both modules together.
+in `leadsman_protocol.wire`. Wire-format changes must update both modules together.
 
 All backend → client messages use the envelope defined here.
 The discriminated union ``Event`` covers every event type emitted by
-KubeIntellect.  New types must be added by extending the union — never
+Leadsman.  New types must be added by extending the union — never
 overload ``data`` shapes between types.
 
 Wire format (SSE):
@@ -44,7 +44,7 @@ class ToolCallData(BaseModel):
     args: dict[str, Any] = Field(default_factory=dict)
     call_id: str = ""
     dry_run: bool = False
-    # `tool` and `command` are what `ki_protocol.wire.ToolCallEvent` actually puts on the wire.
+    # `tool` and `command` are what `leadsman_protocol.wire.ToolCallEvent` actually puts on the wire.
     # `tool` was already here, added by hand as a "legacy field emitted by some backends" — which
     # is what one half of a two-half contract looks like when nobody checks the other half.
     tool: str = ""
@@ -189,7 +189,7 @@ _event_adapter: TypeAdapter[Event] = TypeAdapter(Event)
 
 # ── Wire → client field names ─────────────────────────────────────────────────
 #
-# This module and `ki_protocol.wire` are the two halves of one contract, and its own docstring
+# This module and `leadsman_protocol.wire` are the two halves of one contract, and its own docstring
 # says "wire-format changes must update both modules together". That rule was kept by discipline
 # and nothing else: no test in either suite imports both halves, so each was only ever checked
 # against its own fixtures. Measured 2026-08-20 by serialising every server emission model and
@@ -232,7 +232,7 @@ def _apply_wire_aliases(event_type: str, data: dict[str, Any]) -> dict[str, Any]
 def parse_event(raw: dict[str, Any]) -> Event | None:
     """Parse a raw SSE data dict into a typed Event.
 
-    Also handles the legacy KubeIntellect ``ki_event`` side-channel format
+    Also handles the legacy Leadsman ``ki_event`` side-channel format
     where data fields are at the top level of the event dict rather than
     nested under a ``data`` key.
 

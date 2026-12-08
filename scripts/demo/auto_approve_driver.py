@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drive a real KubeIntellect session and answer its approval gates like a human would.
+"""Drive a real Leadsman session and answer its approval gates like a human would.
 
 Why this exists
 ---------------
@@ -116,7 +116,7 @@ def _post_stream(
     """POST one chat turn and yield decoded SSE data payloads (dicts), in order."""
     body = json.dumps(
         {
-            "model": "kubeintellect",
+            "model": "leadsman",
             "stream": True,
             "messages": [{"role": "user", "content": content}],
         }
@@ -291,7 +291,7 @@ def run(args: argparse.Namespace, prompts: list[str]) -> RunResult:
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="auto_approve_driver.py",
-        description="Drive a real KubeIntellect session and answer its approval gates as a human.",
+        description="Drive a real Leadsman session and answer its approval gates as a human.",
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     src = p.add_mutually_exclusive_group(required=True)

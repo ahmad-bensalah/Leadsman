@@ -1,7 +1,7 @@
 """
 cli_transport.py — HTTP communication: SSE streaming, non-streaming query, health check.
 
-Rendering-free primitives live in kube_q.core.transport.
+Rendering-free primitives live in leadsman_cli.core.transport.
 This module adds the Rich Live rendering layer on top.
 """
 
@@ -19,7 +19,7 @@ from rich.panel import Panel
 from rich.spinner import Spinner
 from rich.text import Text
 
-from kube_q.cli.renderer import (
+from leadsman_cli.cli.renderer import (
     NEW_SERVER_HINT,
     _plain_output,
     console,
@@ -31,8 +31,8 @@ from kube_q.cli.renderer import (
     render_status,
     render_tool_call,
 )
-from kube_q.core.config import DEFAULT_URL
-from kube_q.core.transport import (
+from leadsman_cli.core.config import DEFAULT_URL
+from leadsman_cli.core.transport import (
     QUERY_RETRY_DELAYS,
     SseStats,
     build_headers,
@@ -42,12 +42,12 @@ from kube_q.core.transport import (
     iter_sse,
     make_client,
 )
-from kube_q.invocation import command_name
+from leadsman_cli.invocation import command_name
 
 # ── Module logger ──────────────────────────────────────────────────────────────
 _logger = logging.getLogger(__name__)
 
-# ── Legacy aliases kept for callers that import from kube_q.transport ─────────
+# ── Legacy aliases kept for callers that import from leadsman_cli.transport ─────────
 _QUERY_RETRY_DELAYS = QUERY_RETRY_DELAYS
 _make_client = make_client
 _build_payload = build_payload
@@ -66,7 +66,7 @@ def unreachable_hint(url: str) -> str:
         return "Check your connection and API URL, then try again."
     return (
         f"{DEFAULT_URL} is the default. "
-        f"Point {command_name()} at your server with --url or KUBE_Q_URL. "
+        f"Point {command_name()} at your server with --url or LEADSMAN_CLI_URL. "
         f"{NEW_SERVER_HINT}"
     )
 
@@ -81,7 +81,7 @@ def _stream_once(
     on_error: Callable[[dict], None] = render_error_event,
     on_plan: Callable[[dict], None] = render_plan,
     chat_path: str = "/v1/chat/completions",
-    agent_name: str = "kube-q",
+    agent_name: str = "leadsman-cli",
 ) -> tuple[str, bool, str | None, dict | None]:
     """One streaming attempt. Raises httpx.TransportError on connection failure.
 
@@ -120,7 +120,7 @@ def _stream_once(
                 live.stop()
                 console.print(
                     "[red]Authentication required.[/red] "
-                    "Set [bold]KUBE_Q_API_KEY[/bold] or pass "
+                    "Set [bold]LEADSMAN_CLI_API_KEY[/bold] or pass "
                     "[bold]--api-key[/bold] with a valid key.\n"
                     "[dim]Ask your system administrator for an API key.[/dim]"
                 )
@@ -271,11 +271,11 @@ def stream_query(
     ca_cert: str | None = None,
     timeout: float = 120.0,
     request_id: str | None = None,
-    model: str = "kubeintellect-v2",
+    model: str = "leadsman-v2",
     chat_path: str = "/v1/chat/completions",
     auth_scheme: str = "bearer",
     auto_approve: bool = False,
-    agent_name: str = "kube-q",
+    agent_name: str = "leadsman-cli",
 ) -> tuple[str, bool, str | None, dict | None]:
     """Send a streaming chat request. Returns (full_text, hitl_pending, action_id, usage)."""
     if request_id is None:
@@ -328,10 +328,10 @@ def non_stream_query(
     ca_cert: str | None = None,
     timeout: float = 120.0,
     request_id: str | None = None,
-    model: str = "kubeintellect-v2",
+    model: str = "leadsman-v2",
     chat_path: str = "/v1/chat/completions",
     auth_scheme: str = "bearer",
-    agent_name: str = "kube-q",
+    agent_name: str = "leadsman-cli",
 ) -> tuple[str, bool, str | None, dict | None]:
     """Send a non-streaming chat request.
 
@@ -365,7 +365,7 @@ def non_stream_query(
                 if resp.status_code == 401:
                     console.print(
                         "[red]Authentication required.[/red] "
-                        "Set [bold]KUBE_Q_API_KEY[/bold] or pass "
+                        "Set [bold]LEADSMAN_CLI_API_KEY[/bold] or pass "
                         "[bold]--api-key[/bold] with a valid key.\n"
                         "[dim]Ask your system administrator for an API key.[/dim]"
                     )

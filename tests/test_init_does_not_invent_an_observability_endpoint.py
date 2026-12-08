@@ -1,4 +1,4 @@
-"""`kubeintellect init` must not write a Prometheus it has never seen — and must not throw
+"""`leadsman init` must not write a Prometheus it has never seen — and must not throw
 away the one it *did* detect.
 
 Two bugs in the same three lines of the generated `.env`, both found on 2026-08-28 while
@@ -9,8 +9,8 @@ recording the installation demo, and neither of which looks broken:
    as a *default value*, so `_v()` returned it, so `val` was truthy, so the line was written
    **active** — always, for everyone. `172.18.0.2` is the first address of Docker's default
    `kind` bridge. A user who declines the Kind cluster, or points at EKS, gets three red ✗ on
-   their very first `kubeintellect status` for services they never installed. The comment
-   directly above those lines said "Set automatically by 'kubeintellect init' when
+   their very first `leadsman status` for services they never installed. The comment
+   directly above those lines said "Set automatically by 'leadsman init' when
    observability stack is installed", which is what the code was supposed to do and did not.
 
 2. **The endpoint that was real got discarded.** `_setup_observability()` detects the node IP
@@ -37,7 +37,7 @@ from app import cli
 _CLEARED = (
     "LLM_PROVIDER", "OPENAI_API_KEY", "AZURE_OPENAI_API_KEY", "AZURE_OPENAI_ENDPOINT",
     "DATABASE_URL", "POSTGRES_HOST", "POSTGRES_PASSWORD", "KUBECONFIG_PATH",
-    "KUBEINTELLECT_ADMIN_KEYS", "KUBEINTELLECT_OPERATOR_KEYS", "KUBEINTELLECT_READONLY_KEYS",
+    "LEADSMAN_ADMIN_KEYS", "LEADSMAN_OPERATOR_KEYS", "LEADSMAN_READONLY_KEYS",
     "PROMETHEUS_URL", "LOKI_URL", "GRAFANA_URL", "LANGFUSE_HOST", "LANGFUSE_ENABLED",
 )
 
@@ -57,7 +57,7 @@ def run_init(tmp_path, monkeypatch):
         cwd = tmp_path / "cwd"
         home.mkdir(exist_ok=True)
         cwd.mkdir(exist_ok=True)
-        config_dir = home / ".kubeintellect"
+        config_dir = home / ".leadsman"
         config_file = config_dir / ".env"
         monkeypatch.chdir(cwd)
         monkeypatch.setenv("HOME", str(home))
@@ -100,7 +100,7 @@ def kind_run_init(tmp_path, monkeypatch):
         cwd = tmp_path / "kindcwd"
         home.mkdir(exist_ok=True)
         cwd.mkdir(exist_ok=True)
-        config_dir = home / ".kubeintellect"
+        config_dir = home / ".leadsman"
         config_file = config_dir / ".env"
         monkeypatch.chdir(cwd)
         monkeypatch.setenv("HOME", str(home))

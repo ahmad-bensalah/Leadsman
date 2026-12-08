@@ -1,7 +1,7 @@
 /**
  * server.mjs — Production server: Next.js HTTP + PTY WebSocket on one port.
  *
- * WebSocket upgrades to /pty-ws are handled as PTY sessions (spawns `kq`).
+ * WebSocket upgrades to /pty-ws are handled as PTY sessions (spawns `ld`).
  * All other requests are forwarded to the Next.js request handler.
  *
  * Usage:
@@ -49,17 +49,17 @@ function parseEnvFile(filePath) {
 
 const dotEnv = {
   ...parseEnvFile(join(__dirname, "..", ".env")),    // project root .env
-  ...parseEnvFile(resolve(process.env.HOME ?? "/root", ".kube-q", ".env")),
+  ...parseEnvFile(resolve(process.env.HOME ?? "/root", ".leadsman-cli", ".env")),
 };
 
 const kqEnv = { ...dotEnv, ...process.env };
 
-if (dotEnv.KUBE_Q_URL) console.log(`[server] KUBE_Q_URL from .env: ${dotEnv.KUBE_Q_URL}`);
+if (dotEnv.LEADSMAN_CLI_URL) console.log(`[server] LEADSMAN_CLI_URL from .env: ${dotEnv.LEADSMAN_CLI_URL}`);
 
 // ── Config ────────────────────────────────────────────────────────────────────
 
 const PORT       = Number(process.env.PORT   ?? 3000);
-const CMD        = process.env.PTY_CMD       ?? "kq";
+const CMD        = process.env.PTY_CMD       ?? "ld";
 const ARGS       = process.env.PTY_ARGS ? process.env.PTY_ARGS.split(",") : [];
 const AUTH_TOKEN = process.env.PTY_AUTH_TOKEN ?? kqEnv.PTY_AUTH_TOKEN ?? "";
 

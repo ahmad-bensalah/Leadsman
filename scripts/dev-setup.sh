@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command contributor setup for KubeIntellect.
+# One-command contributor setup for Leadsman.
 #
 #   ./scripts/dev-setup.sh
 #
@@ -55,11 +55,11 @@ STATUS=0
 
 say "Gate 1/9 — ruff check (this IS the CI lint gate)"
 # The scope must match .github/workflows/ci.yml exactly. Until 2026-08-28 it named only
-# app/ and ki-protocol/ while CI had been linting kube-q, tests/ and scripts/ since
+# app/ and leadsman-protocol/ while CI had been linting leadsman-cli, tests/ and scripts/ since
 # 2026-08-24 — so this script could print "lint clean" on a checkout whose new test file
 # CI would reject, which is precisely the failure a setup script exists to prevent.
 if uv run ruff check \
-     packages/kubeintellect-server/app/ packages/ki-protocol/ packages/kube-q/ \
+     packages/leadsman-server/app/ packages/leadsman-protocol/ packages/leadsman-cli/ \
      tests/ scripts/; then
   ok "lint clean"
 else
@@ -67,7 +67,7 @@ else
 fi
 
 say "Gate 2/9 — mypy (the workspace sits at zero errors)"
-if uv run mypy packages/kubeintellect-server/app packages/ki-protocol packages/kube-q/kube_q; then
+if uv run mypy packages/leadsman-server/app packages/leadsman-protocol packages/leadsman-cli/leadsman_cli; then
   ok "types clean"
 else
   fail "mypy failed"; STATUS=1
@@ -80,11 +80,11 @@ else
   fail "server suite failed"; STATUS=1
 fi
 
-say "Gate 4/9 — kq CLI test suite"
-if (cd packages/kube-q && uv run python -m pytest tests/ -q); then
-  ok "kq suite passed"
+say "Gate 4/9 — ld CLI test suite"
+if (cd packages/leadsman-cli && uv run python -m pytest tests/ -q); then
+  ok "ld suite passed"
 else
-  fail "kq suite failed"; STATUS=1
+  fail "ld suite failed"; STATUS=1
 fi
 
 say "Gate 5/9 — doc claims match the code"
@@ -136,8 +136,8 @@ if [ "$STATUS" -eq 0 ]; then
  The other NINE run only in CI, so a green run here is not a green PR:
    • Tests (v2 · frozen) and Tests (v3 · frozen) — runnable locally, but this
      script does not install those two older workspaces
-   • Tests (server · py3.13) and Tests (kube-q CLI · py3.13) — another interpreter
-   • Tests (server · py3.14) and Tests (kube-q CLI · py3.14) — ADVISORY only
+   • Tests (server · py3.13) and Tests (leadsman-cli CLI · py3.13) — another interpreter
+   • Tests (server · py3.14) and Tests (leadsman-cli CLI · py3.14) — ADVISORY only
      (continue-on-error), so a red one of these does not block a merge
    • Install smoke test — builds the distributions and installs them clean
    • Web (lint + build) — needs Node
@@ -145,11 +145,11 @@ if [ "$STATUS" -eq 0 ]; then
  If your PR is red on one of the first five alone, it is a real failure, not flake.
 
  Re-run the five workspace gates any time from v4/:
-   uv run ruff check packages/kubeintellect-server/app/ packages/ki-protocol/ \
-       packages/kube-q/ tests/ scripts/
-   uv run mypy packages/kubeintellect-server/app packages/ki-protocol packages/kube-q/kube_q
+   uv run ruff check packages/leadsman-server/app/ packages/leadsman-protocol/ \
+       packages/leadsman-cli/ tests/ scripts/
+   uv run mypy packages/leadsman-server/app packages/leadsman-protocol packages/leadsman-cli/leadsman_cli
    uv run python -m pytest tests/ -q
-   cd packages/kube-q && uv run python -m pytest tests/ -q
+   cd packages/leadsman-cli && uv run python -m pytest tests/ -q
    uv run python scripts/check_doc_claims.py      # add --fix to rewrite the numbers
 
  …and the four that need no virtualenv, from the repo root:
@@ -173,7 +173,7 @@ if [ "$STATUS" -eq 0 ]; then
      python3 you have. If CI fails only on one of them, that is the bug.
 
  Pick a first issue:
-   https://github.com/MSKazemi/kubeintellect/contribute
+   https://github.com/ahmad-bensalah/Leadsman/contribute
 ────────────────────────────────────────────────────────────────────────────
 EOF
 else
@@ -181,7 +181,7 @@ else
 ────────────────────────────────────────────────────────────────────────────
  Setup finished but at least one gate failed on a CLEAN checkout.
  That is a bug in the project, not in your setup — please tell us:
-   https://github.com/MSKazemi/kubeintellect/issues/new/choose
+   https://github.com/ahmad-bensalah/Leadsman/issues/new/choose
 ────────────────────────────────────────────────────────────────────────────
 EOF
 fi

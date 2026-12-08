@@ -1,7 +1,7 @@
 """Supply-chain provenance — what a user can prove about the artifact they installed (A13).
 
-Until 2026-08-28 a KubeIntellect release shipped four kinds of artifact — a container image to
-two registries, three PyPI distributions, a Helm chart and frozen `kq` binaries — and **none of
+Until 2026-08-28 a Leadsman release shipped four kinds of artifact — a container image to
+two registries, three PyPI distributions, a Helm chart and frozen `ld` binaries — and **none of
 them carried anything an installer could check.** The release-binaries job wrote a `checksums.txt`
 and uploaded it to the same GitHub release page as the tarballs it checksums, which is exactly the
 protection it is not: it detects a corrupted download, and detects nothing about anyone who could
@@ -39,15 +39,15 @@ from dataclasses import dataclass
 #: The one repository allowed to publish. Every workflow carries the matching
 #: `if: github.repository == …` guard, because the private superset tracks the same `.github/`
 #: tree and would otherwise mint a second, divergent set of signed artifacts.
-REPO = "MSKazemi/kubeintellect"
+REPO = "MSKazemi/leadsman"
 
 #: GitHub's OIDC issuer. A verifier that does not pin this accepts a certificate from any issuer
 #: the public Fulcio root trusts.
 OIDC_ISSUER = "https://token.actions.githubusercontent.com"
 
-GHCR_IMAGE = "ghcr.io/mskazemi/kubeintellect"
-DOCKERHUB_IMAGE = "docker.io/kazemi/kubeintellect"
-HELM_CHART = "ghcr.io/mskazemi/charts/kubeintellect"
+GHCR_IMAGE = "ghcr.io/ahmad-bensalah/leadsman"
+DOCKERHUB_IMAGE = "docker.io/kazemi/leadsman"
+HELM_CHART = "ghcr.io/ahmad-bensalah/charts/leadsman"
 
 #: The SPDX predicate type used by the SBOM attestation, so a verifier can ask for the SBOM
 #: specifically rather than accepting whichever attestation happens to come back first.
@@ -89,12 +89,12 @@ SIGNED: tuple[SignedArtifact, ...] = (
     ),
     SignedArtifact(
         key="pypi",
-        what="PyPI distributions — kubeintellect, kube-q, ki-protocol",
+        what="PyPI distributions — leadsman, leadsman-cli, leadsman-protocol",
         workflow=".github/workflows/publish.yml",
         command=(
             "pypi-attestations verify pypi \\\n"
             f"    --repository https://github.com/{REPO} \\\n"
-            "    pypi:kubeintellect-{version}-py3-none-any.whl"
+            "    pypi:leadsman-{version}-py3-none-any.whl"
         ),
         proves=(
             "the wheel on PyPI was built and uploaded by that workflow (PEP 740). PyPI stores the "
@@ -104,7 +104,7 @@ SIGNED: tuple[SignedArtifact, ...] = (
     ),
     SignedArtifact(
         key="binaries",
-        what="Frozen `kq` binaries attached to the GitHub release",
+        what="Frozen `ld` binaries attached to the GitHub release",
         workflow=".github/workflows/release-binaries.yml",
         command=(
             f"gh attestation verify kq_linux_amd64.tar.gz --repo {REPO} \\\n"
@@ -175,7 +175,7 @@ UNATTESTED_WORKFLOWS: dict[str, str] = {
 #: The first release tag whose build actually ran the attest steps — ``None`` while no release
 #: has been signed at all.
 #:
-#: This exists because the claim `kubeintellect provenance` makes to a user has to be *derived*
+#: This exists because the claim `leadsman provenance` makes to a user has to be *derived*
 #: from a recorded fact rather than written into a print statement, where nothing can check it and
 #: it does not age. It did not age: the command opened with "Each artifact carries a keyless
 #: sigstore attestation", unconditionally, while the attest steps were added *after* `v2.3.1` was

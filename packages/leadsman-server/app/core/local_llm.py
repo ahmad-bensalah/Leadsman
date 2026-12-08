@@ -33,7 +33,7 @@ _ERROR_CHARS = 300
 
 
 class LocalLLMUnavailable(RuntimeError):
-    """The local endpoint cannot serve KubeIntellect. The message says what to change."""
+    """The local endpoint cannot serve Leadsman. The message says what to change."""
 
 
 @tool
@@ -140,7 +140,7 @@ async def _probe_tool_call(role: str, model: str, max_tokens: int, base_url: str
         raise LocalLLMUnavailable(
             f"LLM_PROVIDER=local: {base_url} refused a tool-calling request for model "
             f"{model!r} ({role}) with HTTP {exc.status_code}: {str(exc)[:_ERROR_CHARS]}\n"
-            "  KubeIntellect's agents investigate only through tool calls, so this model "
+            "  Leadsman's agents investigate only through tool calls, so this model "
             "cannot be used.\n"
             "  Fix: choose a model with tool support (Ollama: one tagged 'tools', e.g. "
             "qwen2.5, llama3.1, mistral-nemo); for vLLM, start it with "
@@ -151,7 +151,7 @@ async def _probe_tool_call(role: str, model: str, max_tokens: int, base_url: str
             f"LLM_PROVIDER=local: model {model!r} ({role}) accepted a tool-calling request but "
             "answered in text instead of calling the tool.\n"
             "  Without tool calls the agent would answer without ever reading the cluster, so "
-            "KubeIntellect will not start on this model.\n"
+            "Leadsman will not start on this model.\n"
             "  Fix: choose a larger model with reliable tool calling (e.g. qwen2.5:14b, "
             "llama3.1:8b or larger), or check the server's tool-call parser/chat template."
         )

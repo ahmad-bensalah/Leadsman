@@ -1,12 +1,12 @@
-"""`kq postmortem <session-id>` — a grounded incident postmortem.
+"""`ld postmortem <session-id>` — a grounded incident postmortem.
 
 Renders the server's flight-recorder postmortem: a seq-cited timeline, what
 fired, what was investigated and tried, the outcome, and an audit-chain verdict.
 
-Exit codes follow the same convention as `kq replay` and `kq export`, because all three
+Exit codes follow the same convention as `ld replay` and `ld export`, because all three
 render the same verdict: 0 intact and complete · 1 fetch failed · 2 usage · 3 chain BROKEN ·
 4 chain NOT VERIFIED · 5 intact but INCOMPLETE. This command used to return 0 in every one of
-those cases, so `kq postmortem X > report.md && publish` could not tell a tamper-evident
+those cases, so `ld postmortem X > report.md && publish` could not tell a tamper-evident
 report from a broken one.
 """
 from __future__ import annotations
@@ -17,16 +17,16 @@ import uuid
 from rich.console import Console
 from rich.markdown import Markdown
 
-from kube_q.core.config import load_config
-from kube_q.core.transport import build_headers, explain, make_client
-from kube_q.invocation import as_invoked
+from leadsman_cli.core.config import load_config
+from leadsman_cli.core.transport import build_headers, explain, make_client
+from leadsman_cli.invocation import as_invoked
 
 
 def _verdict_exit(body: dict, console: Console) -> int:
-    """Map the postmortem's audit-chain verdict to `kq replay`'s exit codes.
+    """Map the postmortem's audit-chain verdict to `ld replay`'s exit codes.
 
     The banners are already in the rendered markdown above; these lines exist so the *reason*
-    for a non-zero exit is visible next to the code, the way `kq replay` prints it. A server
+    for a non-zero exit is visible next to the code, the way `ld replay` prints it. A server
     that predates the verdict fields sends neither `chain_verified` nor `chain_valid`, which is
     exactly the "not verified" case — fail closed on 4 rather than assume the older default.
     """

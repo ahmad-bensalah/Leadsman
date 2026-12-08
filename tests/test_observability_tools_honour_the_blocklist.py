@@ -7,9 +7,9 @@ and enforce the blocklist by parsing `-n`. Two reach the same cluster's data thr
 language* and, measured 2026-08-20, enforced nothing:
 
     query_loki       {namespace="kube-system"}                     RAN
-    query_loki       {namespace="kubeintellect"} |= "key"          RAN
+    query_loki       {namespace="leadsman"} |= "key"          RAN
     query_loki       {namespace="monitoring"} |~ "token|password"  RAN
-    query_prometheus kube_secret_info{namespace="kubeintellect"}   RAN
+    query_prometheus kube_secret_info{namespace="leadsman"}   RAN
 
 Loki is the sharper end: `kubectl logs` is namespace-gated precisely because logs are where
 credentials appear in plaintext, and `query_loki`'s own docstring advertises it as the better
@@ -93,7 +93,7 @@ def _prom(promql, namespaces=("prod",), range_minutes=0):
 
 BLOCKED_QUERIES_LOKI = [
     '{namespace="kube-system"}',
-    '{namespace="kubeintellect"} |= "key"',
+    '{namespace="leadsman"} |= "key"',
     '{namespace="monitoring"} |~ "token|password"',
     '{namespace = "cert-manager"}',
     '{namespace="kube-public", app="x"}',
@@ -101,7 +101,7 @@ BLOCKED_QUERIES_LOKI = [
     '{namespace=~"kube-.*"}',
 ]
 BLOCKED_QUERIES_PROM = [
-    'kube_secret_info{namespace="kubeintellect"}',
+    'kube_secret_info{namespace="leadsman"}',
     'kube_pod_info{namespace="kube-system"}',
     'up{namespace="monitoring"}',
     'sum(rate(container_cpu_usage_seconds_total{namespace="cert-manager"}[5m]))',

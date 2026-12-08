@@ -26,7 +26,7 @@ of three brakes out of four for every real invocation.
 ACI mutating chokepoint is built and tested but not yet wired into the graph — so unlike the
 kill-switch defect this one was latent rather than live. The live A3 path goes through
 `auto_write_permitted`, which honoured the freeze throughout. What was live is the claim:
-`GET /v1/v5/status` reports `change_freeze: true` and `kq v5-status` prints it, for a brake
+`GET /v1/v5/status` reports `change_freeze: true` and `ld v5-status` prints it, for a brake
 that half the gate surface did not implement.
 
 Both gates now read `change_freeze_active()`, the counterpart of `kill_switch_engaged()`.

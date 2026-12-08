@@ -260,7 +260,7 @@ class TestNothingToWriteTo:
 
 
 class TestThePostmortemSaysTheRecordIsIncomplete:
-    """`kq postmortem` prints "✅ Audit chain verified intact" from `chain_valid` alone.
+    """`ld postmortem` prints "✅ Audit chain verified intact" from `chain_valid` alone.
     Over a chain that contains a gap that sentence is true and misleading at once."""
 
     @staticmethod

@@ -1,6 +1,6 @@
 """tests/test_a_bare_shadow_count_is_not_a_verdict.py
 
-`kq detector shadow <name>` printed one line — `<name>: N shadow firing(s)` — and that number is
+`ld detector shadow <name>` printed one line — `<name>: N shadow firing(s)` — and that number is
 what a reviewer promotes or rejects the candidate on. It was rendered identically whether the
 detector had run quietly, had never been loaded by the process answering, or the firing ring had
 overflowed and dropped the older half. The server now distinguishes those; this pins that the
@@ -19,7 +19,7 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import detector_cmd
+from leadsman_cli.cli import detector_cmd
 
 URL = "http://test-server"
 EP = f"{URL}/v1/detectors/nl:disk/shadow-findings"
@@ -27,9 +27,9 @@ EP = f"{URL}/v1/detectors/nl:disk/shadow-findings"
 
 @pytest.fixture(autouse=True)
 def _env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", URL)
+    monkeypatch.setenv("LEADSMAN_CLI_URL", URL)
     monkeypatch.setenv("COLUMNS", "400")
 
 

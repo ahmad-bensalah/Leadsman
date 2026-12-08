@@ -5,7 +5,7 @@ tags:
 
 # Quick Start
 
-Get kube-q running and talk to your first cluster in under 5 minutes.
+Get leadsman-cli running and talk to your first cluster in under 5 minutes.
 
 ---
 
@@ -14,11 +14,11 @@ Get kube-q running and talk to your first cluster in under 5 minutes.
 Before you begin, make sure you have:
 
 - [x] Python **3.12** or later
-- [x] A running **kube-q backend** (the server your cluster is connected to)
+- [x] A running **leadsman-cli backend** (the server your cluster is connected to)
 - [x] The backend URL and API key (if auth is enabled)
 
 !!! info "Don't have a backend yet?"
-    kube-q is a client. It connects to a kube-q server that has access to your Kubernetes cluster. If you're setting up your own server, see [Deployment & Hosting](deployment.md).
+    leadsman-cli is a client. It connects to a leadsman-cli server that has access to your Kubernetes cluster. If you're setting up your own server, see [Deployment & Hosting](deployment.md).
 
 ---
 
@@ -26,7 +26,7 @@ Before you begin, make sure you have:
 
 === ":material-package-variant: pipx (recommended)"
 
-    [pipx](https://pipx.pypa.io) installs `kq` in an isolated virtualenv and puts it on your `PATH` — no pollution of your system Python. Works on Linux, macOS, and Windows.
+    [pipx](https://pipx.pypa.io) installs `ld` in an isolated virtualenv and puts it on your `PATH` — no pollution of your system Python. Works on Linux, macOS, and Windows.
 
     ```bash
     pip install pipx       # skip if you already have pipx
@@ -36,8 +36,8 @@ Before you begin, make sure you have:
     Then **restart your shell** (or open a new terminal), and:
 
     ```bash
-    pipx install kube-q
-    kq --version
+    pipx install leadsman-cli
+    ld --version
     ```
 
     !!! tip "macOS alternative"
@@ -46,49 +46,49 @@ Before you begin, make sure you have:
 === ":material-language-python: pip"
 
     ```bash
-    pip install kube-q
-    kq --version
+    pip install leadsman-cli
+    ld --version
     ```
 
 === ":material-apple: Homebrew"
 
     ```bash
-    brew tap MSKazemi/kube-q
-    brew install kube-q
-    kq --version
+    brew tap MSKazemi/leadsman-cli
+    brew install leadsman-cli
+    ld --version
     ```
 
     On Homebrew 6.0+, if `brew tap` refuses this tap as untrusted, run
-    `brew trust --formula MSKazemi/kube-q/kube-q` and retry.
+    `brew trust --formula MSKazemi/leadsman-cli/leadsman-cli` and retry.
 
 === ":material-ubuntu: Snap"
 
     ```bash
-    sudo snap install kubeintellect
-    sudo snap connect kubeintellect:dot-kube
-    sudo snap connect kubeintellect:dot-kube-q
-    sudo snap alias kubeintellect.kq kq
-    kq --version
+    sudo snap install leadsman
+    sudo snap connect leadsman:dot-kube
+    sudo snap connect leadsman:dot-leadsman-cli
+    sudo snap alias leadsman.kq ld
+    ld --version
     ```
 
     !!! warning "Both `connect` steps are required"
         The snap is strictly confined and snapd's `home` interface excludes
-        top-level dot-directories, so without them `kq` can read neither your
-        kubeconfig nor its own state. Check with `snap connections kubeintellect`.
+        top-level dot-directories, so without them `ld` can read neither your
+        kubeconfig nor its own state. Check with `snap connections leadsman`.
 
 === ":material-source-branch: From source"
 
     ```bash
-    git clone https://github.com/MSKazemi/kubeintellect.git
-    cd kubeintellect/v4/packages/kube-q
+    git clone https://github.com/ahmad-bensalah/Leadsman.git
+    cd leadsman/v4/packages/leadsman-cli
     pip install -e .
-    kq --version
+    ld --version
     ```
 
 You should see something like:
 
 ```
-kube-q 1.4.0
+leadsman-cli 1.4.0
 ```
 
 ---
@@ -100,17 +100,17 @@ Save your connection settings once so you never need to type them on every run.
 **Option A — from inside the REPL** (easiest, settings take effect immediately):
 
 ```
-/config set url=https://kube-q.example.com
+/config set url=https://leadsman-cli.example.com
 /config set api_key=your-api-key-here
 ```
 
 **Option B — before launching** (edit the file directly):
 
 ```bash
-mkdir -p ~/.kube-q
-cat > ~/.kube-q/.env << 'EOF'
-KUBE_Q_URL=https://kube-q.example.com
-KUBE_Q_API_KEY=your-api-key-here
+mkdir -p ~/.leadsman-cli
+cat > ~/.leadsman-cli/.env << 'EOF'
+LEADSMAN_CLI_URL=https://leadsman-cli.example.com
+LEADSMAN_CLI_API_KEY=your-api-key-here
 EOF
 ```
 
@@ -122,10 +122,10 @@ EOF
 ## Step 3 — Start the REPL
 
 ```bash
-kq
+ld
 ```
 
-On first run, kube-q checks your backend is reachable, then drops you into the interactive REPL:
+On first run, leadsman-cli checks your backend is reachable, then drops you into the interactive REPL:
 
 ```
  _          _                                 
@@ -134,7 +134,7 @@ On first run, kube-q checks your backend is reachable, then drops you into the i
 |   <| |_| | |_) |  __/    | (_| |
 |_|\_\\__,_|_.__/ \___|     \__, |
                               |___/
-kube-q v1.4.0  |  session d4e91c  |  Connected to kube-q.example.com
+leadsman-cli v1.4.0  |  session d4e91c  |  Connected to leadsman-cli.example.com
 
 You>
 ```
@@ -157,7 +157,7 @@ You> what namespaces exist in this cluster?
 You> why is the nginx deployment in staging failing?
 ```
 
-kube-q streams the response in real time as tokens arrive from the backend.
+leadsman-cli streams the response in real time as tokens arrive from the backend.
 
 ---
 
@@ -190,7 +190,7 @@ You> /search pod crash loop
 Or from the terminal:
 
 ```bash
-kq --search "oom killed"
+ld --search "oom killed"
 ```
 
 ### See token usage
@@ -237,13 +237,13 @@ Or press ++ctrl+d++.
 
 -   :material-shield-check:{ .lg .middle } **Human-in-the-Loop**
 
-    How kube-q handles destructive actions and asks for approval.
+    How leadsman-cli handles destructive actions and asks for approval.
 
     [:octicons-arrow-right-24: HITL Guide](hitl.md)
 
 -   :material-monitor:{ .lg .middle } **Browser Terminal**
 
-    Run kube-q in any browser — no local install needed.
+    Run leadsman-cli in any browser — no local install needed.
 
     [:octicons-arrow-right-24: Web UI](web-ui.md)
 

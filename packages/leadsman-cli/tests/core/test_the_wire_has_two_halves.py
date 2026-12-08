@@ -1,8 +1,8 @@
-"""`ki_protocol.wire` and `ki_protocol.events` are two halves of one contract. Nothing joined them.
+"""`leadsman_protocol.wire` and `leadsman_protocol.events` are two halves of one contract. Nothing joined them.
 
 `events.py`'s own docstring says *"Wire-format changes must update both modules together"* — a rule
 kept by discipline and by nothing else. Before this file, **no test in either suite imported both
-halves**: `packages/kube-q/tests/core/test_events.py` exercises `parse_event` against dicts written
+halves**: `packages/leadsman-cli/tests/core/test_events.py` exercises `parse_event` against dicts written
 in the client's own dialect, and the server suite exercises the emitters against theirs. Each half
 proved itself consistent with itself.
 
@@ -21,7 +21,7 @@ A dropped payload is worse than a rejected frame: `summary=""` is the shape of a
 nothing, and `message=""` the shape of an error with no detail, so the SDK's caller cannot tell a
 lost payload from a real absence.
 
-The tests below are **generative over `ki_protocol.wire`**: a new emission model added without a
+The tests below are **generative over `leadsman_protocol.wire`**: a new emission model added without a
 client counterpart fails here, which is what "must update both modules together" was always meant
 to mean.
 """
@@ -31,8 +31,8 @@ import inspect
 import json
 
 import pytest
-from ki_protocol import events, wire
-from ki_protocol.events import parse_event
+from leadsman_protocol import events, wire
+from leadsman_protocol.events import parse_event
 
 # One representative payload per server emission model. A wire model with no sample here fails
 # `test_every_wire_model_has_a_sample` — that is the reminder to add it, not an excuse to skip it.
@@ -52,7 +52,7 @@ SAMPLES: dict[str, dict] = {
 
 
 def _wire_models() -> dict[str, type]:
-    """Every emission model in `ki_protocol.wire`, keyed by the `type` it puts on the wire."""
+    """Every emission model in `leadsman_protocol.wire`, keyed by the `type` it puts on the wire."""
     out = {}
     for _, cls in inspect.getmembers(wire, inspect.isclass):
         if getattr(cls, "__module__", "") != wire.__name__:
@@ -175,9 +175,9 @@ class TestPlanIsAFirstClassClientEvent:
         assert hasattr(events, "PlanEvent") and hasattr(events, "PlanData")
 
     def test_plan_event_reaches_the_kq_re_export(self):
-        # `kube_q.core.events` exists so the client's imports keep working; a union member the
+        # `leadsman_cli.core.events` exists so the client's imports keep working; a union member the
         # SDK cannot import is a member the SDK does not have.
-        from kube_q.core import events as kq_events
+        from leadsman_cli.core import events as kq_events
         assert kq_events.PlanEvent is events.PlanEvent
         assert "PlanEvent" in kq_events.__all__
 
@@ -191,7 +191,7 @@ class TestPlanIsAFirstClassClientEvent:
 
 # ── the direction this file could not see ─────────────────────────────────────
 #
-# Everything above is generative over `ki_protocol.wire`, so it catches a server model with no
+# Everything above is generative over `leadsman_protocol.wire`, so it catches a server model with no
 # client counterpart. It cannot catch the reverse — a type the *client* declares that no server
 # model does — because a payload the server never sends has no sample to generate from.
 #

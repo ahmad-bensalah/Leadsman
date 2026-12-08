@@ -1,8 +1,8 @@
 {
-  "name": "kubeintellect-web",
+  "name": "leadsman-web",
   "private": true,
   "version": "0.0.0",
-  "description": "KubeIntellect web console: static pages served by the KubeIntellect server under /ui/.",
+  "description": "Leadsman web console: static pages served by the Leadsman server under /ui/.",
   "type": "module",
   "engines": {
     "node": ">=22.22.2"

@@ -21,19 +21,19 @@ def _value(name: str, **labels) -> float:
     return 0.0 if v is None else v
 
 
-def test_the_four_domain_families_exist_and_are_kubeintellects_own():
+def test_the_four_domain_families_exist_and_are_leadsmans_own():
     assert metrics.enabled() is True
     names = {m.name for m in REGISTRY.collect()}
-    for fam in ("kubeintellect_tool_calls", "kubeintellect_tool_duration_seconds",
-                "kubeintellect_hitl_interrupts", "kubeintellect_llm_calls",
-                "kubeintellect_llm_tokens"):
+    for fam in ("leadsman_tool_calls", "leadsman_tool_duration_seconds",
+                "leadsman_hitl_interrupts", "leadsman_llm_calls",
+                "leadsman_llm_tokens"):
         assert fam in names, f"{fam} missing from the registry"
 
 
 def test_a_tool_call_is_counted_by_tool_and_outcome():
-    before = _value("kubeintellect_tool_calls_total", tool="t_probe", outcome="ok")
+    before = _value("leadsman_tool_calls_total", tool="t_probe", outcome="ok")
     metrics.record_tool_call("t_probe", "ok", 0.3)
-    assert _value("kubeintellect_tool_calls_total", tool="t_probe", outcome="ok") == before + 1
+    assert _value("leadsman_tool_calls_total", tool="t_probe", outcome="ok") == before + 1
 
 
 def test_the_duration_histogram_reaches_past_ten_seconds():
@@ -42,27 +42,27 @@ def test_the_duration_histogram_reaches_past_ten_seconds():
     buckets = metrics._TOOL_DURATION._upper_bounds
     assert max(b for b in buckets if b != float("inf")) >= 300
     metrics.record_tool_call("t_slow", "ok", 75.0)
-    assert _value("kubeintellect_tool_duration_seconds_bucket", tool="t_slow", le="60.0") == 0.0
-    assert _value("kubeintellect_tool_duration_seconds_bucket", tool="t_slow", le="120.0") == 1.0
+    assert _value("leadsman_tool_duration_seconds_bucket", tool="t_slow", le="60.0") == 0.0
+    assert _value("leadsman_tool_duration_seconds_bucket", tool="t_slow", le="120.0") == 1.0
 
 
 def test_an_approval_gate_is_not_counted_as_an_error():
     """A gate stopping a destructive action is the product working. Folding it into the error
     rate would make the safety feature the product is sold on look like a defect on a dashboard."""
-    err_before = _value("kubeintellect_tool_calls_total", tool="t_gated", outcome="error")
+    err_before = _value("leadsman_tool_calls_total", tool="t_gated", outcome="error")
     metrics.record_hitl_interrupt("t_gated")
-    assert _value("kubeintellect_hitl_interrupts_total", tool="t_gated") == 1
-    assert _value("kubeintellect_tool_calls_total", tool="t_gated", outcome="error") == err_before
+    assert _value("leadsman_hitl_interrupts_total", tool="t_gated") == 1
+    assert _value("leadsman_tool_calls_total", tool="t_gated", outcome="error") == err_before
 
 
 def test_llm_usage_is_counted_by_direction():
-    ib = _value("kubeintellect_llm_tokens_total", direction="input")
-    ob = _value("kubeintellect_llm_tokens_total", direction="output")
-    cb = _value("kubeintellect_llm_calls_total")
+    ib = _value("leadsman_llm_tokens_total", direction="input")
+    ob = _value("leadsman_llm_tokens_total", direction="output")
+    cb = _value("leadsman_llm_calls_total")
     metrics.record_llm_usage(input_tokens=120, output_tokens=30, calls=1)
-    assert _value("kubeintellect_llm_tokens_total", direction="input") == ib + 120
-    assert _value("kubeintellect_llm_tokens_total", direction="output") == ob + 30
-    assert _value("kubeintellect_llm_calls_total") == cb + 1
+    assert _value("leadsman_llm_tokens_total", direction="input") == ib + 120
+    assert _value("leadsman_llm_tokens_total", direction="output") == ob + 30
+    assert _value("leadsman_llm_calls_total") == cb + 1
 
 
 @pytest.mark.parametrize("fn,args", [
@@ -99,7 +99,7 @@ def test_no_label_comes_from_an_unbounded_set():
     forbidden = {"session", "session_id", "namespace", "cluster", "cluster_id", "pod", "user",
                  "query", "query_id", "request_id"}
     for m in REGISTRY.collect():
-        if not m.name.startswith("kubeintellect_"):
+        if not m.name.startswith("leadsman_"):
             continue
         for sample in m.samples:
             assert not (set(sample.labels) & forbidden), \
@@ -110,9 +110,9 @@ def test_no_label_comes_from_an_unbounded_set():
 
 def test_the_usage_meter_emits_from_the_one_place_every_model_call_converges():
     from app.core.usage import UsageMeter
-    before = _value("kubeintellect_llm_tokens_total", direction="input")
+    before = _value("leadsman_llm_tokens_total", direction="input")
     UsageMeter().add(input_tokens=7, output_tokens=3)
-    assert _value("kubeintellect_llm_tokens_total", direction="input") == before + 7
+    assert _value("leadsman_llm_tokens_total", direction="input") == before + 7
 
 
 def test_the_meter_emits_outside_its_own_lock():
@@ -175,7 +175,7 @@ def _calling(name: str) -> dict:
 
 
 def _calls(tool: str, outcome: str) -> float:
-    return _value("kubeintellect_tool_calls_total", tool=tool, outcome=outcome)
+    return _value("leadsman_tool_calls_total", tool=tool, outcome=outcome)
 
 
 async def test_the_default_graph_counts_and_times_a_tool_call():
@@ -187,10 +187,10 @@ async def test_the_default_graph_counts_and_times_a_tool_call():
         return "fine"
 
     before = _calls("react_ok_probe", "ok")
-    timed = _value("kubeintellect_tool_duration_seconds_count", tool="react_ok_probe")
+    timed = _value("leadsman_tool_duration_seconds_count", tool="react_ok_probe")
     await _tool_node_graph([react_ok_probe]).ainvoke(_calling("react_ok_probe"))
     assert _calls("react_ok_probe", "ok") == before + 1
-    assert _value("kubeintellect_tool_duration_seconds_count", tool="react_ok_probe") == timed + 1
+    assert _value("leadsman_tool_duration_seconds_count", tool="react_ok_probe") == timed + 1
 
 
 async def test_the_default_graph_counts_a_raising_tool_as_an_error():
@@ -248,7 +248,7 @@ async def test_the_default_graph_counts_an_approval_gate_once_and_the_resumed_ca
         return f"approved={interrupt('really?')}"
 
     def gates() -> float:
-        return _value("kubeintellect_hitl_interrupts_total", tool="react_gated_probe")
+        return _value("leadsman_hitl_interrupts_total", tool="react_gated_probe")
 
     graph = _tool_node_graph([react_gated_probe], checkpointer=InMemorySaver())
     config = {"configurable": {"thread_id": "gate"}}

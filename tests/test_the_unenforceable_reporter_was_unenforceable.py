@@ -1,7 +1,7 @@
 """The reporter built to catch guards that protect nothing had that exact hole.
 
 `config_audit` exists for one reason: an operator who configured a protection deserves to be told
-when it does nothing. `/v1/v5/status` surfaces it as `unenforceable_guard_config` and `kq v5-status`
+when it does nothing. `/v1/v5/status` surfaces it as `unenforceable_guard_config` and `ld v5-status`
 prints it.
 
 `autonomy_override_problems` checked that an entry had an `=` and that the *level* was one of

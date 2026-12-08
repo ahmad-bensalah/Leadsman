@@ -1,7 +1,7 @@
 """Change ledger (v5 P1 evidence substrate) — the source that feeds change-first RCA.
 
 The change-first RCA prior (P2 slice 8) reads recent changes from a pluggable source; this module
-is the first real implementation of that source. v0 captures the changes **KubeIntellect itself
+is the first real implementation of that source. v0 captures the changes **Leadsman itself
 applies** — its mutating kubectl commands, which the agent already detects via `_ran_mutation`. That
 is reliable and needs no cluster-watching. Cluster-wide capture (deploys/config edits from other
 actors, off the sensorium event stream) is the richer follow-up; the store and the RCA seam do not

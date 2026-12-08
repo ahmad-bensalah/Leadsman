@@ -8,7 +8,7 @@ link, so the shortened record still verifies.
 In SQLite mode the command printed its "copy the file while stopped" advisory and returned —
 before `args.out` was consulted at all. So:
 
-    kubeintellect backup-manifest --out m.json && cp kubeintellect.db backups/
+    leadsman backup-manifest --out m.json && cp leadsman.db backups/
 
 printed advice, wrote nothing, and exited **0**. The `&&` therefore fired, the copy was taken,
 and the backup was recorded as having proof beside it. The missing manifest is discovered at

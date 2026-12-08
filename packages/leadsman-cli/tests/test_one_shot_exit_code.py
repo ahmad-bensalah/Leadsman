@@ -1,4 +1,4 @@
-"""`kq -q` must report failure through its exit status.
+"""`ld -q` must report failure through its exit status.
 
 A one-shot query is the form used in scripts, CI jobs and `watch` loops. Before
 this suite existed, every failure path — 401, non-200, invalid JSON, retries
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import pytest
 
-import kube_q.cli.main as cli_main
+import leadsman_cli.cli.main as cli_main
 
 _FAILURE = ("", False, None, None)
 _ANSWER = ("the api-server pod is crashlooping on OOMKilled", False, None, None)
@@ -27,8 +27,8 @@ _HITL_PENDING = ("", True, "action-123", None)
 @pytest.fixture(autouse=True)
 def _no_auth_prompt(monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep the CLI on the one-shot path without touching a real backend."""
-    monkeypatch.setenv("KUBE_Q_API_KEY", "test-key")
-    monkeypatch.setenv("KUBE_Q_URL", "https://kube-q.invalid")
+    monkeypatch.setenv("LEADSMAN_CLI_API_KEY", "test-key")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "https://leadsman-cli.invalid")
 
 
 def _run(monkeypatch: pytest.MonkeyPatch, transport_result: tuple) -> int:
@@ -39,7 +39,7 @@ def _run(monkeypatch: pytest.MonkeyPatch, transport_result: tuple) -> int:
         cli_main, "non_stream_query", lambda *a, **k: transport_result
     )
     monkeypatch.setattr(
-        "sys.argv", ["kq", "-q", "why is my api-server pod crashlooping?"]
+        "sys.argv", ["ld", "-q", "why is my api-server pod crashlooping?"]
     )
     try:
         cli_main.main()
@@ -70,9 +70,9 @@ def test_hitl_pending_exits_zero(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_run_single_query_reports_failure(monkeypatch: pytest.MonkeyPatch) -> None:
     """The seam itself, independent of argument parsing."""
     monkeypatch.setattr(cli_main, "stream_query", lambda *a, **k: _FAILURE)
-    assert cli_main.run_single_query("https://kube-q.invalid", "q", True) is False
+    assert cli_main.run_single_query("https://leadsman-cli.invalid", "q", True) is False
 
 
 def test_run_single_query_reports_success(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(cli_main, "stream_query", lambda *a, **k: _ANSWER)
-    assert cli_main.run_single_query("https://kube-q.invalid", "q", True) is True
+    assert cli_main.run_single_query("https://leadsman-cli.invalid", "q", True) is True

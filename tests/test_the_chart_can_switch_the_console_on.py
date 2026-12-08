@@ -2,7 +2,7 @@ from pathlib import Path
 
 import yaml
 
-CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
 
 
 def test_the_chart_default_is_off_and_reaches_the_pod():

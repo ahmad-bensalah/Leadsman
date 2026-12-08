@@ -1,5 +1,5 @@
 """
-prompt.py — prompt_toolkit input layer for the kube-q REPL.
+prompt.py — prompt_toolkit input layer for the leadsman-cli REPL.
 
 Owns the slash-command catalogue, the tab-completer, and the ``PromptSession``
 factory (key bindings + history). Kept separate from the REPL loop so the input
@@ -14,7 +14,7 @@ from prompt_toolkit.document import Document
 from prompt_toolkit.history import FileHistory
 from prompt_toolkit.key_binding import KeyBindings
 
-from kube_q.core.config import CONFIG_DIR
+from leadsman_cli.core.config import CONFIG_DIR
 
 # ── Slash-command catalogue ───────────────────────────────────────────────────
 # Shared by the completer (suggestions) and the REPL loop (typo detection).
@@ -41,19 +41,19 @@ _SLASH_COMMANDS: dict[str, str] = {
     "/title": "rename the current session",
     "/context": "set or clear the kubectl context",
     "/profile": "profile management (list / new / show / delete)",
-    "/config": "show / set / reset ~/.kube-q/.env keys",
-    "/version": "show kube-q version",
+    "/config": "show / set / reset ~/.leadsman-cli/.env keys",
+    "/version": "show leadsman-cli version",
     "/plugins": "list loaded plugin commands",
-    "/quit": "exit kube-q",
-    "/exit": "exit kube-q",
-    "/q": "exit kube-q",
+    "/quit": "exit leadsman-cli",
+    "/exit": "exit leadsman-cli",
+    "/q": "exit leadsman-cli",
 }
 _HISTORY_FILE = str(CONFIG_DIR / "history")
 
 
 def _list_profiles() -> list[str]:
-    """Return stem names of .env files in ~/.kube-q/profiles/."""
-    from kube_q.core.config import PROFILES_DIR
+    """Return stem names of .env files in ~/.leadsman-cli/profiles/."""
+    from leadsman_cli.core.config import PROFILES_DIR
     if not PROFILES_DIR.exists():
         return []
     return sorted(p.stem for p in PROFILES_DIR.glob("*.env"))
@@ -65,7 +65,7 @@ class _KqCompleter(Completer):
     Shows command names with inline descriptions, then switches to a
     context-specific list once an argument is being typed:
         /context <TAB>  → kubectl contexts
-        /profile <TAB>  → ~/.kube-q/profiles/*.env
+        /profile <TAB>  → ~/.leadsman-cli/profiles/*.env
         /ns <TAB>       → cluster namespaces (lazily fetched, cached)
         /save <TAB>     → filesystem path completion
     Unknown commands fall through to no suggestions. Argument matching is

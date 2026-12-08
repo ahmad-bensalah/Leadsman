@@ -1,4 +1,4 @@
-"""`kubeintellect init` must not print "Setup complete" over a config that cannot run.
+"""`leadsman init` must not print "Setup complete" over a config that cannot run.
 
 The wizard validated the file it had just written, printed
 
@@ -17,15 +17,15 @@ Two readers are misled by that, and the second is the one that cannot argue back
 
 * the human, who is told the setup completed and then meets a server that answers no
   question it is asked, with no memory of a warning four lines above a green banner; and
-* `kubeintellect init && kubeintellect serve`, which sees exit 0 and carries on.
+* `leadsman init && leadsman serve`, which sees exit 0 and carries on.
 
-`kubeintellect status` has classified this *same* issue list — the same function, the same
+`leadsman status` has classified this *same* issue list — the same function, the same
 `level == "error"` — as an exit-1 failure since 2026-08-24. One classifier, two consumers,
 and only one of them was reading it. That is the shape this pins: the wizard that *wrote*
 the file must not be more optimistic about it than the command that merely reads it.
 
 Warnings stay warnings. A missing kubeconfig is a normal state on a laptop before
-`kubeintellect kind-setup` runs, and it must not fail the setup.
+`leadsman kind-setup` runs, and it must not fail the setup.
 """
 
 from __future__ import annotations
@@ -45,13 +45,13 @@ _CLEARED = (
     "AZURE_OPENAI_API_KEY", "AZURE_OPENAI_ENDPOINT",
     "AZURE_COORDINATOR_DEPLOYMENT", "AZURE_SUBAGENT_DEPLOYMENT",
     "DATABASE_URL", "POSTGRES_HOST", "POSTGRES_PASSWORD", "KUBECONFIG_PATH",
-    "KUBEINTELLECT_ADMIN_KEYS", "KUBEINTELLECT_OPERATOR_KEYS", "KUBEINTELLECT_READONLY_KEYS",
+    "LEADSMAN_ADMIN_KEYS", "LEADSMAN_OPERATOR_KEYS", "LEADSMAN_READONLY_KEYS",
     "PROMETHEUS_URL", "LOKI_URL", "LANGFUSE_HOST", "LANGFUSE_ENABLED",
 )
 
 
 class _Wizard:
-    """What one `kubeintellect init` run did: its output, its exit code, its side effects."""
+    """What one `leadsman init` run did: its output, its exit code, its side effects."""
 
     def __init__(self, out: str, code: int, prompts: list[str], started_db: bool):
         self.out = out
@@ -81,8 +81,8 @@ def wizard(tmp_path, monkeypatch):
         monkeypatch.setenv("HOME", str(home))
         for key in _CLEARED:
             monkeypatch.delenv(key, raising=False)
-        monkeypatch.setattr(cli, "_CONFIG_DIR", home / ".kubeintellect")
-        monkeypatch.setattr(cli, "_CONFIG_FILE", home / ".kubeintellect" / ".env")
+        monkeypatch.setattr(cli, "_CONFIG_DIR", home / ".leadsman")
+        monkeypatch.setattr(cli, "_CONFIG_FILE", home / ".leadsman" / ".env")
         monkeypatch.setattr(cli, "_ensure_tool", lambda *a, **k: None)
         monkeypatch.setattr(cli, "_systemd_available", lambda: False)
 
@@ -135,7 +135,7 @@ class TestAnUnusableConfigIsNotACompletedSetup:
     def test_the_work_it_did_do_is_not_thrown_away(self, wizard, tmp_path):
         """Failing must not mean "start over" — the file and the key were written."""
         result = wizard(NO_KEY)
-        config = tmp_path / "home" / ".kubeintellect" / ".env"
+        config = tmp_path / "home" / ".leadsman" / ".env"
         assert config.exists()
         assert "LLM_PROVIDER=openai" in config.read_text(encoding="utf-8")
         assert "were still written" in result.out
@@ -149,7 +149,7 @@ class TestAnUnusableConfigIsNotACompletedSetup:
         assert wizard(NO_KEY).started_db is False
 
     def test_it_points_at_the_command_that_rechecks(self, wizard):
-        assert "kubeintellect status" in wizard(NO_KEY).out
+        assert "leadsman status" in wizard(NO_KEY).out
 
 
 class TestAWorkingConfigStillCompletes:
@@ -160,7 +160,7 @@ class TestAWorkingConfigStillCompletes:
         assert "Setup INCOMPLETE" not in result.out
 
     def test_a_missing_kubeconfig_is_a_warning_not_a_failure(self, wizard, tmp_path):
-        """No cluster yet is the normal state before `kubeintellect kind-setup`."""
+        """No cluster yet is the normal state before `leadsman kind-setup`."""
         result = wizard(WITH_KEY)
         assert not (tmp_path / "home" / ".kube" / "config").exists()
         assert result.code == 0

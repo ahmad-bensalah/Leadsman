@@ -1,7 +1,7 @@
 """A chart install with no API keys must not come up as an open, all-admin API.
 
 With no keys configured the server resolves every caller to `admin`. That is right for
-`kubeintellect serve` on your own machine and wrong for a Deployment other pods can reach,
+`leadsman serve` on your own machine and wrong for a Deployment other pods can reach,
 so the chart asks for authentication unless a values file says, in words, that this is a
 local cluster. The documented install commands have to keep working under that default.
 """
@@ -16,7 +16,7 @@ import yaml
 
 V4 = Path(__file__).resolve().parents[1]
 REPO = V4.parent
-CHART = V4 / "deploy" / "helm" / "kubeintellect"
+CHART = V4 / "deploy" / "helm" / "leadsman"
 LOCAL_PROFILES = ("values-kind.yaml", "values-local.yaml")
 SHARED_PROFILES = sorted(p.name for p in CHART.glob("values*") if p.name not in LOCAL_PROFILES)
 KEY_VALUES = ("secrets.adminApiKeys", "secrets.operatorApiKeys", "secrets.readonlyApiKeys")
@@ -54,7 +54,7 @@ def _chart_commands() -> list[tuple[str, str]]:
     for doc in DOCS:
         lines = doc.read_text(encoding="utf-8").splitlines()
         for i, line in enumerate(lines):
-            if not re.match(r"\s*helm (install|upgrade --install) kubeintellect\b", line):
+            if not re.match(r"\s*helm (install|upgrade --install) leadsman\b", line):
                 continue
             command = [line.strip()]
             while command[-1].endswith("\\"):
@@ -74,7 +74,7 @@ def _set_paths(command: str) -> list[str]:
 
 def test_the_documented_commands_were_found():
     assert any("docs/index.md" in doc for doc, _ in COMMANDS)
-    assert any("kubeintellect/README.md" in doc for doc, _ in COMMANDS)
+    assert any("leadsman/README.md" in doc for doc, _ in COMMANDS)
 
 
 @pytest.mark.parametrize(("doc", "command"), COMMANDS, ids=[d for d, _ in COMMANDS])

@@ -39,7 +39,6 @@ Homepage = "https://github.com/ahmad-bensalah/Leadsman"
 Documentation = "https://github.com/ahmad-bensalah/Leadsman#readme"
 
 [project.scripts]
-leadsman = "leadsman_cli.cli.main:main"
 ld = "leadsman_cli.cli.main:main"
 
 [project.optional-dependencies]

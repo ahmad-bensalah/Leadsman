@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-_CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+_CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
 _VALUES = yaml.safe_load((_CHART / "values.yaml").read_text(encoding="utf-8"))
 
 # chart value (under `config`) -> server setting

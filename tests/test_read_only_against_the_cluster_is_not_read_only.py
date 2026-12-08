@@ -48,7 +48,7 @@ roleRef:
   name: cluster-admin
 subjects:
 - kind: ServiceAccount
-  name: kubeintellect
+  name: leadsman
   namespace: default
 """
 

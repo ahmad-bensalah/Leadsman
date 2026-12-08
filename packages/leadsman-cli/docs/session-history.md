@@ -1,13 +1,13 @@
 # Session History
 
-kube-q saves every conversation to a local SQLite database at `~/.kube-q/history.db`. Nothing is sent to or stored on the server — this is a local-only mirror. The database never affects your cluster.
+leadsman-cli saves every conversation to a local SQLite database at `~/.leadsman-cli/history.db`. Nothing is sent to or stored on the server — this is a local-only mirror. The database never affects your cluster.
 
 ---
 
 ## Listing sessions
 
 ```bash
-kq --list
+ld --list
 ```
 
 Shows the 20 most recent sessions with ID, title, message count, token total, and last-used time (non-interactive table, exits after printing).
@@ -24,26 +24,26 @@ Shows the 20 most recent sessions with ID, title, message count, token total, an
 
 Opens a full-screen picker of the 20 most recent sessions. Use **↑/↓** to navigate, **Enter** to resume the highlighted session in place, **Esc** to cancel. Each row shows `updated · title · msg count · tokens · namespace · short id`.
 
-On selection, kube-q:
+On selection, leadsman-cli:
 
 1. Swaps the active conversation ID.
-2. Hydrates the full message history from `~/.kube-q/history.db`.
+2. Hydrates the full message history from `~/.leadsman-cli/history.db`.
 3. Re-renders the stored transcript (user turns in green, assistant turns as markdown, separated by a rule showing the message count) so you see the whole conversation before continuing.
 4. **Restores the kube context** that was active when the session was last used — so you're automatically pointed back at the same cluster. A dim `Context restored to …` line confirms it. Override any time with `/context <name>`.
 5. Clears any pending HITL flag — you're ready to send the next message.
 
 !!! tip "Picker shows the context"
-    Each row in the picker and `kq --list` table now includes the session's kube context (`ctx=prod-cluster`) so you can tell at a glance which cluster a session was working against.
+    Each row in the picker and `ld --list` table now includes the session's kube context (`ctx=prod-cluster`) so you can tell at a glance which cluster a session was working against.
 
-No restart is required. The picker renders identically in the web UI because the browser is a pure PTY relay to the `kq` process.
+No restart is required. The picker renders identically in the web UI because the browser is a pure PTY relay to the `ld` process.
 
 ### From the shell — by session ID
 
 ```bash
-kq --session-id <id>
+ld --session-id <id>
 ```
 
-Launches kube-q directly into the chosen session. The stored transcript is replayed at startup the same way it is in the REPL picker, and the stored kube context is restored onto `state.current_context` so the next message is routed to the same cluster. The session ID is shown in `kq --list` output. If you pass `--context <name>` explicitly on the command line, your flag wins over the stored value.
+Launches leadsman-cli directly into the chosen session. The stored transcript is replayed at startup the same way it is in the REPL picker, and the stored kube context is restored onto `state.current_context` so the next message is routed to the same cluster. The session ID is shown in `ld --list` output. If you pass `--context <name>` explicitly on the command line, your flag wins over the stored value.
 
 ---
 
@@ -71,9 +71,9 @@ Malformed or out-of-range specs print a usage hint — no state is changed. `/hi
 ## Full-text search
 
 ```bash
-kq --search "deployment rollback"
-kq --search "pods AND crash"
-kq --search "oom killed OR crash loop"
+ld --search "deployment rollback"
+ld --search "pods AND crash"
+ld --search "oom killed OR crash loop"
 ```
 
 Powered by SQLite FTS5. Results show session title, matched message excerpt with highlighted terms, and the session ID. Supports FTS5 boolean syntax:
@@ -103,7 +103,7 @@ Forks the current conversation at the current message count into a new independe
 /title <text>    — rename the current session
 ```
 
-Branches show up in `kq --list` as regular sessions. Search finds them automatically.
+Branches show up in `ld --list` as regular sessions. Search finds them automatically.
 
 ---
 
@@ -121,7 +121,7 @@ Deletes the current session from local history. Server-side state (if any) is no
 
 | Property | Value |
 |---|---|
-| Path | `~/.kube-q/history.db` |
+| Path | `~/.leadsman-cli/history.db` |
 | Format | SQLite 3, WAL mode |
 | Schema version | v4 (auto-migrates from v1, v2 and v3) |
 | What's stored | Session metadata, messages, token counts, FTS index |
@@ -140,12 +140,12 @@ broken cache can never crash the REPL or a query. That means a failed read retur
 So an unreadable store now says so instead of reporting an empty history:
 
 ```
-$ kq --list
+$ ld --list
 ⚠ the local history store could not be read — this is not necessarily an empty history.
-  /home/you/.kube-q/history.db: list_sessions: file is not a database
+  /home/you/.leadsman-cli/history.db: list_sessions: file is not a database
 ```
 
-The same line appears for `kq --search`, and in the REPL for `/list`, `/search`, `/branches` and
+The same line appears for `ld --search`, and in the REPL for `/list`, `/search`, `/branches` and
 the resume picker. A genuinely empty store still prints the plain `No sessions found.`
 
 Usual causes and the fix:
@@ -153,7 +153,7 @@ Usual causes and the fix:
 | Cause | Fix |
 |---|---|
 | Corrupt or truncated `history.db` (killed mid-write, bad disk) | delete the file — it is a cache; the next run recreates it |
-| `~/.kube-q/` not writable, or a read-only home | fix the permissions, or set a writable `HOME` |
+| `~/.leadsman-cli/` not writable, or a read-only home | fix the permissions, or set a writable `HOME` |
 | Disk full | free space; the file is normally a few MB |
 
 Nothing in the database is needed to talk to a cluster — deleting it loses transcripts only.

@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
 
 pytestmark = pytest.mark.skipif(shutil.which("helm") is None, reason="helm is not installed")
 

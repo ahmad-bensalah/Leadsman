@@ -25,7 +25,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-_CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+_CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
 
 pytestmark = pytest.mark.skipif(
     shutil.which("helm") is None, reason="needs a real helm to render the chart"
@@ -129,7 +129,7 @@ def _server_grants(docs: list[dict]) -> set[tuple[str, str, str]] | None:
         d
         for d in docs
         if d["kind"] in ("ClusterRoleBinding", "RoleBinding")
-        and any(s.get("name") == "kubeintellect-sa" for s in d.get("subjects") or [])
+        and any(s.get("name") == "leadsman-sa" for s in d.get("subjects") or [])
         and not d["metadata"]["name"].endswith("-session-issuer")
     ]
     if any(b["roleRef"]["name"] == "cluster-admin" for b in bindings):
@@ -147,7 +147,7 @@ def _server_grants(docs: list[dict]) -> set[tuple[str, str, str]] | None:
     "sets", [(), ("rbac.createClusterOps=true",), ("rbac.clusterAdmin=true",)]
 )
 def test_the_session_role_grants_no_secret_no_workload_creation_no_exec(sets):
-    role = _role(_render(*sets), "kubeintellect-session")
+    role = _role(_render(*sets), "leadsman-session")
     assert role is not None
     grants = _grants(role["rules"])
     assert not [g for g in grants if "*" in g], "no wildcard"
@@ -176,9 +176,9 @@ def test_the_session_role_grants_no_secret_no_workload_creation_no_exec(sets):
 @pytest.mark.parametrize("sets", _CONFIGS)
 def test_the_session_role_is_a_subset_of_what_the_server_holds_in_every_namespace(sets):
     docs = _render(*sets)
-    server = _scoped_grants(docs, "kubeintellect-sa")
+    server = _scoped_grants(docs, "leadsman-sa")
     assert server is not None
-    role = _role(docs, "kubeintellect-session")
+    role = _role(docs, "leadsman-session")
     session = {
         ("*", *g) for g in _grants((role or {}).get("rules") or [])
     }  # bound in any namespace it investigates
@@ -190,8 +190,8 @@ def test_the_session_role_is_a_subset_of_what_the_server_holds_in_every_namespac
 @pytest.mark.parametrize("sets", _CONFIGS)
 def test_the_readonly_identity_is_a_subset_of_what_the_server_holds(sets):
     docs = _render(*sets)
-    server = _scoped_grants(docs, "kubeintellect-sa")
-    readonly = _scoped_grants(docs, "kubeintellect-readonly")
+    server = _scoped_grants(docs, "leadsman-sa")
+    readonly = _scoped_grants(docs, "leadsman-readonly")
     assert server is not None and readonly is not None
     assert _not_covered(readonly, server) == [], (
         "the read-only identity would widen the deployment"
@@ -200,7 +200,7 @@ def test_the_readonly_identity_is_a_subset_of_what_the_server_holds(sets):
 
 def test_without_cluster_reads_the_session_role_is_not_installed_so_investigations_fail_closed():
     docs = _render("rbac.createClusterReadOnly=false")
-    assert _role(docs, "kubeintellect-session") is None
+    assert _role(docs, "leadsman-session") is None
     cm = next(
         d
         for d in docs
@@ -214,19 +214,19 @@ def test_without_cluster_reads_the_session_role_is_not_installed_so_investigatio
 
 def test_without_cluster_reads_the_readonly_identity_reads_the_server_namespace_only():
     docs = _render("rbac.createClusterReadOnly=false")
-    readonly = _scoped_grants(docs, "kubeintellect-readonly")
-    assert readonly and {scope for scope, *_ in readonly} == {"kubeintellect"}
+    readonly = _scoped_grants(docs, "leadsman-readonly")
+    assert readonly and {scope for scope, *_ in readonly} == {"leadsman"}
     assert not [g for g in readonly if g[2].startswith("secrets")]
 
 
 def test_without_server_writes_the_session_has_none():
-    grants = _grants(_role(_render(), "kubeintellect-session")["rules"])
+    grants = _grants(_role(_render(), "leadsman-session")["rules"])
     assert {v for _, _, v in grants} <= {"get", "list", "watch"}
 
 
 def test_with_writes_enabled_the_pilots_repairs_are_possible():
     grants = _grants(
-        _role(_render("rbac.createClusterOps=true"), "kubeintellect-session")["rules"]
+        _role(_render("rbac.createClusterOps=true"), "leadsman-session")["rules"]
     )
     for need in [
         (
@@ -247,7 +247,7 @@ def test_with_writes_enabled_the_pilots_repairs_are_possible():
 
 
 def test_the_issuer_mints_only_the_two_identity_accounts_and_binds_only_the_session_role():
-    issuer = _role(_render(), "kubeintellect-session-issuer")
+    issuer = _role(_render(), "leadsman-session-issuer")
     assert issuer is not None
     for rule in issuer["rules"]:
         resources, verbs = set(rule["resources"]), set(rule["verbs"])
@@ -255,11 +255,11 @@ def test_the_issuer_mints_only_the_two_identity_accounts_and_binds_only_the_sess
             assert rule.get("resourceNames"), f"unrestricted by name: {rule}"
         if "serviceaccounts/token" in resources:
             assert rule["resourceNames"] in (
-                ["kubeintellect-session"],
-                ["kubeintellect-readonly"],
+                ["leadsman-session"],
+                ["leadsman-readonly"],
             )
         if "bind" in verbs:
-            assert rule["resourceNames"] == ["kubeintellect-session"] and resources == {
+            assert rule["resourceNames"] == ["leadsman-session"] and resources == {
                 "clusterroles"
             }
         assert not verbs & {"*", "escalate", "impersonate", "delete", "update"}
@@ -274,10 +274,10 @@ def test_the_server_is_told_and_off_means_nothing_is_installed():
         and "SESSION_IDENTITY_ENABLED" in (d.get("data") or {})
     )
     assert cm["data"]["SESSION_IDENTITY_ENABLED"] == "true"
-    assert cm["data"]["SESSION_IDENTITY_CLUSTER_ROLE"] == "kubeintellect-session"
+    assert cm["data"]["SESSION_IDENTITY_CLUSTER_ROLE"] == "leadsman-session"
     assert cm["data"]["SESSION_IDENTITY_TOKEN_SECONDS"] == "900"
     off = _render("sessionIdentity.enabled=false")
-    assert _role(off, "kubeintellect-session") is None
+    assert _role(off, "leadsman-session") is None
     assert (
         next(
             d
@@ -295,26 +295,26 @@ def test_the_readonly_identity_is_bound_to_the_read_only_role_only():
         d
         for d in docs
         if d["kind"] == "ServiceAccount"
-        and d["metadata"]["name"] == "kubeintellect-readonly"
+        and d["metadata"]["name"] == "leadsman-readonly"
     )
     assert sa["automountServiceAccountToken"] is False
     bindings = [
         d
         for d in docs
         if d["kind"] in ("ClusterRoleBinding", "RoleBinding")
-        and any(s.get("name") == "kubeintellect-readonly" for s in d["subjects"])
+        and any(s.get("name") == "leadsman-readonly" for s in d["subjects"])
     ]
-    assert [b["roleRef"]["name"] for b in bindings] == ["kubeintellect-cluster-ro"]
-    grants = _grants(_role(docs, "kubeintellect-cluster-ro")["rules"])
+    assert [b["roleRef"]["name"] for b in bindings] == ["leadsman-cluster-ro"]
+    grants = _grants(_role(docs, "leadsman-cluster-ro")["rules"])
     assert not [g for g in grants if g[1].startswith("secrets") or "*" in g]
     persisted_writes = {g for g in grants if g[2] not in ("get", "list", "watch")} - {
         ("authorization.k8s.io", "subjectaccessreviews", "create")
     }  # a question to the API server, nothing stored
     assert persisted_writes == set()
-    issuer = _role(docs, "kubeintellect-session-issuer")
+    issuer = _role(docs, "leadsman-session-issuer")
     assert {
         "resources": ["serviceaccounts/token"],
-        "resourceNames": ["kubeintellect-readonly"],
+        "resourceNames": ["leadsman-readonly"],
         "verbs": ["create"],
         "apiGroups": [""],
     } in issuer["rules"]

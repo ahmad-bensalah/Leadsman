@@ -1,5 +1,5 @@
 """
-Unit tests for kube_q/transport.py.
+Unit tests for leadsman_cli/transport.py.
 
 Covers: _describe_error, _build_payload, _request_headers, _iter_sse,
         check_health, non_stream_query (success, HTTP error, JSON error,
@@ -12,24 +12,24 @@ from unittest.mock import patch
 import httpx
 import respx
 
-from kube_q.cli.renderer import render_error_event as _render_error_event
-from kube_q.cli.renderer import render_tool_call as _render_tool_call
-from kube_q.core.transport import (
+from leadsman_cli.cli.renderer import render_error_event as _render_error_event
+from leadsman_cli.cli.renderer import render_tool_call as _render_tool_call
+from leadsman_cli.core.transport import (
     build_headers as _request_headers,
 )
-from kube_q.core.transport import (
+from leadsman_cli.core.transport import (
     build_payload as _build_payload,
 )
-from kube_q.core.transport import (
+from leadsman_cli.core.transport import (
     check_health,
 )
-from kube_q.core.transport import (
+from leadsman_cli.core.transport import (
     describe_error as _describe_error,
 )
-from kube_q.core.transport import (
+from leadsman_cli.core.transport import (
     iter_sse as _iter_sse,
 )
-from kube_q.transport import non_stream_query, stream_query
+from leadsman_cli.transport import non_stream_query, stream_query
 
 # ── _describe_error ────────────────────────────────────────────────────────────
 
@@ -85,7 +85,7 @@ def test_build_payload_single_message() -> None:
     assert len(payload["messages"]) == 1
     assert payload["stream"] is True
     assert payload["user"] == "user-1"
-    assert payload["model"] == "kubeintellect-v2"
+    assert payload["model"] == "leadsman-v2"
 
 
 def test_build_payload_no_conversation_id() -> None:
@@ -323,7 +323,7 @@ def test_non_stream_query_retry_then_succeed() -> None:
             httpx.Response(200, json=_ok_body("ok on retry")),
         ]
     )
-    with patch("kube_q.transport.time.sleep"):  # don't actually sleep
+    with patch("leadsman_cli.transport.time.sleep"):  # don't actually sleep
         text, _hitl, _, _usage = non_stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == "ok on retry"
 
@@ -334,7 +334,7 @@ def test_non_stream_query_all_retries_fail() -> None:
     respx.post(f"{BASE}/v1/chat/completions").mock(
         side_effect=httpx.ConnectError("refused")
     )
-    with patch("kube_q.transport.time.sleep"):
+    with patch("leadsman_cli.transport.time.sleep"):
         text, _hitl, _, _usage = non_stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == ""
 
@@ -381,7 +381,7 @@ def test_request_id_auto_generated() -> None:
         return_value=httpx.Response(200, content=b"data: [DONE]\n\n",
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):  # suppress Rich output in tests
+    with patch("leadsman_cli.transport.Live"):  # suppress Rich output in tests
         stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     req_headers = route.calls[0].request.headers
     assert req_headers["X-Request-ID"].startswith("req-")
@@ -409,7 +409,7 @@ def test_stream_query_returns_usage_dict_when_present() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         _text, _hitl, _action_id, returned_usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert returned_usage is not None
     assert returned_usage["prompt_tokens"] == 120
@@ -423,7 +423,7 @@ def test_stream_query_returns_none_usage_when_absent() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         _text, _hitl, _action_id, returned_usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert returned_usage is None
 
@@ -464,7 +464,7 @@ def test_stream_query_error_returns_none_usage() -> None:
     respx.post(f"{BASE}/v1/chat/completions").mock(
         return_value=httpx.Response(500, text="error")
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         text, _hitl, _action_id, returned_usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == ""
     assert returned_usage is None
@@ -494,7 +494,7 @@ def test_stream_query_usage_in_same_event_as_choices() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         _text, _hitl, _action_id, returned_usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert returned_usage is not None
     assert returned_usage["total_tokens"] == 30
@@ -519,7 +519,7 @@ def test_stream_query_ki_status_events_do_not_add_to_text() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         text, _hitl, _action_id, _ = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == "result"
 
@@ -535,7 +535,7 @@ def test_stream_query_ki_tool_call_events_do_not_add_to_text() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         text, _hitl, _action_id, _ = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == "done"
 
@@ -551,7 +551,7 @@ def test_stream_query_ki_error_events_do_not_add_to_text() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         text, _hitl, _action_id, _ = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == "partial"
 
@@ -568,7 +568,7 @@ def test_stream_query_ki_usage_type_captured() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         text, _hitl, _action_id, usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == "ok"
     assert usage is not None
@@ -588,7 +588,7 @@ def test_stream_query_ki_usage_nested_key_captured() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         _text, _hitl, _action_id, usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert usage is not None
     assert usage["prompt_tokens"] == 50
@@ -608,7 +608,7 @@ def test_stream_query_mixed_ki_and_openai_events() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         text, hitl, _action_id, _ = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == "All pods healthy"
     assert hitl is False
@@ -618,7 +618,7 @@ def test_stream_query_mixed_ki_and_openai_events() -> None:
 
 
 def test_render_tool_call_tool_and_message() -> None:
-    with patch("kube_q.cli.renderer.console") as mock_console:
+    with patch("leadsman_cli.cli.renderer.console") as mock_console:
         _render_tool_call({"tool": "k8s.get_pods", "message": "Fetching pods"})
     mock_console.print.assert_called_once()
     call_arg = mock_console.print.call_args[0][0]
@@ -627,34 +627,34 @@ def test_render_tool_call_tool_and_message() -> None:
 
 
 def test_render_tool_call_tool_only() -> None:
-    with patch("kube_q.cli.renderer.console") as mock_console:
+    with patch("leadsman_cli.cli.renderer.console") as mock_console:
         _render_tool_call({"tool": "k8s.describe_node"})
     mock_console.print.assert_called_once()
     assert "k8s.describe_node" in mock_console.print.call_args[0][0]
 
 
 def test_render_tool_call_message_only() -> None:
-    with patch("kube_q.cli.renderer.console") as mock_console:
+    with patch("leadsman_cli.cli.renderer.console") as mock_console:
         _render_tool_call({"message": "doing something"})
     mock_console.print.assert_called_once()
     assert "doing something" in mock_console.print.call_args[0][0]
 
 
 def test_render_tool_call_empty_is_silent() -> None:
-    with patch("kube_q.cli.renderer.console") as mock_console:
+    with patch("leadsman_cli.cli.renderer.console") as mock_console:
         _render_tool_call({})
     mock_console.print.assert_not_called()
 
 
 def test_render_error_event_prints_message() -> None:
-    with patch("kube_q.cli.renderer.console") as mock_console:
+    with patch("leadsman_cli.cli.renderer.console") as mock_console:
         _render_error_event({"message": "something broke"})
     mock_console.print.assert_called_once()
     assert "something broke" in mock_console.print.call_args[0][0]
 
 
 def test_render_error_event_fallback_to_str() -> None:
-    with patch("kube_q.cli.renderer.console") as mock_console:
+    with patch("leadsman_cli.cli.renderer.console") as mock_console:
         _render_error_event({"code": 500})  # no "message" key
     mock_console.print.assert_called_once()
     assert "500" in mock_console.print.call_args[0][0]
@@ -665,7 +665,7 @@ def test_render_error_event_fallback_to_str() -> None:
 # The server's `except` branch in `_stream()` ends the stream with exactly the frames a
 # successful answer ends with — `finish_reason: "stop"` then `[DONE]` — and puts the reason in
 # `content` as `[Error: …]`. Prose is not a signal: `run_single_query` scores any non-empty text
-# as an answer, so `kq -q` exited 0 on a mid-turn server crash and a CI job could not tell it
+# as an answer, so `ld -q` exited 0 on a mid-turn server crash and a CI job could not tell it
 # from a real result (measured 2026-08-19, pass 49). The `ki_event` error frame is the
 # machine-readable half, and these tests pin both directions of it.
 
@@ -682,11 +682,11 @@ def test_an_errored_stream_is_not_reported_as_an_answer() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         text, hitl, _action_id, _usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == "", (
         "A stream that reported an error returned non-empty text, so run_single_query() scores "
-        "it as a successful answer and `kq -q` exits 0. Empty text is this transport's uniform "
+        "it as a successful answer and `ld -q` exits 0. Empty text is this transport's uniform "
         "failure signal — see the 401 and non-200 paths."
     )
     assert hitl is False
@@ -708,7 +708,7 @@ def test_the_error_reason_is_not_printed_twice() -> None:
     # `render_error_event` is bound as a default argument, so it cannot be patched on the
     # transport module — but it resolves `console` at call time, which can be.
     fake = type("C", (), {"print": lambda _self, *a, **k: printed.append(" ".join(map(str, a)))})()
-    with patch("kube_q.transport.Live"), patch("kube_q.cli.renderer.console", fake):
+    with patch("leadsman_cli.transport.Live"), patch("leadsman_cli.cli.renderer.console", fake):
         text, _hitl, _action_id, _usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert sum("boom" in line for line in printed) == 1, (
         f"the failure reason should be rendered exactly once, got: {printed}"
@@ -724,7 +724,7 @@ def test_a_healthy_stream_still_counts_as_an_answer() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         text, _hitl, _action_id, _usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == "3 pods are pending"
 
@@ -735,7 +735,7 @@ def test_a_partial_answer_cut_short_by_a_crash_is_not_an_answer() -> None:
 
     Suppressing content *after* the error is not enough: here the agent streams half an answer
     and the stream then dies, so `full_text` is already non-empty and plausible. Only discarding
-    it at the return makes `kq -q` exit non-zero. A truncated answer presented as a complete one
+    it at the return makes `ld -q` exit non-zero. A truncated answer presented as a complete one
     is the worst version of this bug — the operator acts on half a diagnosis.
     """
     events = [
@@ -748,9 +748,9 @@ def test_a_partial_answer_cut_short_by_a_crash_is_not_an_answer() -> None:
         return_value=httpx.Response(200, content=_sse_body(*events),
                                     headers={"Content-Type": "text/event-stream"})
     )
-    with patch("kube_q.transport.Live"):
+    with patch("leadsman_cli.transport.Live"):
         text, _hitl, _action_id, _usage = stream_query(BASE, _MESSAGES, _SESSION_ID, _USER)
     assert text == "", (
-        "A half-finished answer survived a fatal stream error, so `kq -q` exits 0 and the "
+        "A half-finished answer survived a fatal stream error, so `ld -q` exits 0 and the "
         "caller treats a truncated diagnosis as a complete one."
     )

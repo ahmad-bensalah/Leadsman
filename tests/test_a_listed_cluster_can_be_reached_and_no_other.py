@@ -1,4 +1,4 @@
-"""KubeIntellect reaches the clusters the deployment lists, one command at a time, and no other (plan Phase 6b).
+"""Leadsman reaches the clusters the deployment lists, one command at a time, and no other (plan Phase 6b).
 
 Owner decision 2026-11-15: single cluster by default — `--context` is refused, as it always was, because which cluster a
 command reaches is the deployment's decision, not the query's. A deployment that manages several clusters lists them

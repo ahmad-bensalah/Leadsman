@@ -67,7 +67,7 @@ def main() -> None:
             n += 1
             cur = end
         t += speech + PAD_IN + PAD_OUT
-    (V / "out/kubeintellect-demo.srt").write_text("\n".join(out), encoding="utf-8")
+    (V / "out/leadsman-demo.srt").write_text("\n".join(out), encoding="utf-8")
     print(f"{n-1} cues, ends at {stamp(t)}")
 
 

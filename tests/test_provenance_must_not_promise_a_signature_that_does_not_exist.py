@@ -16,7 +16,7 @@ docker-publish.yml | grep -c attest` is `0` — and GitHub's attestations API 40
 subresource for this repository, where a repo that has published one returns `{"attestations":[]}`.
 The four publish workflows did run on the tag and did succeed; they simply had no attest step yet.
 
-So the bare `kubeintellect provenance` — no arguments, the overwhelmingly common invocation —
+So the bare `leadsman provenance` — no arguments, the overwhelmingly common invocation —
 told every user that the only released version was signed, and then handed them four commands
 that must fail. The module's own docstring says the opposite, accurately: *"every artifact
 published to date carries no attestation at all — verifying an existing release will correctly
@@ -123,7 +123,7 @@ class TestWhatTheUserIsTold:
 
 
 class TestTheDefaultInvocation:
-    """`kubeintellect provenance` with no arguments is the case that was wrong."""
+    """`leadsman provenance` with no arguments is the case that was wrong."""
 
     def test_the_bare_command_names_this_builds_own_version(self, capsys):
         # Driven through `main` rather than a parser factory, because the parser is built inside

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # ─────────────────────────────────────────────────────────────────────────────
-# KubeIntellect — single Alibaba ECS + k3s bootstrap (the coupon-friendly path)
+# Leadsman — single Alibaba ECS + k3s bootstrap (the coupon-friendly path)
 #
 # Run this ON a fresh amd64 Alibaba ECS (Ubuntu / Alibaba Linux), from the repo's
 # v4/ directory, after putting your config in v4/.env. It:
 #   1. installs single-node k3s (with its local-path storage) + helm
-#   2. deploys KubeIntellect via Helm using values-ecs-k3s.yaml (in-cluster
+#   2. deploys Leadsman via Helm using values-ecs-k3s.yaml (in-cluster
 #      Postgres, no RDS/SLB), with secrets injected from .env
 #   3. waits for rollout + verifies /healthz
 # The chart's job-db-init applies the DB schema automatically — no manual psql.
@@ -17,10 +17,10 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."   # → v4/
-CHART=deploy/helm/kubeintellect
+CHART=deploy/helm/leadsman
 VALUES_EXAMPLE="$CHART/values-ecs-k3s.yaml.example"
 VALUES="$CHART/values-ecs-k3s.yaml"
-NAMESPACE="${NAMESPACE:-kubeintellect}"
+NAMESPACE="${NAMESPACE:-leadsman}"
 
 echo "==> Pre-flight checks"
 test -f .env || { echo "ERROR: v4/.env not found. Copy .env.example → .env and fill it in."; exit 1; }
@@ -55,8 +55,8 @@ if ! command -v helm >/dev/null 2>&1; then
   curl -fsSL https://raw.githubusercontent.com/helm/helm/main/scripts/get-helm-3 | bash
 fi
 
-echo "==> Deploying KubeIntellect (Qwen LLM, in-cluster Postgres)"
-helm upgrade --install kubeintellect "$CHART" \
+echo "==> Deploying Leadsman (Qwen LLM, in-cluster Postgres)"
+helm upgrade --install leadsman "$CHART" \
   -f "$CHART/values.yaml" \
   -f "$VALUES" \
   --namespace "$NAMESPACE" --create-namespace \
@@ -66,32 +66,32 @@ helm upgrade --install kubeintellect "$CHART" \
   --set-string secrets.openaiBaseUrl="$OPENAI_BASE_URL" \
   --set-string secrets.openaiCoordinatorModel="${OPENAI_COORDINATOR_MODEL:-qwen-max}" \
   --set-string secrets.openaiSubagentModel="${OPENAI_SUBAGENT_MODEL:-qwen-plus}" \
-  --set-string secrets.adminApiKeys="${KUBEINTELLECT_ADMIN_KEYS:-}" \
-  --set-string secrets.operatorApiKeys="${KUBEINTELLECT_OPERATOR_KEYS:-}" \
-  --set-string secrets.readonlyApiKeys="${KUBEINTELLECT_READONLY_KEYS:-}"
+  --set-string secrets.adminApiKeys="${LEADSMAN_ADMIN_KEYS:-}" \
+  --set-string secrets.operatorApiKeys="${LEADSMAN_OPERATOR_KEYS:-}" \
+  --set-string secrets.readonlyApiKeys="${LEADSMAN_READONLY_KEYS:-}"
 
 echo "==> Waiting for rollout"
-kubectl -n "$NAMESPACE" rollout status deploy/kubeintellect --timeout=300s
+kubectl -n "$NAMESPACE" rollout status deploy/leadsman --timeout=300s
 
 echo "==> Health check"
-kubectl -n "$NAMESPACE" exec deploy/kubeintellect -- curl -sf localhost:8000/healthz \
-  && echo "  ✓ /healthz OK" || { echo "  ✗ /healthz failed — check: kubectl -n $NAMESPACE logs deploy/kubeintellect"; exit 1; }
+kubectl -n "$NAMESPACE" exec deploy/leadsman -- curl -sf localhost:8000/healthz \
+  && echo "  ✓ /healthz OK" || { echo "  ✗ /healthz failed — check: kubectl -n $NAMESPACE logs deploy/leadsman"; exit 1; }
 
 cat <<EOF
 
 ────────────────────────────────────────────────────────────────────────────
-✓ KubeIntellect is running on this ECS via k3s (Qwen/DashScope LLM).
+✓ Leadsman is running on this ECS via k3s (Qwen/DashScope LLM).
 
 Reach it (no public port opened — tunnel over SSH from your laptop):
   # on the ECS:
   export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
-  kubectl -n $NAMESPACE port-forward svc/kubeintellect 8000:8000
+  kubectl -n $NAMESPACE port-forward svc/leadsman 8000:8000
   # then from your laptop:
   ssh -L 8000:localhost:8000 <ecs-user>@<ecs-ip>
-  KUBE_Q_API_KEY=<your-admin-key> kq --host http://localhost:8000
+  LEADSMAN_CLI_API_KEY=<your-admin-key> ld --host http://localhost:8000
 
 Seed the demo cluster (5 broken workloads) for the MemoryAgent money-shot:
-  kubectl create namespace demo-rca   # then apply your demo manifests / kubeintellect init
+  kubectl create namespace demo-rca   # then apply your demo manifests / leadsman init
 
 Proof for Devpost: screenshot the ECS in the Alibaba console + \`kubectl get pods\`,
 and commit (secret-free) values-ecs-k3s.yaml + this script as the deployment code.

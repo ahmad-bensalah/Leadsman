@@ -25,7 +25,7 @@ NAME                  ENDPOINTS                     AGE
 endpoints/inventory   <none>                        51m
 endpoints/web         10.244.1.7:80,10.244.1.8:80   51m
 
-$ kq
+$ ld
 
     __ __      __         ____      __       ____          __
    / //_/_  __/ /_  ___  /  _/___  / /____  / / /__  _____/ /_
@@ -59,7 +59,7 @@ I will patch the deployment to use the image nginx:latest. Here is the exact com
  -p='[{"op":"replace","path":"/spec/template/spec/containers/0/image","value":"nginx:latest"}]'
 
 Would you like me to apply this fix?
-kube-q  (8.7s · 21,111 tokens)
+leadsman-cli  (8.7s · 21,111 tokens)
 
   21,111 tok  ·  cost unknown
 You: scale the web deployment in the shop namespace to 10 replicas
@@ -73,7 +73,7 @@ Command:
  kubectl scale deployment web -n shop --replicas=10
 
 Type yes or /approve to proceed, or no / /deny to cancel.
-kube-q  (1.9s · 11,170 tokens)
+leadsman-cli  (1.9s · 11,170 tokens)
 
   32,281 tok  ·  cost unknown
 ╭─────────────── Approval required ───────────────╮
@@ -85,14 +85,14 @@ HITL> deny
 ⚙ run_kubectl → Running: kubectl scale deployment web -n shop --replicas=10
 The scaling operation for the web deployment in the shop namespace was cancelled. Let me know if
 you'd like me to retry or assist with anything else.
-kube-q  (32.0s · 11,219 tokens)
+leadsman-cli  (32.0s · 11,219 tokens)
 
   43,500 tok  ·  cost unknown
 You: how many replicas does web have now?
 ⚙ run_kubectl → Running: kubectl get deployment web -n shop -o jsonpath='{.spec.replicas}'
 The web deployment in the shop namespace currently has 2 replicas. Let me know if you'd like to
 proceed with scaling it to 10 replicas or any other adjustments.
-kube-q  (3.9s · 22,005 tokens)
+leadsman-cli  (3.9s · 22,005 tokens)
 
   65,505 tok  ·  cost unknown
 You:

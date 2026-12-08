@@ -47,7 +47,7 @@ def _refused(status_code: int, detail: str, **body) -> JSONResponse:
     """A refusal that still carries what was compiled, so the author can see why.
 
     Not an HTTPException: the body keeps the `staged`/`compiled`/`errors` shape clients already
-    read, plus `detail` in the one-string form `kq`'s `server_detail` renders.
+    read, plus `detail` in the one-string form `ld`'s `server_detail` renders.
     """
     return JSONResponse(status_code=status_code,
                         content={"staged": False, "detail": detail, **body})
@@ -264,7 +264,7 @@ async def shadow_findings(name: str):
     This number is the promote/reject decision, so an empty one has to say which kind of empty
     it is. Until 2026-08-24 it did not: a sensorium that is not running, a detector this process
     never loaded, and a detector that ran quietly all answered `200` with `findings: []`, and
-    `kq detector shadow <name>` rendered all three as "0 shadow firing(s)" — a reviewer reading
+    `ld detector shadow <name>` rendered all three as "0 shadow firing(s)" — a reviewer reading
     "quiet, no false positives" off a detector that was never evaluated.
 
     The 503 follows `list_detectors` above, which already draws this line: "'I cannot answer'

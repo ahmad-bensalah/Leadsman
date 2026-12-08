@@ -15,11 +15,11 @@ from __future__ import annotations
 
 import re
 
-REFUSED = "refused"  # KubeIntellect blocked it — nothing was sent to the cluster
+REFUSED = "refused"  # Leadsman blocked it — nothing was sent to the cluster
 FAILED = "failed"  # kubectl (or the local tooling) reported an error
 OK = "ok"  # nothing says otherwise; the caller's own oracle decides from here
 
-# KubeIntellect's own markers, emitted by the tool layer as the first thing in the string, so
+# Leadsman's own markers, emitted by the tool layer as the first thing in the string, so
 # recognising them is reading a structured marker rather than guessing at prose. Verified against
 # the real `run_kubectl` on 2026-08-20: `[Permission Denied]` (readonly key on a write; operator
 # key on a high-risk verb), `[Protected]` (infrastructure namespace; cluster-wide mutation),
@@ -97,7 +97,7 @@ def classify_output(output: str) -> str:
 def reached_cluster(output: str) -> bool:
     """False iff nothing ever got as far as the API server.
 
-    A refusal is emitted by KubeIntellect itself and a connection error by kubectl's client, so in
+    A refusal is emitted by Leadsman itself and a connection error by kubectl's client, so in
     both cases the server never saw the command — and any gate that reports on what the server
     said must not report at all.
     """

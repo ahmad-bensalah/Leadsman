@@ -29,17 +29,17 @@ encryptionKey: ""
 
 # Seed: auto-creates org / project / user on first start (idempotent).
 # publicKey + secretKey MUST match secrets.langfusePublicKey / langfuseSecretKey
-# in the KubeIntellect chart so tracing works immediately after deploy.
+# in the Leadsman chart so tracing works immediately after deploy.
 initUser:
   email: ""
   name: "Admin"
   password: ""
 initOrg:
-  id: "kubeintellect-org"
-  name: "KubeIntellect"
+  id: "leadsman-org"
+  name: "Leadsman"
 initProject:
-  id: "kubeintellect-project"
-  name: "KubeIntellect"
+  id: "leadsman-project"
+  name: "Leadsman"
   publicKey: ""
   secretKey: ""
 

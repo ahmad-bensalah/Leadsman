@@ -1,6 +1,6 @@
 """The krew manifest meets what krew asks of a new plugin (#318).
 
-The only submission so far was closed with a review: the name `kq` was too terse and
+The only submission so far was closed with a review: the name `ld` was too terse and
 `caveats` carried usage strings. krew's pre-submit checklist also requires the license
 file to be in the archive and extracted at install.
 """
@@ -25,7 +25,7 @@ def _manifest() -> dict:
 
 
 def test_the_plugin_is_named_after_the_project():
-    assert _manifest()["metadata"]["name"] == "kubeintellect"
+    assert _manifest()["metadata"]["name"] == "leadsman"
 
 
 def test_every_platform_installs_the_binary_and_the_license():
@@ -33,21 +33,21 @@ def test_every_platform_installs_the_binary_and_the_license():
     assert len(platforms) == 4
     for platform in platforms:
         installed = [entry["from"] for entry in platform["files"]]
-        assert sorted(installed) == ["LICENSE", "kq"], platform["selector"]
-        assert platform["bin"] == "kq"
+        assert sorted(installed) == ["LICENSE", "ld"], platform["selector"]
+        assert platform["bin"] == "ld"
 
 
 def test_the_release_archives_carry_the_license():
     jobs = yaml.safe_load(_BINARIES.read_text(encoding="utf-8"))["jobs"]
     package = next(s["run"] for s in jobs["build"]["steps"] if s.get("name") == "Package")
     assert "cp LICENSE staging/" in package
-    assert re.search(r"tar -czf .* -C staging kq LICENSE\b", package), package
+    assert re.search(r"tar -czf .* -C staging ld LICENSE\b", package), package
     assert (_REPO_ROOT / "LICENSE").is_file()
 
 
 def test_caveats_carry_no_usage_strings():
     caveats = _manifest()["spec"]["caveats"]
-    for usage in ("KUBE_Q_", "export ", "kubectl ", "helm ", "--"):
+    for usage in ("LEADSMAN_CLI_", "export ", "kubectl ", "helm ", "--"):
         assert usage not in caveats, usage
 
 

@@ -3,7 +3,7 @@
 Why this gate exists (2026-08-19). `v4/docs/v5-experimental-flags.md` is a **public** page in the
 docs-site nav that lists ~60 `KI_V5_*` / `CORTEX_V5_*` flags with a description of what each one
 does, and `core.version.active_experimental_flags()` reports **any** boolean v5 flag set to `True`
-as an active experimental flag — in `/version`, in `version_line()`, and in the `kq v5-status`
+as an active experimental flag — in `/version`, in `version_line()`, and in the `ld v5-status`
 surface. Nothing checked that a flag was wired to anything.
 
 25 of them were not. Setting `KI_V5_RIGHTSIZING=true` changes no behaviour, and the product then
@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-_APP = Path(__file__).resolve().parents[1] / "packages" / "kubeintellect-server" / "app"
+_APP = Path(__file__).resolve().parents[1] / "packages" / "leadsman-server" / "app"
 _CONFIG = _APP / "core" / "config.py"
 _DOC = Path(__file__).resolve().parents[1] / "docs" / "v5-experimental-flags.md"
 _VERSION = _APP / "core" / "version.py"
@@ -167,7 +167,7 @@ class TestTheReportingSurfaceStopsLying:
 
 
 class TestTheCliRendersEveryFieldTheApiReturns:
-    """`kq v5-status` builds its table by hand, one `add_row` per field — so a field added to the
+    """`ld v5-status` builds its table by hand, one `add_row` per field — so a field added to the
     API response is *silently* absent from the CLI until someone notices.
 
     That is how `set_but_unwired_flags` nearly ended up server-only: the endpoint told the truth and
@@ -176,16 +176,16 @@ class TestTheCliRendersEveryFieldTheApiReturns:
     confidently while omitting the part that matters. This gate makes the omission loud.
     """
 
-    _CMD = Path(__file__).resolve().parents[1] / "packages" / "kube-q" / "kube_q" / "cli" / "v5_status_cmd.py"
+    _CMD = Path(__file__).resolve().parents[1] / "packages" / "leadsman-cli" / "leadsman_cli" / "cli" / "v5_status_cmd.py"
 
     def test_the_command_file_is_where_we_think(self):
-        assert self._CMD.exists(), f"kq v5-status command not found at {self._CMD}"
+        assert self._CMD.exists(), f"ld v5-status command not found at {self._CMD}"
 
     def test_no_response_field_is_dropped_by_the_cli(self):
         from app.api.v1.endpoints.v5_status import V5Status
         src = self._CMD.read_text(encoding="utf-8")
         missing = [f for f in V5Status.model_fields if f'"{f}"' not in src]
         assert not missing, (
-            f"GET /v1/v5/status returns {missing} and `kq v5-status` never mentions it — the CLI "
+            f"GET /v1/v5/status returns {missing} and `ld v5-status` never mentions it — the CLI "
             "would print an incomplete table with no sign anything was left out."
         )

@@ -1,8 +1,8 @@
 """Gate: the CI lint step reads every tracked Python file, not a corner of the tree.
 
-Until 2026-08-24 the `ruff check` step named exactly two paths — `packages/kubeintellect-server/app/`
-and `packages/ki-protocol/`. Everything else was invisible to it: all 167 files under `tests/`, the
-whole `kube-q` CLI, and every build script. A contributor adding a test file got a green lint job
+Until 2026-08-24 the `ruff check` step named exactly two paths — `packages/leadsman-server/app/`
+and `packages/leadsman-protocol/`. Everything else was invisible to it: all 167 files under `tests/`, the
+whole `leadsman-cli` CLI, and every build script. A contributor adding a test file got a green lint job
 that had not read their file, which is the same defect as a gate that examines nothing, scoped down
 to *most* of the tree instead of all of it. Widening it cost 31 fixes — 25 semicolon statements,
 5 long lines and one deliberate late import — which is roughly what "nobody has looked since the
@@ -63,7 +63,7 @@ class TestEveryTrackedFileIsLinted:
             f"widen the `ruff check` step in .github/workflows/ci.yml: {uncovered[:10]}"
         )
 
-    @pytest.mark.parametrize("expected", ["tests/", "scripts/", "packages/kube-q/"])
+    @pytest.mark.parametrize("expected", ["tests/", "scripts/", "packages/leadsman-cli/"])
     def test_the_roots_that_were_missing_are_named(self, expected):
         """Named explicitly so a "tidy-up" that drops one of them fails loudly."""
         assert expected in _lint_paths()

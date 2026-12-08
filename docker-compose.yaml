@@ -7,9 +7,9 @@
 #
 # ── Quick start ───────────────────────────────────────────────────────────────
 #   cp .env.example .env          # fill in: LLM key + POSTGRES_PASSWORD + ADMIN key
-#   docker compose up -d          # pulls ghcr.io/mskazemi/leadsman + starts postgres
-#   pip install kube-q
-#   KUBE_Q_API_KEY=<key> kq       # key = value of KUBEINTELLECT_ADMIN_KEYS in .env
+#   docker compose up -d          # pulls ghcr.io/ahmad-bensalah/leadsman + starts postgres
+#   pip install leadsman-cli
+#   LEADSMAN_CLI_API_KEY=<key> ld       # key = value of LEADSMAN_ADMIN_KEYS in .env
 #
 # ── Optional: local monitoring (Prometheus + Grafana + Loki) ──────────────────
 #   docker compose --profile monitoring up -d
@@ -36,7 +36,7 @@ services:
   # ── Core ─────────────────────────────────────────────────────────────────────
 
   leadsman:
-    image: ghcr.io/mskazemi/leadsman:latest
+    image: ghcr.io/ahmad-bensalah/leadsman:latest
     ports:
       - "8000:8000"
     volumes:

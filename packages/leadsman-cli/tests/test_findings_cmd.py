@@ -1,4 +1,4 @@
-"""Tests for `kq findings` (sensorium findings feed)."""
+"""Tests for `ld findings` (sensorium findings feed)."""
 from __future__ import annotations
 
 import os
@@ -7,18 +7,18 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import findings_cmd
+from leadsman_cli.cli import findings_cmd
 
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
 
 
 @respx.mock
 def test_findings_table(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/findings").mock(
         return_value=Response(
             200,
@@ -45,7 +45,7 @@ def test_findings_table(monkeypatch, capsys):
 
 @respx.mock
 def test_findings_empty(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/findings").mock(
         return_value=Response(
             200, json={"sensorium": "active", "detectors": 16, "findings": []}
@@ -57,7 +57,7 @@ def test_findings_empty(monkeypatch, capsys):
 
 @respx.mock
 def test_findings_sensorium_disabled(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/findings").mock(
         return_value=Response(200, json={"sensorium": "disabled", "findings": []})
     )

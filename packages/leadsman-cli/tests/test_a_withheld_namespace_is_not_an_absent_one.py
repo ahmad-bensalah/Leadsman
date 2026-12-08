@@ -26,8 +26,8 @@ kubectl call refuses a protected namespace out loud anyway.
 import httpx
 import respx
 
-from kube_q.cli.repl import namespace_set_result
-from kube_q.core.transport import (
+from leadsman_cli.cli.repl import namespace_set_result
+from leadsman_cli.core.transport import (
     NamespaceListing,
     fetch_namespace_listing,
     fetch_namespaces,

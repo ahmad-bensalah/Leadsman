@@ -1,4 +1,4 @@
-"""`kq findings` must not print a green all-clear when nothing is watching.
+"""`ld findings` must not print a green all-clear when nothing is watching.
 
 The server reports `sensorium` as one of `disabled | starting | reconnecting | stopped | active`.
 Only `active` means a `kubectl --watch` stream is connected. The old client tested
@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from kube_q.cli import findings_cmd
+from leadsman_cli.cli import findings_cmd
 
 
 def _run(body: dict, capsys) -> tuple[int, str]:

@@ -44,10 +44,10 @@ os.environ.setdefault("OPENAI_API_KEY", "sk-test-dummy")
 # so all five must be cleared. Clearing three of them left a local .env's superadmin key (or
 # HMAC secret) switching auth back on while this comment claimed otherwise — harmless until
 # 2026-08-20, when the routes started actually enforcing it, and then 9 tests failed with 401.
-os.environ["KUBEINTELLECT_ADMIN_KEYS"] = ""
-os.environ["KUBEINTELLECT_OPERATOR_KEYS"] = ""
-os.environ["KUBEINTELLECT_READONLY_KEYS"] = ""
-os.environ["KUBEINTELLECT_SUPERADMIN_KEYS"] = ""
+os.environ["LEADSMAN_ADMIN_KEYS"] = ""
+os.environ["LEADSMAN_OPERATOR_KEYS"] = ""
+os.environ["LEADSMAN_READONLY_KEYS"] = ""
+os.environ["LEADSMAN_SUPERADMIN_KEYS"] = ""
 os.environ["DEMO_KEY_HMAC_SECRET"] = ""
 
 # The manifest lint fetches the cluster's OpenAPI schema with `kubectl get --raw`, using the developer's real
@@ -70,7 +70,7 @@ os.environ["SESSION_IDENTITY_ENABLED"] = "false"
 
 
 # ── No developer config file configures the suite (#300) ─────────────────────
-# `Settings` reads `~/.kubeintellect/.env` (written by `kubeintellect init`) and the
+# `Settings` reads `~/.leadsman/.env` (written by `leadsman init`) and the
 # working directory's `.env`. The product must — test_the_config_still_reads_the_home_file
 # pins it — but the suite must not: CI has neither file, so whatever they hold makes a
 # local run disagree with CI, in either direction. An outside contributor's

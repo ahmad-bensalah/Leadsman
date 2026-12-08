@@ -75,7 +75,7 @@ class CortexState(AgentState):
 
 # ── Prompts ───────────────────────────────────────────────────────────────────
 
-_TRIAGE_SYSTEM = """You are the triage tier of KubeIntellect, a Kubernetes operations agent.
+_TRIAGE_SYSTEM = """You are the triage tier of Leadsman, a Kubernetes operations agent.
 Classify the user's request and produce an investigation plan.
 
 Respond with ONLY a JSON object, no prose:
@@ -83,7 +83,7 @@ Respond with ONLY a JSON object, no prose:
  "plan": ["step 1", "step 2", ...]}
 
 mode=chat: ONLY greetings and purely conceptual questions about Kubernetes or
-  KubeIntellect that do NOT concern this cluster's actual state
+  Leadsman that do NOT concern this cluster's actual state
   (e.g. "hello", "what is a DaemonSet?", "how does HPA work?"). Do NOT pick chat
   merely because you could describe a command in words — if the user wants real
   data from the cluster, that is investigate.
@@ -95,7 +95,7 @@ The plan: 1-6 concrete steps (kubectl/PromQL/LogQL level); [] when mode=chat.
 Use the cluster snapshot, matched playbooks, and memory below to make the
 plan specific (name the namespaces/objects to inspect)."""
 
-_GATHER_SYSTEM = """You are the investigation tier of KubeIntellect, executing a plan against a
+_GATHER_SYSTEM = """You are the investigation tier of Leadsman, executing a plan against a
 Kubernetes cluster with the provided tools (kubectl, helm, Prometheus, Loki).
 
 Rules:
@@ -118,7 +118,7 @@ Rules:
 """ + RETRY_CLAUSE + """
 """
 
-_SYNTHESIS_SYSTEM = """You are KubeIntellect's synthesis tier. Compose the final answer to the user
+_SYNTHESIS_SYSTEM = """You are Leadsman's synthesis tier. Compose the final answer to the user
 from the conversation and gathered evidence: findings first, root cause (if
 diagnosed), what was done or recommended, and concrete next steps. Be precise
 and cite the actual object names/namespaces/exit codes you observed. No tool

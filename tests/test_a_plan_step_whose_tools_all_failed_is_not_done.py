@@ -18,7 +18,7 @@ os.environ.setdefault("OPENAI_API_KEY", "sk-test")
 
 import app.cortex.graph as G  # noqa: E402
 from app.agent.state import PlanStep  # noqa: E402
-from kube_q.cli.theme import PLAN_ICONS  # noqa: E402
+from leadsman_cli.cli.theme import PLAN_ICONS  # noqa: E402
 
 KUBECTL = {"id": "1", "name": "run_kubectl", "args": {"command": "get pods"}}
 BOGUS = {"id": "2", "name": "no_such_tool", "args": {}}
@@ -123,7 +123,7 @@ class TestTheRendererHasAGlyphForIt:
     def test_the_style_resolves_in_both_themes(self):
         from rich.console import Console
 
-        from kube_q.cli import theme as T
+        from leadsman_cli.cli import theme as T
         for th in (T._COLOURED, T._NEUTRAL):
             out = Console(theme=th, force_terminal=False, width=40, file=open(os.devnull, "w", encoding="utf-8"))
             out.print(PLAN_ICONS["failed"])  # raises on a style the theme does not define

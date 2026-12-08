@@ -1,8 +1,8 @@
-"""KubeIntellect — Hugging Face Space.
+"""Leadsman — Hugging Face Space.
 
 Replays synthetic Kubernetes incidents: a question, the read-only evidence, a diagnosis and
 the change that would wait for approval. It calls no server and no model, and holds no key.
-KubeIntellect itself is self-hosted; the footer says how to run it.
+Leadsman itself is self-hosted; the footer says how to run it.
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ def replay_view(incident_id: str) -> str:
 
 LOGO = """
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="52" height="52"
-     role="img" aria-label="KubeIntellect">
+     role="img" aria-label="Leadsman">
   <defs>
     <linearGradient id="kiG" x1="30" y1="30" x2="226" y2="226" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#4f46e5"/><stop offset="100%" stop-color="#06b6d4"/>
@@ -64,15 +64,15 @@ HEADER = f"""
 <div class="ki-header">
   <div class="ki-brand">{LOGO}
     <div>
-      <h1>KubeIntellect</h1>
+      <h1>Leadsman</h1>
       <p>Human-governed AI SRE for Kubernetes — replay <strong>synthetic incidents</strong>
          here, run it on your own cluster.</p>
     </div>
   </div>
   <div class="ki-links">
-    <a href="https://kubeintellect.com/demo" target="_blank" rel="noopener">Recorded demo</a>
-    <a href="https://github.com/MSKazemi/kubeintellect" target="_blank" rel="noopener">GitHub</a>
-    <a href="https://pypi.org/project/kubeintellect/" target="_blank" rel="noopener">PyPI</a>
+    <a href="https://leadsman.com/demo" target="_blank" rel="noopener">Recorded demo</a>
+    <a href="https://github.com/ahmad-bensalah/Leadsman" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://pypi.org/project/leadsman/" target="_blank" rel="noopener">PyPI</a>
     <a href="https://doi.org/10.1007/s10723-026-09837-6" target="_blank" rel="noopener">Paper</a>
   </div>
 </div>
@@ -80,16 +80,16 @@ HEADER = f"""
 
 INTRO = (
     "Pick an incident. Each one is **synthetic**, hand-templated for the "
-    "[incident dataset](https://huggingface.co/datasets/mskazemi/kubeintellect-synthetic-incidents): "
+    "[incident dataset](https://huggingface.co/datasets/mskazemi/leadsman-synthetic-incidents): "
     "nothing here runs against a cluster or asks a model."
 )
 
 FOOTER = """
 <div class="ki-footer">
-  <p><strong>Ask about your own cluster.</strong> KubeIntellect is self-hosted:</p>
-  <p><code>pip install kubeintellect</code> · <code>kubeintellect init</code> ·
-     <code>kubeintellect serve</code>, then <code>kq</code> in a second terminal.</p>
-  <p><a href="https://github.com/MSKazemi/kubeintellect#quick-start" target="_blank"
+  <p><strong>Ask about your own cluster.</strong> Leadsman is self-hosted:</p>
+  <p><code>pip install leadsman</code> · <code>leadsman init</code> ·
+     <code>leadsman serve</code>, then <code>ld</code> in a second terminal.</p>
+  <p><a href="https://github.com/ahmad-bensalah/Leadsman#quick-start" target="_blank"
         rel="noopener">Quick start</a> · built by
      <a href="https://github.com/MSKazemi" target="_blank" rel="noopener">Mohsen Seyedkazemi Ardebili</a></p>
 </div>
@@ -114,7 +114,7 @@ footer { display: none !important; }
 .ki-footer p { margin: 0 0 6px; }
 """
 
-with gr.Blocks(title="KubeIntellect — AI SRE for Kubernetes", fill_height=False) as demo:
+with gr.Blocks(title="Leadsman — AI SRE for Kubernetes", fill_height=False) as demo:
     gr.HTML(HEADER)
     gr.Markdown(INTRO)
     if _REPLAY_ERROR:

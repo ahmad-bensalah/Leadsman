@@ -65,14 +65,14 @@ flowchart LR
     slack["Slack<br/>approve / deny"] --> api
     am["Alertmanager<br/>webhook"] --> api
 
-    api["FastAPI server<br/>SSE event stream"] --> graph["LangGraph agent<br/>coordinator + subagents"]
-    graph --> pb["27 playbooks"]
-    graph --> tools["Tools<br/>kubectl · helm · PromQL · LogQL"]
+    api["FastAPI server<br/>SSE event stream"] --> agent["LangGraph agent<br/>coordinator + subagents"]
+    agent --> pb["27 playbooks"]
+    agent --> tools["Tools<br/>kubectl · helm · PromQL · LogQL"]
     tools --> guard{{"Safety gates<br/>RBAC · dry-run · HITL"}}
     guard --> k8s[("Kubernetes")]
     guard --> git["GitOps PR<br/>Argo CD / Flux"]
-    graph <--> mem[("PostgreSQL<br/>memory · audit chain")]
-    watch["Sensorium<br/>watchers + detectors"] --> graph
+    agent <--> mem[("PostgreSQL<br/>memory · audit chain")]
+    watch["Sensorium<br/>watchers + detectors"] --> agent
     k8s -.-> watch
 
     classDef entry fill:#dbeafe,stroke:#2563eb,color:#1b1b1b
@@ -80,7 +80,7 @@ flowchart LR
     classDef safe fill:#fde68a,stroke:#d97706,color:#1b1b1b
     classDef store fill:#99f6e4,stroke:#0d9488,color:#1b1b1b
     class cli,web,slack,am entry
-    class api,graph,pb,tools,watch core
+    class api,agent,pb,tools,watch core
     class guard safe
     class k8s,mem,git store
 ```
@@ -186,7 +186,7 @@ Kind, AKS, EKS, GKE, Alibaba Cloud, Hetzner and plain VMs, plus Grafana
 dashboards, a ServiceMonitor and a NetworkPolicy.
 
 ```bash
-helm install leadsman deploy/helm/kubeintellect -f deploy/helm/kubeintellect/values-kind.yaml
+helm install leadsman deploy/helm/leadsman -f deploy/helm/leadsman/values-kind.yaml
 ```
 
 </details>
@@ -291,8 +291,9 @@ Prometheus, Loki, Grafana, Langfuse, React, Vite, Docker Compose and Kind.
 ## Limits
 
 - Not yet run end to end in this repository. See the note at the top.
-- Some files still use the upstream name, KubeIntellect (the Helm chart,
-  `~/.kubeintellect/` config paths, environment defaults).
+- About 880 tests fail and 950 error, mostly from two code bugs carried over
+  from upstream (`admit()` signature, missing `_positional_tokens`) and test
+  paths from the old multi-version layout.
 - Investigations need an LLM. Diagnosis quality depends on the model.
 - `A3` auto-fix is only as safe as its allowlist. Keep production at `A0`
   to `A2`.

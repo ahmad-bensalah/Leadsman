@@ -38,7 +38,7 @@ def test_every_current_corpus_gif_is_embedded() -> None:
     """A recording the page does not show is a recording that was not published."""
     embedded = {s.split("/")[-1] for s in _embedded()}
     expected = sorted(p.name for p in (_DEMO_DIR / "gifs-kq").glob("*.gif"))
-    assert expected, "the kq corpus is missing entirely -- gifs-kq/ holds no GIF"
+    assert expected, "the ld corpus is missing entirely -- gifs-kq/ holds no GIF"
     missing = [name for name in expected if name not in embedded]
     assert not missing, (
         "rendered, committed, and shown on no page: "

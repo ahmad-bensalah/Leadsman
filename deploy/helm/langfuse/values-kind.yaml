@@ -1,6 +1,6 @@
 # Kind (local dev) overrides — smaller PVCs, seeded credentials for zero-config startup
 # UI: http://langfuse.local  (~2 min to become healthy after deploy)
-# Login: admin@kubeintellect.local / langfuse-admin
+# Login: admin@leadsman.local / langfuse-admin
 
 postgres:
   storage: "5Gi"
@@ -25,18 +25,18 @@ salt: "changeme-salt-value"
 encryptionKey: "36653cf14b2bc0d0158f283af1e50c5401321ddb9850fcd7be7a3417ad950a4f"
 
 # publicKey / secretKey are injected at install time by `make langfuse-install`, which
-# --sets them (and the matching kubeintellect secret) from .env after `make langfuse-provision`.
+# --sets them (and the matching leadsman secret) from .env after `make langfuse-provision`.
 # Left blank here on purpose — a stale placeholder default would break trace/cost capture.
 initUser:
-  email: "admin@kubeintellect.local"
+  email: "admin@leadsman.local"
   name: "Admin"
   password: "langfuse-admin"
 initOrg:
-  id: "kubeintellect-org"
-  name: "KubeIntellect"
+  id: "leadsman-org"
+  name: "Leadsman"
 initProject:
-  id: "kubeintellect-project"
-  name: "KubeIntellect"
+  id: "leadsman-project"
+  name: "Leadsman"
   publicKey: ""
   secretKey: ""
 

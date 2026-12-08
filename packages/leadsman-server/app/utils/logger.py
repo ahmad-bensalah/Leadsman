@@ -65,20 +65,20 @@ class _JsonFormatter(logging.Formatter):
 
 def get_logger(name: str) -> logging.Logger:
     """
-    Return a child logger under the 'kubeintellect' hierarchy.
+    Return a child logger under the 'leadsman' hierarchy.
 
     Usage:
         from app.utils.logger import get_logger
         logger = get_logger(__name__)
     """
-    if not name.startswith("kubeintellect"):
-        # Map 'app.foo.bar' → 'kubeintellect.foo.bar'
+    if not name.startswith("leadsman"):
+        # Map 'app.foo.bar' → 'leadsman.foo.bar'
         suffix = name.removeprefix("app").lstrip(".")
-        name = f"kubeintellect.{suffix}" if suffix else "kubeintellect"
+        name = f"leadsman.{suffix}" if suffix else "leadsman"
     return logging.getLogger(name)
 
 
-def setup_logging(name: str = "kubeintellect") -> logging.Logger:
+def setup_logging(name: str = "leadsman") -> logging.Logger:
     from app.core.config import settings
 
     level = getattr(logging, settings.LOG_LEVEL.upper(), logging.INFO)

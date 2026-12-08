@@ -65,8 +65,8 @@ _CLUSTER_KEYS = (
     "proxy-url",
 )
 _MANAGED_LABELS = {
-    "app.kubernetes.io/managed-by": "kubeintellect",
-    "kubeintellect.io/purpose": "session-identity",
+    "app.kubernetes.io/managed-by": "leadsman",
+    "leadsman.io/purpose": "session-identity",
 }
 
 

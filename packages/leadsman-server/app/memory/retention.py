@@ -20,7 +20,7 @@ What this module does NOT do is as important as what it does, so both are data h
   pruned them would be a tamper-evidence bypass shipped as a feature — it would leave the
   head anchor pointing past the end of the chain, and every subsequent postmortem would
   report the install's own housekeeping as evidence of tampering. Pruning an audit ledger
-  needs a verified archive and a declared gap first (`kubeintellect chain-truncate`), which is
+  needs a verified archive and a declared gap first (`leadsman chain-truncate`), which is
   a deliberate per-chain act and stays deliberately outside this scheduled pass.
 
 Bounded by construction: one pass deletes at most :data:`_PRUNE_BATCH` rows per table, so a
@@ -105,15 +105,15 @@ REFUSED: dict[str, str] = {
         "`decision_log_head` exists. Pruning here would make the install's own housekeeping "
         "indistinguishable from tampering, and would contradict the head anchor for ever. "
         "Needs an export-then-truncate flow, not a clock — and that flow now exists as a "
-        "MANUAL, per-chain command: `kubeintellect chain-export` writes a self-verifying "
-        "archive and `kubeintellect chain-truncate` removes exactly those rows after "
+        "MANUAL, per-chain command: `leadsman chain-export` writes a self-verifying "
+        "archive and `leadsman chain-truncate` removes exactly those rows after "
         "declaring the gap in `chain_truncation`. It stays out of this scheduled pass on "
         "purpose: deciding a ledger may be shortened is a human act with an archive in hand, "
         "and a clock cannot hold the archive.",
     "memory_audit":
         "2026-08-28: the same hash chain over the memory write path (ADR-018 R8.2), anchored by "
         "`memory_chain_head`. Same reasoning as `decision_log`, and the same manual path — "
-        "`kubeintellect chain-export memory_audit <cluster-id>` then `chain-truncate`.",
+        "`leadsman chain-export memory_audit <cluster-id>` then `chain-truncate`.",
     "decision_log_head":
         "2026-08-28: one row per episode, and it is the anchor a truncation is checked against. "
         "Deleting it deletes the evidence, not the data.",

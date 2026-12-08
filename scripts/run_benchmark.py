@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproducible benchmark harness for KubeIntellect/Leadsman (Phase 5).
+"""Reproducible benchmark harness for Leadsman/Leadsman (Phase 5).
 
 Runs deterministic Kind fault-injection scenarios and measures:
 - Root-cause accuracy (did the agent identify the right failure?)
@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Any
 
 # Add parent dir to path to import app modules
-sys.path.insert(0, str(Path(__file__).parent.parent / "packages" / "kubeintellect-server"))
+sys.path.insert(0, str(Path(__file__).parent.parent / "packages" / "leadsman-server"))
 
 from app.core.config import settings
 from app.utils.logger import get_logger
@@ -187,7 +187,7 @@ def trigger_investigation(scenario: BenchmarkScenario, model: str | None, dry_ru
             "elapsed_sec": 0.0,
         }
     
-    # TODO: Real implementation would call the KubeIntellect API or trigger watchtower
+    # TODO: Real implementation would call the Leadsman API or trigger watchtower
     # For now, return mock data structure that benchmark harness expects
     logger.warning("trigger_investigation: Real API integration not implemented - returning mock data")
     return {
@@ -412,7 +412,7 @@ def run_benchmark(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run KubeIntellect/Leadsman benchmark suite")
+    parser = argparse.ArgumentParser(description="Run Leadsman/Leadsman benchmark suite")
     parser.add_argument(
         "--model",
         help="Model to test (defaults to configured OPENAI_COORDINATOR_MODEL)",

@@ -12,7 +12,7 @@ and fails at the first LLM call.
 
 Both halves are asserted because they are set in different files and drifted independently
 before: the Python default in `app/core/config.py`, and the chart default in
-`deploy/helm/kubeintellect/values.yaml` which overrides it via the ConfigMap.
+`deploy/helm/leadsman/values.yaml` which overrides it via the ConfigMap.
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ import yaml
 
 from app.core.config import Settings
 
-CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "kubeintellect"
+CHART = Path(__file__).resolve().parents[1] / "deploy" / "helm" / "leadsman"
 
 
 def _values(name: str) -> dict:

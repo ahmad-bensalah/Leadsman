@@ -1,8 +1,8 @@
-"""`kubeintellect init` died before its first question on a machine with no `sudo`.
+"""`leadsman init` died before its first question on a machine with no `sudo`.
 
 Measured 2026-08-29 on a clean `python:3.12-slim` container against the published 2.4.1:
 
-    $ kubeintellect init
+    $ leadsman init
       Failed to install 'kubectl': [Errno 2] No such file or directory: 'sudo'
     [exit 1]
 
@@ -104,7 +104,7 @@ class TestSudoIsUsedOnlyWhenItIsNeededAndPresent:
 
 class TestNoAvailabilityPredicateRaisesBecauseTheThingIsAbsent:
     """The same defect has now been found three times in one file — Docker, then sudo, then
-    systemd — and each one crashed `kubeintellect init` *after* it had printed "Setup
+    systemd — and each one crashed `leadsman init` *after* it had printed "Setup
     complete". This class states the rule once so the fourth is caught by a test rather than
     by someone on a clean machine.
     """

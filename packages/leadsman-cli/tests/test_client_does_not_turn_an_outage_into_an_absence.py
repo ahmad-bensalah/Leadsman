@@ -2,12 +2,12 @@
 
 The server now answers `503` when the decision log cannot be read at all, and keeps `404` for
 an episode that genuinely has none (see the server suite's
-`test_an_unreadable_log_is_not_an_empty_one.py`). That distinction is worth nothing if `kq`
+`test_an_unreadable_log_is_not_an_empty_one.py`). That distinction is worth nothing if `ld`
 collapses it again on the way to the terminal — and both commands were written when only one of
 the two answers existed:
 
-  * `kq replay` printed *"No recorded episode 'X'."* for any non-200 it recognised,
-  * `kq export` reported *"No recorded events for episode 'X' — nothing exported"* whenever the
+  * `ld replay` printed *"No recorded episode 'X'."* for any non-200 it recognised,
+  * `ld export` reported *"No recorded events for episode 'X' — nothing exported"* whenever the
     postmortem came back with an empty timeline, which is exactly what an unreadable recorder
     produces.
 
@@ -22,14 +22,14 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import export_cmd, replay_cmd
+from leadsman_cli.cli import export_cmd, replay_cmd
 
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
 
 
 _UNAVAILABLE = {

@@ -1,4 +1,4 @@
-"""`kq digest [--hours N]` — what the cluster organism did while you were away.
+"""`ld digest [--hours N]` — what the cluster organism did while you were away.
 
 Renders the server's flight-recorder digest: detector findings, autonomous
 investigations, rollback points.
@@ -11,9 +11,9 @@ import uuid
 from rich.console import Console
 from rich.markdown import Markdown
 
-from kube_q.core.config import load_config
-from kube_q.core.transport import build_headers, explain, make_client
-from kube_q.invocation import as_invoked
+from leadsman_cli.core.config import load_config
+from leadsman_cli.core.transport import build_headers, explain, make_client
+from leadsman_cli.invocation import as_invoked
 
 
 def run(argv: list[str]) -> int:

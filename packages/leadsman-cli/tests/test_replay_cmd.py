@@ -1,4 +1,4 @@
-"""Tests for `kq replay <episode_id>` (flight-recorder replay)."""
+"""Tests for `ld replay <episode_id>` (flight-recorder replay)."""
 from __future__ import annotations
 
 import json
@@ -8,14 +8,14 @@ import pytest
 import respx
 from httpx import Response
 
-from kube_q.cli import replay_cmd
+from leadsman_cli.cli import replay_cmd
 
 
 @pytest.fixture(autouse=True)
 def _clean_kube_q_env(monkeypatch):
-    """Earlier test modules can leak KUBE_Q_* values into os.environ via the
+    """Earlier test modules can leak LEADSMAN_CLI_* values into os.environ via the
     config loader's dotenv pass — wipe them so load_config() sees only ours."""
-    for key in [k for k in os.environ if k.startswith("KUBE_Q_")]:
+    for key in [k for k in os.environ if k.startswith("LEADSMAN_CLI_")]:
         monkeypatch.delenv(key, raising=False)
 
 
@@ -30,7 +30,7 @@ def _meta(valid: bool, records: int) -> dict:
 
 @respx.mock
 def test_replay_renders_events_and_intact_chain(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/episodes/ep1/replay").mock(
         return_value=Response(
             200,
@@ -51,7 +51,7 @@ def test_replay_renders_events_and_intact_chain(monkeypatch, capsys):
 
 @respx.mock
 def test_replay_broken_chain_exits_3(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/episodes/ep1/replay").mock(
         return_value=Response(
             200,
@@ -66,7 +66,7 @@ def test_replay_broken_chain_exits_3(monkeypatch, capsys):
 
 @respx.mock
 def test_replay_unknown_episode_exits_1(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     respx.get("http://test-server/v1/episodes/nope/replay").mock(
         return_value=Response(404, json={"detail": "no recorded episode 'nope'"})
     )
@@ -84,13 +84,13 @@ def test_replay_usage_without_args():
 def test_missing_verdict_is_not_success(monkeypatch, capsys):
     """A replay whose integrity verdict never arrived must NOT exit 0.
 
-    `kq replay` is the tool you reach for to check whether the hash-chained flight recorder was
+    `ld replay` is the tool you reach for to check whether the hash-chained flight recorder was
     tampered with. `iter_sse` silently drops any frame it cannot parse, so a corrupt or absent
     `replay_meta` left `meta = None` — and the command then printed no verdict line at all and
     returned 0, which the documented contract defines as "chain intact". Absence of evidence was
     being reported as evidence of integrity.
     """
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     body = _sse({"type": "tool_call", "name": "kubectl"})          # no replay_meta at all
     respx.get("http://test-server/v1/episodes/ep1/replay").mock(
         return_value=Response(200, text=body, headers={"content-type": "text/event-stream"})
@@ -104,7 +104,7 @@ def test_missing_verdict_is_not_success(monkeypatch, capsys):
 @respx.mock
 def test_a_corrupt_verdict_frame_is_also_not_success(monkeypatch, capsys):
     """The realistic path: iter_sse's `except JSONDecodeError: pass` eats a truncated meta frame."""
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     body = ('data: {"type": "replay_meta", "chain_va\n\n'
             + 'data: ' + json.dumps({"type": "tool_call"}) + "\n\ndata: [DONE]\n\n")
     respx.get("http://test-server/v1/episodes/ep1/replay").mock(
@@ -116,7 +116,7 @@ def test_a_corrupt_verdict_frame_is_also_not_success(monkeypatch, capsys):
 
 @respx.mock
 def test_the_intact_and_broken_verdicts_still_behave(monkeypatch, capsys):
-    monkeypatch.setenv("KUBE_Q_URL", "http://test-server")
+    monkeypatch.setenv("LEADSMAN_CLI_URL", "http://test-server")
     for valid, code in ((True, 0), (False, 3)):
         respx.get("http://test-server/v1/episodes/ep1/replay").mock(
             return_value=Response(200, text=_sse(_meta(valid, 2), {"type": "tool_call"}),
