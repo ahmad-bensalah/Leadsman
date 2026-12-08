@@ -1,195 +1,69 @@
-# ─────────────────────────────────────────────────────────────────────────────
-# .gitignore — KubeIntellect
-# Universal build/junk/secret rules honoured by every git operating in this tree.
-# NOTE: private research materials (design/, papers/, v5/, .claude/, …) are NOT
-# listed here on purpose — they are versioned in the private git and kept out of
-# the public remote by the repo-local allowlist in .git/info/exclude.
-# ─────────────────────────────────────────────────────────────────────────────
-
-# ── Secrets ──────────────────────────────────────────────────────────────────
-.env
-.env.*
-# Allow the example template to be versioned — it contains only placeholders.
-# Must come *after* .env.* so the negation takes effect (git check-ignore is last-match-wins).
-!.env.example
-!**/.env.example
-*.local
-*.pem
-*.key
-*.pub
-*.token
-.envrc
-.direnv/
-credentials.json
-secrets.yaml
-secrets.yml
-.secrets/
-# Generated Kubernetes/Helm secret overlays (contain real credentials)
-charts/kubeintellect/values-kind-secrets.yaml
-values-prod.yaml
-values-production.yaml
-values-vm.yaml
-values-hetzner.yaml
-values-aks.yaml
-values-eks.yaml
-values-gke.yaml
-charts/*/charts/
-
-# ── Python ───────────────────────────────────────────────────────────────────
+# Build artifacts
 __pycache__/
 *.py[cod]
 *$py.class
 *.so
-*.egg
-*.egg-info/
-.eggs/
-develop-eggs/
-.installed.cfg
-MANIFEST
-dist/
+.Python
 build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
 wheels/
-pip-wheel-metadata/
 share/python-wheels/
-pip-log.txt
-pip-delete-this-directory.txt
-.pybuilder/
-*.manifest
-*.spec
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
 
-# ── Node / Next.js (v4/packages/kube-q/web — the browser demo front-end) ─────
-node_modules/
-# Web console: build output (built into the server package) and browser-test results
-v4/packages/kubeintellect-server/app/web_dist/
-test-results/
-playwright-report/
-.next/
-out/
-.turbo/
-*.tsbuildinfo
-npm-debug.log*
-yarn-error.log*
-
-# ── Virtual environments ─────────────────────────────────────────────────────
-.venv/
+# Virtual environments
+.venv
 venv/
-env/
 ENV/
+env/
 
-# ── Test / coverage / type-checkers / linters ────────────────────────────────
-.pytest_cache/
-.tox/
-.nox/
-.coverage
-.coverage.*
-coverage.xml
-nosetests.xml
-*.cover
-htmlcov/
-.hypothesis/
-.mypy_cache/
-.dmypy.json
-dmypy.json
-.pyre/
-.pytype/
-.ruff_cache/
-
-# ── Jupyter ──────────────────────────────────────────────────────────────────
-.ipynb_checkpoints/
-
-# ── Editors / IDEs ───────────────────────────────────────────────────────────
+# IDE
 .vscode/
 .idea/
-*.iml
-*.code-workspace
 *.swp
 *.swo
 *~
 
-# ── OS ───────────────────────────────────────────────────────────────────────
+# OS
 .DS_Store
-._*
-.Spotlight-V100
-.Trashes
 Thumbs.db
-desktop.ini
 
-# ── Logs / temp / runtime ────────────────────────────────────────────────────
-*.log
+# Project specific
+.env
+*.db
+*.sqlite
+*.sqlite3
+
+# CI/CD (not ready yet)
+.github/
+.trunk/
+
+# Temporary files
+DONE.md
 *.tmp
-*.temp
-*.bak
-*.orig
-.cache/
-logs/
-*.pid
-.server.log
-.server.pid
-.server.*.pid
-.server.*.log
+*.log
 
-# ── MCP / Playwright tool artifacts ──────────────────────────────────────────
-.playwright-mcp/
-.mcp-*/
-*.playwright.yml
-*.playwright.png
-*.cast
+# Node
+node_modules/
+.next/
+out/
 
-# ── Docs build output ────────────────────────────────────────────────────────
+# Test coverage
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+
+# Docs
 site/
-_site/
-.docusaurus/
-
-# ── LaTeX build byproducts (sources kept) ────────────────────────────────────
-*.aux
-*.bbl
-*.blg
-*.fls
-*.fdb_latexmk
-*.out
-*.spl
-*.synctex.gz
-*.toc
-*.lof
-*.lot
-
-# ── Terraform / IaC ──────────────────────────────────────────────────────────
-.terraform/
-terraform.tfstate
-terraform.tfstate.backup
-*.tfstate
-*.tfstate.*
-
-# ── Snapcraft build byproducts (snap/snapcraft.yaml is tracked) ──────────────
-*.snap
-/parts/
-/stage/
-/prime/
-
-# Maintainer's private inbox/backlog (single entry point for ideas + tasks,
-# driven by the mska-note skill). Never published.
-.note
-.note.*
-.mohsen.note
-.mohsen.note.*
-
-# ── Demo recordings: narrow re-includes ──────────────────────────────────────
-# Two rules above catch these by accident and both would silently drop the source of record.
-#   *.cast  is aimed at throwaway MCP/Playwright captures; scripts/demo/casts/ holds reviewed
-#           recordings that DEMOS.md and the demo regression test both assert against.
-#   env/    is the virtualenv rule; scripts/demo/env/ is Kubernetes manifests. A directory
-#           exclusion cannot be undone file-by-file, so the directory is re-included first.
-!scripts/demo/casts/
-!scripts/demo/casts/*.cast
-!scripts/demo/casts-kq/
-!scripts/demo/casts-kq/*.cast
-!scripts/demo/env/
-!scripts/demo/env/*.yaml
-
-# ── Narrated demo video: render artifacts, not sources ───────────────────────
-# scenes.py is the source of record; frames, narration audio and the muxed file
-# are all reproducible from it. `out/` was already caught and audio/ only by the
-# public git's own exclude, so `./ship` (which runs `git add -A`) swept 914 PNG
-# frames — 234 MB — into a commit on 2026-08-28. Caught before the push.
-scripts/demo/video/shots-*/
-scripts/demo/video/audio/
