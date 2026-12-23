@@ -58,32 +58,9 @@ reproduce this kind of fault on a local Kind cluster.
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    cli["leadsman CLI<br/>terminal REPL"] --> api
-    web["Web console<br/>React + Vite"] --> api
-    slack["Slack<br/>approve / deny"] --> api
-    am["Alertmanager<br/>webhook"] --> api
-
-    api["FastAPI server<br/>SSE event stream"] --> agent["LangGraph agent<br/>coordinator + subagents"]
-    agent --> pb["27 playbooks"]
-    agent --> tools["Tools<br/>kubectl · helm · PromQL · LogQL"]
-    tools --> guard{{"Safety gates<br/>RBAC · dry-run · HITL"}}
-    guard --> k8s[("Kubernetes")]
-    guard --> git["GitOps PR<br/>Argo CD / Flux"]
-    agent <--> mem[("PostgreSQL<br/>memory · audit chain")]
-    watch["Sensorium<br/>watchers + detectors"] --> agent
-    k8s -.-> watch
-
-    classDef entry fill:#dbeafe,stroke:#2563eb,color:#1b1b1b
-    classDef core fill:#e0e7ff,stroke:#4338ca,color:#1b1b1b
-    classDef safe fill:#fde68a,stroke:#d97706,color:#1b1b1b
-    classDef store fill:#99f6e4,stroke:#0d9488,color:#1b1b1b
-    class cli,web,slack,am entry
-    class api,agent,pb,tools,watch core
-    class guard safe
-    class k8s,mem,git store
-```
+<p align="center">
+  <img src="assets/architecture.gif" alt="Animated diagram, How Leadsman Fixes a Kubernetes Fault: An AI SRE that diagnoses from the cluster&#x27;s own evidence, and changes nothing without a yes." width="900">
+</p>
 
 Questions come in from four places. People type into the terminal client or
 the web console. Alertmanager posts firing alerts to
